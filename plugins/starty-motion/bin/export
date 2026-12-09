@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Delivery formats next to an mp4:  export [name] <film.mp4> [--poster T] [--prores]
+# Writes poster.png (frame at 40% unless --poster T), thumb.jpg (1280 wide), <base>.webm (VP9),
+# <base>.gif (first 6 s, 720 wide) and, with --prores, <base>.mov (ProRes 422 HQ). Skips formats ffmpeg can't encode.
+set -euo pipefail
+[ $# -ge 2 ] && [ ! -f "$1" ] && shift  # optional leading <name>
+V="${1:?usage: export [name] <film.mp4> [--poster T] [--prores]}"; shift
+T=""; PR=""
+while [ $# -gt 0 ]; do case "$1" in --poster) T="$2"; shift 2;; --prores) PR=1; shift;; *) echo "unknown flag $1" >&2; exit 1;; esac; done
+D="$(dirname "$V")"; B="$D/$(basename "${V%.*}")"
+enc="$(ffmpeg -hide_banner -encoders 2>/dev/null)"
+has() { grep -q " $1 " <<<"$enc"; }
+ff() { ffmpeg -y -hide_banner -loglevel error "$@"; }
+dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V")
+[ -n "$T" ] || T=$(awk "BEGIN{print $dur*0.4}")
+made=()
+has png && { ff -ss "$T" -i "$V" -frames:v 1 "$D/poster.png"; made+=("$D/poster.png"); }
+has mjpeg && { ff -ss "$T" -i "$V" -frames:v 1 -vf scale=1280:-2 -q:v 3 "$D/thumb.jpg"; made+=("$D/thumb.jpg"); }
+has libvpx-vp9 && { ff -i "$V" -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -c:a libopus "$B.webm" 2>/dev/null || ff -i "$V" -c:v libvpx-vp9 -b:v 0 -crf 32 -row-mt 1 -an "$B.webm"; made+=("$B.webm"); }
+has gif && { ff -t 6 -i "$V" -filter_complex "fps=15,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" "$B.gif"; made+=("$B.gif"); }
+[ -n "$PR" ] && has prores_ks && { ff -i "$V" -c:v prores_ks -profile:v 3 -pix_fmt yuv422p10le -c:a pcm_s16le "$B.mov"; made+=("$B.mov"); }
+for m in ${made[@]+"${made[@]}"}; do echo "made: $m ($(du -h "$m" | cut -f1))"; done

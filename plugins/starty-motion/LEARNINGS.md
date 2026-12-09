@@ -75,9 +75,18 @@ Older rules in `engine/references/brand-rules/` predate this file: where they co
 | Dark key horizon: `radial-gradient(70% 100% at 50% 100%,#c9f04f 0%,#7d9a1e 22%,#3f4a12 45%,rgba(11,11,11,0) 78%)` on #0b0b0b. Lime-to-olive gradient text only on one key word per line. | starty-mcp-v2. |
 | Answers land as giant count-up numbers, with the agent's question bubble and the tool row (spinner then check) shown before the count starts; numbers stay hidden until counting. | starty-mcp-v2. |
 | Install CTA = a terminal block typing the real command (`npx starty-mcp --key YOUR_KEY`) under the lockup. | MCP launch references (Mosaic). |
+| Default path is **script in, video out**: `script.json` (one library shot per beat) → `compile` → `lint` → sheet rendered from the scene → `vo` → `render-film`. Hand-build only what the shot library can't do, then add it to the library. | Gap review, 2026-12-10: a film should need minimal screen work; the storyboard must be the film's own frames. |
+| Product UI comes from the screen kit (`kits/starty/web`, real starty-web components + live starty.ai CSS); refresh it with `kit-refresh` when the product changes. Never redraw a product screen. | 2026-12-10: "make a library using starty-web's code". |
+| ElevenLabs VO is **required** for a final; shots stretch to their VO line, captions come from its word timings, mix at -14 LUFS with music ducked under the VO. | User, 2026-12-10: "add it as a requirement". |
+| Key word on a light frame is olive `#4d5a1e`; the lime gradient key word is for dark frames only. | Lime text on white is 1.3:1 (lint enforces it). |
+| Starty at work always plays the **full thinking sequence** from the product: Sending → Message received (→ Project created on a first turn) → Getting to work, the mark building layer by layer and idling, then the header gives way to the plan. Never skip to the plan; never freeze a state. | User, 2026-12-10: "screen 4 is not running the full animation of the thinking states". |
+| Show only what the product renders for that turn, read from its code (`get-timeline-entries`, `plan-trace`): a plan turn's reply is the plan alone, titled "Plan" (or "<Agent>’s plan"), with "N of M". No invented "Thinking" / "Worked for" lines next to it, no custom plan titles. | User, 2026-12-10: "the thinkings are not even in the UI". |
+| Kit parts can look right and still be dead: product animations that live in CSS modules need `modules.css`, and per-state animations need `data-t0`. Check a moving part in zoomed frames at several times, not one still. | Root cause of the frozen thinking states (2026-12-10). |
+| State changes inside a product panel are **smooth, never a cut**: the outgoing line fades up and out (~0.25 s), the panel eases to its new height on the product arrival curve `cubic-bezier(.2,0,0,1)` (~0.5 s), incoming rows rise 8 px and fade in ~50 ms apart; the next action starts after it settles. | User, 2026-12-10: the thinking header → plan change "should be a smooth transition rather than an immediate change". |
+| Drift is at least 3.5 % per 4 s, so a long shot (a 10 s plan) never reads as frozen. | `check` caught a 1 s freeze in the plan idle hold (2026-12-10). |
+| 9:16: UI panels narrower and zoomed to ~90 % width, title wraps by word, tabs in a close crop that follows the pill; text stays out of the top/bottom 220 px. | First 9:16 compile, 2026-12-10: tabs and tables read too small at phone size. |
 
 ## Backlog
-- ElevenLabs VO and Epidemic Sound music for starty-mcp.
+- Epidemic Sound music picks per film; ElevenLabs voice choice for the house voice.
 - "Introducing Starty" 60 s film, web capture kit, simulator capture.
-- Recurring Starty mark device (see section 2).
-- Bento recap at the end of a stats run (planned on starty-mcp-v2 frame 15, not built).
+- Mobile screen kit (starty-mobile) like the web one.

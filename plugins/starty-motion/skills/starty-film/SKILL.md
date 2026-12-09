@@ -12,25 +12,26 @@ Plugin root: `${CLAUDE_PLUGIN_ROOT}` (call it `$P`). Tools are in `$P/bin`. Ever
 2. Read `$P/LEARNINGS.md` (team) and `./LEARNINGS.md` (local) **in full**. They outrank every other reference except the user's latest note.
 
 ## 1. The pipeline (one skill per stage, never skip a gate)
+Script in, video out: `script.json` → `compile` → `lint` → storyboard → `vo` → `render-film` (parallel, cached, mixed) → `export`.
 
-| Stage | Skill | Output | Gate |
-| --- | --- | --- | --- |
-| 1 Feature intake | `starty-feature-intake` | `films/<name>/BRIEF.md` | — |
-| 2 References | `starty-references` | `films/<name>/ref-notes.md` | — |
-| 3 Script | `starty-script` | `films/<name>/SCRIPT.md` (beat table, hook, ending) | **user OK** |
-| 4 Storyboard | `starty-storyboard` | `films/<name>/sheet.png` (real key frames + timing + motion notes) | **user approval, no render before it** |
-| 5 Build | `starty-build` (+ `starty-brand` for every visual decision) | `films/<name>/scene.html` | — |
-| 6 Render + QA | `starty-render-qa` | draft → checks → final `films/<name>/out/<name>.mp4` | 0 frozen stretches, polish checklist |
-| 7 Archive | `starty-archive` | `finals/<name>/` with PROMPT.md + sheet | — |
-| 8 Learn | `starty-learn` | rows in LEARNINGS | after **every** user note, not just at the end |
+| Stage | Skill | Tools | Output | Gate |
+| --- | --- | --- | --- | --- |
+| 1 Feature intake | `starty-feature-intake` | | `BRIEF.md` | — |
+| 2 References | `starty-references` | | `ref-notes.md` | — |
+| 3 Script | `starty-script` | `new-film <name> script`, `compile` | `script.json` + timed beat table | **user OK** |
+| 4 Storyboard | `starty-storyboard` | `lint`, `shoot-board.mjs` | `sheet.png` rendered from the scene | **user approval, no render before it** |
+| 5 Build | `starty-build` (+ `starty-brand`) | `compile`, shot library, screen kit, `kit-refresh` | `scene.html` (generated) | — |
+| 6 Voice, render, QA | `starty-render-qa` | `vo`, `render-film`, `check`, `mix`, `captions`, `export`, `notes`, `compare` | `out/<name>-final.mp4` + formats | lint clean, 0 frozen stretches, `--final` passes |
+| 7 Archive | `starty-archive` | `archive` | `finals/<name>/` | — |
+| 8 Learn | `starty-learn` | `learn` | rows in LEARNINGS | after **every** user note |
 
-Small asks skip ahead but never skip a gate: "just tweak shot 3" goes straight to 5–6; a new variation of an approved film still needs a new storyboard approval.
+Run `$P/bin/doctor` first on a new machine. Small asks skip ahead but never skip a gate: "fix shot 3" goes straight to 5–6 (only shot 3 re-renders); a variation still needs a new storyboard approval.
 
 ## 2. Non-negotiables (details in LEARNINGS)
-- Real UI cloned exactly; never a hand-drawn approximation.
+- Real UI from the screen kit (real starty-web components); never a hand-drawn approximation.
 - Hook in the first ~2–4 s; real ending (mark + wordmark lockup + CTA).
 - The Starty horizon is on every frame (light or dark key). No grid, no blue, one accent (lime).
 - Connected tools are inline @Starty mention pills in prompt text.
 - Nothing holds still: every shot drifts; `bin/check` must report 0 frozen stretches.
-- Silent until real audio (ElevenLabs VO, Epidemic Sound music); never synthesized audio.
+- **ElevenLabs VO is required for a final** (`bin/vo`); music is a licensed track (Epidemic Sound); never synthesized audio. Mixed to -14 LUFS, captions on.
 - Every user correction becomes a learning in the same turn (`starty-learn`).

@@ -1,0 +1,27 @@
+{
+  "_about": "Made-up but believable data for films. Reuse it so every film shows the same world. No real customers, never production data. Numbers that a viewer could read as a Starty claim still need [confirm].",
+  "founder": { "name": "Maya Ross", "first": "Maya", "company": "Northwind", "app": "Northwind Studio", "url": "northwind.starty.app" },
+  "ideas": ["Studio headshots from 10 selfies.", "A booking app for my yoga studio.", "Invoices that chase themselves.", "A waitlist for my coffee subscription."],
+  "people": [
+    { "name": "Leo Park", "email": "leo@parklabs.io", "stage": "Paying", "plan": "Pro", "day": "Dec 9" },
+    { "name": "Ana Silva", "email": "ana@studio.design", "stage": "Paying", "plan": "Pro", "day": "Dec 8" },
+    { "name": "Sam Okafor", "email": "sam@okafor.dev", "stage": "Trial", "plan": "Free", "day": "Dec 8" },
+    { "name": "Priya Nair", "email": "priya@bloomhq.com", "stage": "Paying", "plan": "Team", "day": "Dec 7" },
+    { "name": "Jonas Weber", "email": "jonas@weber.studio", "stage": "Signed up", "plan": "Free", "day": "Dec 7" },
+    { "name": "Chloe Martin", "email": "chloe@tidy.app", "stage": "Paying", "plan": "Pro", "day": "Dec 6" }
+  ],
+  "payments": [
+    { "name": "Leo Park", "email": "leo@parklabs.io", "plan": "Pro", "amount": "$19.00", "day": "Dec 9" },
+    { "name": "Ana Silva", "email": "ana@studio.design", "plan": "Pro", "amount": "$19.00", "day": "Dec 8" },
+    { "name": "Priya Nair", "email": "priya@bloomhq.com", "plan": "Team", "amount": "$49.00", "day": "Dec 7" },
+    { "name": "Chloe Martin", "email": "chloe@tidy.app", "plan": "Pro", "amount": "$19.00", "day": "Dec 6" }
+  ],
+  "plans": [{ "name": "Free", "price": "$0" }, { "name": "Pro", "price": "$19/month" }, { "name": "Team", "price": "$49/month" }],
+  "setup": [
+    { "name": "Connect a domain", "line": "northwind.studio" },
+    { "name": "Connect Stripe", "line": "Take payments" },
+    { "name": "Set up email", "line": "hello@northwind.studio" },
+    { "name": "Invite your team", "line": "2 people" }
+  ],
+  "stats": { "revenue_week": 2394, "paying_users": 126, "signups_week": 412, "emails_sent": 1288 }
+}

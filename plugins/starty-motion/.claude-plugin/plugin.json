@@ -1,6 +1,8 @@
 {
   "name": "starty-motion",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Turn any Starty feature into an on-brand motion film: references, script, approved storyboard, render, archive, and a learnings log that grows with every film.",
-  "author": { "name": "Starty" }
+  "author": {
+    "name": "Starty"
+  }
 }

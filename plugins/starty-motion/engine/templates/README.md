@@ -4,7 +4,8 @@ Every template already carries the house rules (horizon stage, Google Sans Flex 
 
 | Template | Source | Length | Treatment | Best for |
 | --- | --- | --- | --- | --- |
-| `feature-launch` | `templates/feature-launch/scene.html` | 20 s | Light, hard cuts, 5 shots: giant feature name → prompt + @Starty → feature at work (rows tick) → one big number → lockup + CTA. All copy in one `COPY` block. | Any new feature, fastest path. Start here unless the brief says otherwise. |
+| `script` | `templates/script/script.json` | ~30 s | **Compiled** (default): one shot per beat from the shot library on the real screen kit; `compile` writes the scene. Edit the JSON, not HTML. | Every new feature. Start here. |
+| `feature-launch` | `templates/feature-launch/scene.html` | 20 s | Light, hard cuts, 5 shots: giant feature name → prompt + @Starty → feature at work (rows tick) → one big number → lockup + CTA. All copy in one `COPY` block. | A hand-built scene when the library can't express the idea. |
 | `starty-mcp` | `finals/starty-mcp/` (approved) | 40 s | Light, one continuous camera take: dotted globe hub → agent desktop apps on a deck → Claude chat at 1.6× builds an app with Starty tool calls → app panel → answers in chat → lockup. | Integrations, "works inside X", anything shown through another product's UI. |
 | `starty-mcp-v2` | `finals/starty-mcp-v2/` (approved) | 38 s | Dark key, 16 hard cuts, kinetic giant type, slot machine, macro click, setup card with tabs, 2×2 grid push-in, giant count-ups, terminal CTA. Rebuilt from `gen_board.py` + `gen_scene.py`. | Launches that need energy: a big feature, a social cut, a "night shift" variation of any script. |
 

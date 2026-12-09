@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// Captions from the VO word timings in out/timeline.json.  Run from the workspace root.
+//   captions <name>    writes films/<name>/out/<name>.srt and out/captions.json [{start,end,text}]
+// Phrases: at most 7 words / 42 chars, ended early at punctuation, never across VO clips.
+import fs from 'node:fs';
+
+const name = process.argv[2];
+if (!name) { console.error('usage: captions <name>'); process.exit(1); }
+const F = `films/${name}`, T = JSON.parse(fs.readFileSync(`${F}/out/timeline.json`, 'utf8'));
+const r3 = x => Math.round(x * 1000) / 1000;
+const out = [];
+for (const c of T.vo || []) {
+  let p = null;
+  for (const w of c.words || []) {
+    const s = r3(c.start + w.start), e = r3(c.start + w.end);
+    if (p && (p.n >= 7 || p.text.length + 1 + w.w.length > 42)) p = null;
+    if (!p) out.push(p = { start: s, end: e, text: w.w, n: 1 });
+    else { p.text += ' ' + w.w; p.end = e; p.n++; }
+    if (/[.,!?;:—…]$/.test(w.w)) p = null;
+  }
+}
+const caps = out.map(({ start, end, text }) => ({ start, end, text }));
+const ts = x => { const ms = Math.round(x * 1000), p = (n, l = 2) => String(n).padStart(l, '0');
+  return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`; };
+fs.writeFileSync(`${F}/out/${name}.srt`, caps.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.end)}\n${c.text}\n`).join('\n'));
+fs.writeFileSync(`${F}/out/captions.json`, JSON.stringify(caps, null, 1));
+console.log(`${caps.length} captions: ${F}/out/${name}.srt, ${F}/out/captions.json`);

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<!-- Kit gallery: every part with sample slots. Open in a browser or shoot with bin/kit-refresh --gallery. -->
+<link rel="stylesheet" href="starty.css"><link rel="stylesheet" href="modules.css">
+<style>body{margin:0;padding:40px;background:#fff;width:1800px;font-family:"Google Sans Flex Variable",sans-serif}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.c{border:1px dashed #e5e5e5;border-radius:12px;padding:18px}
+.n{font:12px ui-monospace,monospace;color:#999;margin-bottom:10px}</style>
+<div class="g" id="g"></div>
+<script src="parts.js"></script><script src="kit.js"></script>
+<script>
+const S = { initials: 'MR', email: 'maya@northwind.co', plan: 'Pro', amount: '$49.00', day: 'Dec 9', stage: 'Paying', text: 'Add Stripe checkout to my app', title: 'Connect Stripe', progress: '2 of 4', prefix: 'starty', label: '1 of 3', name: 'Payments', line: 'Take payments with Stripe', children: '', seconds: '3', duration: '14s' };
+S.children = Kit.html('plan-step-done', { title: 'Create products' }) ;
+for (const n of Kit.names()) document.getElementById('g').insertAdjacentHTML('beforeend', `<div class="c"><div class="n">${n}</div>${Kit.html(n, S)}</div>`);
+</script>

@@ -25,9 +25,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);c
   font-variation-settings:"GRAD" 0,"ROND" 0;-webkit-font-smoothing:antialiased}
 .pz-abs{position:absolute}
 .pz-card{position:absolute;box-sizing:border-box;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-float)}
-.pz-glow{position:absolute;inset:-20%;background:radial-gradient(38% 34% at 72% 24%,#c9f04f38,transparent 70%),radial-gradient(40% 40% at 22% 80%,#f5fde4,transparent 70%)}
-.pz-dots{position:absolute;inset:-64px;background-image:radial-gradient(#0f0f0f14 1.6px,transparent 1.8px);background-size:32px 32px;
-  mask-image:radial-gradient(70% 60% at 50% 55%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(70% 60% at 50% 55%,#000 30%,transparent 80%)}
+.pz-glow{position:absolute;left:-10%;right:-10%;bottom:0;height:34%;background:radial-gradient(70% 100% at 50% 100%,#3f4a12 0%,#7d9a1e 16%,#c9f04f 34%,#e6f7a8 50%,#f6fde4 64%,transparent 80%)}
 .pz-kicker{font-size:24px;font-weight:500;color:var(--muted)}
 .pz-big{font-weight:500;letter-spacing:-.025em}`;
   let styled = false;
@@ -61,16 +59,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);c
     }
     return ks[ks.length - 1].slice(1);
   }
-  // White stage: lime haze + dotted floor that drift, a slow camera push, and a shared exit on the last 0.3 s.
+  // White stage: the Starty horizon (LEARNINGS: house stage; the dot floor and aurora were rejected) breathing, a slow camera push, and a shared exit on the last 0.3 s.
   function stage(root) {
     setup();
-    const g = el(root, 'pz-glow'), dots = el(root, 'pz-dots');
+    const g = el(root, 'pz-glow');
     const world = el(root, 'pz-abs', { inset: '0' });
     return {
       world,
       frame(t, d, exit) {
-        T(g, `translate(${Math.sin(t * 0.9) * 40}px,${Math.cos(t * 0.7) * 30}px) scale(${1 + t * 0.03})`);
-        T(dots, `translate(${(t * 10) % 32}px,${(t * 6) % 32}px)`);
+        T(g, `translateX(${Math.sin(t * 0.4) * 30}px) scaleY(${1 + 0.03 * Math.sin(t * 1.3)})`); g.style.transformOrigin = '50% 100%';
         const o = exit ? tween(t, d - 0.3, 0.3, ease.in) : 0;
         world.style.opacity = 1 - o;
         world.style.scale = (1 + 0.012 * t) * (1 + 0.06 * o);

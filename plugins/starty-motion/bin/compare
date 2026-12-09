@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Side-by-side review of two cuts:  compare <a.mp4> <b.mp4> [out.mp4]   (default <a dir>/compare.mp4)
+# a left, b right, same height, shorter one held on its last frame. Also writes <out>-sheet.png:
+# 1 fps, a on the top row and b on the bottom row, column n = second n (max 30 s).
+set -euo pipefail
+A="${1:?usage: compare <a.mp4> <b.mp4> [out.mp4]}"; B="${2:?usage: compare <a.mp4> <b.mp4> [out.mp4]}"
+O="${3:-$(dirname "$A")/compare.mp4}"; S="${O%.*}-sheet.png"; mkdir -p "$(dirname "$O")"
+probe() { ffprobe -v error -show_entries "$1" -of csv=p=0 "$2" | head -1; }
+da=$(probe format=duration "$A"); db=$(probe format=duration "$B"); H=$(probe stream=height "$A")
+H=$(( H / 2 * 2 ))
+read -r M pa pb N <<<"$(awk -v a="$da" -v b="$db" 'BEGIN{m=a>b?a:b; n=int(m+0.999); if(n>30)n=30; print m, m-a, m-b, n}')"
+v() { echo "fps=30,scale=-2:$H,format=yuv420p,tpad=stop_mode=clone:stop_duration=$1"; }
+ffmpeg -y -hide_banner -loglevel error -i "$A" -i "$B" -filter_complex "[0:v]$(v "$pa")[a];[1:v]$(v "$pb")[b];[a][b]hstack" -t "$M" -an -c:v libx264 -crf 20 -pix_fmt yuv420p "$O"
+t() { echo "fps=1,scale=320:-2,tpad=stop_mode=clone:stop_duration=$1,trim=end_frame=$N,tile=${N}x1:padding=4:color=white"; }
+ffmpeg -y -hide_banner -loglevel error -i "$A" -i "$B" -filter_complex "[0:v]$(t "$pa")[a];[1:v]$(t "$pb")[b];[a][b]vstack" -frames:v 1 "$S"
+echo "side by side: $O (${M}s)"; echo "sheet: $S (top row a, bottom row b, column n = second n)"

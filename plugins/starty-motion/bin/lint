@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// Frame QA before any render is shown.  lint <name> [scene.9x16.html] [--final]   (run from the workspace root)
+// Renders every shot's settled frames in Chrome and checks, from LEARNINGS:
+//   ✗ text clipped or outside the frame (except inside [data-crop], a deliberate close crop) / outside 9:16 safe zones   ✗ lime (#c9f04f family) used as text on a light frame
+//   ✗ fonts not loaded   ✗ cursor tip not inside the button it presses   ✗ "[confirm]" on screen with --final
+//   ! text smaller than 1.6 % of frame height   ! truncated text (ellipsis)   ! page errors
+// Exit 1 on any ✗. Frozen stretches are checked after rendering by bin/check.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const args = process.argv.slice(2), final = args.includes('--final'), name = args.find(a => !a.startsWith('--') && !a.endsWith('.html'));
+if (!name) { console.error('usage: lint <name> [scene.html] [--final]'); process.exit(1); }
+const file = path.resolve(`films/${name}`, args.find(a => a.endsWith('.html')) || 'scene.html');
+const src = fs.readFileSync(file, 'utf8'), film = JSON.parse(src.match(/window\.FILM = (\{.*\});/)[1]);
+const b = await chromium.launch({ channel: 'chrome', args: ['--allow-file-access-from-files'] });
+const pg = await b.newPage({ viewport: { width: film.w, height: film.h } });
+const pageErrs = []; pg.on('pageerror', e => pageErrs.push(e.message)); pg.on('requestfailed', r => pageErrs.push('failed to load ' + r.url()));
+await pg.goto('file://' + file); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
+
+const probe = () => {
+  const W = innerWidth, H = innerHeight, V = H > W, out = [];
+  const shot = [...document.querySelectorAll('.shot')].find(s => s.style.display === 'block');
+  const lum = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const rgb = c => (c.match(/[\d.]+/g) || []).map(Number);
+  const dark = document.getElementById('stage').classList.contains('dark');
+  const walker = document.createTreeWalker(shot, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    const txt = n.textContent.trim(); if (!txt) continue;
+    const el = n.parentElement, cs = getComputedStyle(el);
+    let vis = true; for (let e = el; e && e !== shot; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) { vis = false; break; } }
+    if (!vis) continue;
+    const r = document.createRange(); r.selectNodeContents(n); const rects = [...r.getClientRects()]; if (!rects.length) continue;
+    const bb = rects.reduce((a, q) => ({ l: Math.min(a.l, q.left), t: Math.min(a.t, q.top), r: Math.max(a.r, q.right), b: Math.max(a.b, q.bottom), h: Math.max(a.h, q.height) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9, h: 0 });
+    const label = `"${txt.slice(0, 40)}"`;
+    if (!el.closest('[data-crop]') && (bb.l < -1 || bb.t < -1 || bb.r > W + 1 || bb.b > H + 1)) out.push(['✗', 'outside the frame', label]);
+    if (V && el.closest('#cap') == null && (bb.t < 220 || bb.b > H - 220)) out.push(['✗', 'outside the 9:16 safe zone (220 px top/bottom)', label]);
+    if (bb.h < 0.016 * H) out.push(['!', `small text (${bb.h.toFixed(0)} px line < ${(0.016 * H).toFixed(0)})`, label]);
+    const c = rgb(cs.color);
+    if (!dark && cs.webkitBackgroundClip !== 'text' && c[1] > 200 && c[0] > 170 && c[0] < 225 && c[2] < 130) out.push(['✗', 'lime text on a light frame (1.3:1)', label]);
+    if (/\[confirm/i.test(txt)) out.push(['?', 'unconfirmed claim on screen', label]);
+    if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) out.push(['!', 'truncated text', label]);
+  }
+  return out;
+};
+
+const fails = [], warns = [];
+const keys = await pg.evaluate(() => { render(0); return window.KEYFRAMES; });
+const fontsOk = await pg.evaluate(() => [...document.fonts].some(f => f.status === 'loaded' && /Google Sans Flex|^G$/.test(f.family)));
+if (!fontsOk) fails.push('fonts: Google Sans Flex did not load');
+for (const [i, sh] of film.shots.entries()) {
+  const times = [keys[i].t, +(sh.end - 0.05).toFixed(2)];
+  for (const t of times) {
+    await pg.evaluate(t => render(t), t);
+    for (const [lvl, what, where] of await pg.evaluate(probe)) {
+      const line = `${t.toFixed(2)}s  shot ${i + 1} ${sh.type.padEnd(7)} ${what}: ${where}`;
+      if (lvl === '✗' || (lvl === '?' && final)) fails.push(line); else warns.push(line);
+    }
+  }
+  // the press: cursor tip (top-left of the arrow) must sit inside the pressed button
+  const press = await pg.evaluate(t => { render(t); return window.__press; }, sh.start + 0.01);
+  if (press) {
+    const r = await pg.evaluate(t => { render(t); const s = [...document.querySelectorAll('.shot')].find(x => x.style.display === 'block');
+      const c = s.querySelector('.cur')?.getBoundingClientRect(), g = s.querySelector('[data-press-target]')?.getBoundingClientRect();
+      return c && g ? { x: c.left + c.width * 0.02, y: c.top + c.height * 0.02, g: [g.left, g.top, g.right, g.bottom] } : null; }, press.t);
+    if (r && !(r.x >= r.g[0] - 2 && r.x <= r.g[2] + 2 && r.y >= r.g[1] - 2 && r.y <= r.g[3] + 2)) fails.push(`${press.t.toFixed(2)}s  shot ${i + 1} ${sh.type}: cursor tip (${r.x.toFixed(0)},${r.y.toFixed(0)}) is not on the button it presses`);
+  }
+}
+if (pageErrs.length) warns.push(...[...new Set(pageErrs)].map(e => 'page: ' + e.slice(0, 160)));
+await b.close();
+const uniq = a => [...new Set(a)];
+// one line per shot and problem: "shot 6 table small text (19 px...): "MR", "Maya Ross" +10 more"
+const group = a => { const m = new Map(); for (const l of uniq(a)) { const k = l.replace(/^[\d.]+s\s+/, '').replace(/: ".*"$/, '').replace(/\(\d+ px line/, '(px line'); const q = (l.match(/: (".*")$/) || [])[1];
+  const e = m.get(k) || { t: l.split('s ')[0], q: new Set() }; if (q) e.q.add(q); m.set(k, e); }
+  return [...m].map(([k, e]) => `${e.t}s  ${k}${e.q.size ? ': ' + [...e.q].slice(0, 3).join(', ') + (e.q.size > 3 ? ` +${e.q.size - 3} more` : '') : ''}`); };
+for (const l of group(fails)) console.log('✗ ' + l);
+for (const l of group(warns)) console.log('! ' + l);
+console.log(`${film.shots.length} shots checked: ${group(fails).length} errors, ${group(warns).length} warnings`);
+process.exit(fails.length ? 1 : 0);

@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Voice every shot's `vo` line with ElevenLabs (with word timings).  Run from the workspace root.
+//   vo <name>        writes films/<name>/audio/vo/<id>.mp3 + <id>.json {text, duration, words:[{w,start,end}]}
+// Needs ELEVENLABS_API_KEY. Voice: script.audio.voice or ELEVENLABS_VOICE_ID. Unchanged lines are skipped.
+//   vo --words <alignment.json>   print the words parsed from a saved alignment (for testing)
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+
+export function alignmentToWords(a) {
+  const words = []; let cur = null;
+  a.characters.forEach((c, i) => {
+    if (/\s/.test(c)) { cur = null; return; }
+    if (!cur) words.push(cur = { w: '', start: a.character_start_times_seconds[i], end: 0 });
+    cur.w += c; cur.end = a.character_end_times_seconds[i];
+  });
+  return words;
+}
+
+const [arg, file] = process.argv.slice(2);
+if (arg === '--words') { console.log(JSON.stringify(alignmentToWords(JSON.parse(fs.readFileSync(file, 'utf8'))))); process.exit(0); }
+if (!arg) { console.error('usage: vo <name>'); process.exit(1); }
+if (!process.env.ELEVENLABS_API_KEY) { console.error('ELEVENLABS_API_KEY is not set. Get a key at elevenlabs.io (Profile > API keys) and export it.'); process.exit(1); }
+const F = `films/${arg}`, script = JSON.parse(fs.readFileSync(`${F}/script.json`, 'utf8'));
+const voice = script.audio?.voice || process.env.ELEVENLABS_VOICE_ID;
+if (!voice) { console.error('no voice: set script.audio.voice or ELEVENLABS_VOICE_ID'); process.exit(1); }
+fs.mkdirSync(`${F}/audio/vo`, { recursive: true });
+
+for (const [i, s] of script.shots.entries()) {
+  if (!s.vo) continue;
+  const id = s.id || `s${i + 1}`, base = `${F}/audio/vo/${id}`;
+  try { if (fs.existsSync(`${base}.mp3`) && JSON.parse(fs.readFileSync(`${base}.json`, 'utf8')).text === s.vo) { console.log(`${id}: unchanged`); continue; } } catch {}
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps`, {
+    method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ text: s.vo, model_id: 'eleven_multilingual_v2' }),
+  });
+  if (!r.ok) { console.error(`${id}: ElevenLabs ${r.status} ${(await r.text()).slice(0, 300)}`); process.exit(1); }
+  const j = await r.json();
+  fs.writeFileSync(`${base}.mp3`, Buffer.from(j.audio_base64, 'base64'));
+  const duration = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `${base}.mp3`]).toString();
+  const words = alignmentToWords(j.alignment);
+  fs.writeFileSync(`${base}.json`, JSON.stringify({ text: s.vo, duration, words }, null, 1));
+  console.log(`${id}: ${duration.toFixed(2)}s, ${words.length} words`);
+}

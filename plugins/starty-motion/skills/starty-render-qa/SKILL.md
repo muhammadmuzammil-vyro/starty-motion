@@ -1,17 +1,30 @@
 ---
 name: starty-render-qa
-description: Render a Starty film and check it before anyone sees it - draft render, frozen-frame check, contact sheet, frames at exact times, zoomed crops of small details, polish checklist, then the final render. Use whenever a Starty scene is rendered or a render needs checking.
+description: Voice, check, render and deliver a Starty film - ElevenLabs VO, frame lint, parallel cached render, mix to -14 LUFS, captions, frozen-frame check, exports (9:16, poster, webm, gif, ProRes), timecoded review notes and version compare. Use whenever a Starty film is rendered, checked, re-cut after notes or exported.
 ---
 
-# Render and QA
+# Voice, render, QA, deliver
 
-1. Draft: `$P/bin/render films/<name>/scene.html --seconds <len> --draft --out films/<name>/out/draft.mp4` (9:16: add `--w 1080 --h 1920`).
-2. Check: `$P/bin/check films/<name>/out/draft.mp4 <t1> <t2> ...` → duration, frozen stretches (must be **0**), `out/qa/sheet.png` (tile n = second n), `out/qa/t-<time>.png`. Pick times at every cut, press, count start and end card.
-3. Read the sheet and frames yourself. Crop small details at 2× (`ffmpeg -i t-X.png -vf crop=w:h:x:y,scale=iw*2:-1`): pill baseline, cursor tip on the button, text clipping, numbers hidden before counting, spinners turning to checks.
-4. Polish checklist (red = fix before showing):
-   - Horizon on every frame; no grid/blue/second accent; lime never as text on white.
-   - Google Sans Flex tracking right; nothing clipped or colliding.
-   - Real UI matches its reference; logos official.
-   - Hook lands by ~4 s; ending lockup + CTA present.
-   - 0 frozen stretches; every shot drifts.
-5. Final: same command without `--draft`, `--out films/<name>/out/<name>.mp4`. Re-run `bin/check` on it. Send the mp4 to the user with one line per beat.
+## 1. Voice (required for a final)
+`$P/bin/vo <name>` → `audio/vo/<id>.mp3` + `.json` (word timings) per shot with a `vo` line, voice from `script.json`. Needs `ELEVENLABS_API_KEY` (check with `doctor`; never print it). Re-run after any VO text change, then `compile` again (shots stretch to fit, captions are rebuilt and embedded).
+Music: a licensed track at `films/<name>/audio/music.mp3` (Epidemic Sound), set in `script.json` `audio.music`. Never synthesized audio.
+
+## 2. Lint (before anyone sees a frame)
+`$P/bin/lint <name> [scene.9x16.html] [--final]` checks every shot's settled frames: ✗ text outside the frame or the 9:16 safe zone, ✗ lime text on light, ✗ fonts missing, ✗ cursor tip off the button it presses; ! small text, truncation, page errors; `[confirm]` on screen is an error with `--final`. Fix every ✗.
+
+## 3. Render
+`$P/bin/render-film <name> --draft` → `out/<name>-draft.mp4`: one segment per shot in parallel, cached by the shot's content hash (only changed shots re-render), joined, then mixed (`bin/mix`: VO, music ducked under VO, -14 LUFS) into `out/<name>-final.mp4`.
+`$P/bin/check out/<file>.mp4 <t1> <t2> …` → frozen stretches (must be **0**), `out/qa/sheet.png`, frames at those times. Read them; crop small details at 2×.
+Final: `compile <name> --final` (refuses `[confirm]`), `lint <name> --final`, `render-film <name>`.
+
+## 4. Formats and deliverables
+`compile <name> --format 9x16` → `lint <name> scene.9x16.html` → `render-film <name> --format 9x16` (also `1x1`, `4x5`).
+`$P/bin/export <name> out/<name>-final.mp4 [--poster T] [--prores]` → poster.png, thumb.jpg, webm, gif (+ ProRes .mov). Captions: `out/<name>.srt` (burned in by default; `"captions": false` in script.json turns that off).
+
+## 5. Review loop
+- Notes with timecodes: `$P/bin/notes <name> "0:07 pill sits low" "0:15 hold longer"` → mapped to shot ids in `NOTES.md`. Fix in `script.json` (or the shot type), re-compile, `render-film` re-renders only those shots.
+- Before/after: `$P/bin/compare out/v1.mp4 out/<name>-final.mp4` → side-by-side video + sheet for the user.
+- Every note → `starty-learn` in the same turn.
+
+## Polish checklist (red = fix before showing)
+Horizon on every frame; one accent; lime never text on white · real UI from the kit · hook by ~4 s, lockup + CTA at the end · 0 frozen stretches · VO in sync, captions readable · lint clean.

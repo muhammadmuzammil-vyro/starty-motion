@@ -1,0 +1,23 @@
+#!/usr/bin/env node
+// Log review notes against the timeline.  Run from the workspace root.
+//   notes <name> "0:14 pill is off" ["1:02.5 cut is late" ...]     times: m:ss, m:ss.s or seconds
+// Prints t | shot | type | time in shot | note, and appends each as a checklist item to films/<name>/NOTES.md.
+import fs from 'node:fs';
+
+const [name, ...notes] = process.argv.slice(2);
+if (!name || !notes.length) { console.error('usage: notes <name> "<m:ss note>" ["<m:ss.s note>" ...]'); process.exit(1); }
+const F = `films/${name}`, T = JSON.parse(fs.readFileSync(`${F}/out/timeline.json`, 'utf8'));
+const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+const rows = notes.map(n => {
+  const m = n.match(/^\s*(?:(\d+):)?(\d+(?:\.\d+)?)\s+(.+)$/s);
+  if (!m) { console.error(`can't read a time at the start of: "${n}"`); process.exit(1); }
+  const t = (+m[1] || 0) * 60 + +m[2];
+  const s = T.shots.find(s => t >= s.start && t < s.end) || (t <= T.duration && T.shots.at(-1)) || { id: '-', type: 'past end', start: t };
+  return { t, s, local: t - s.start, note: m[3].trim() };
+});
+for (const r of rows) console.log(`${fmt(r.t)} | ${r.s.id} | ${r.s.type} | +${r.local.toFixed(1)}s | ${r.note}`);
+const md = `${F}/NOTES.md`;
+if (!fs.existsSync(md)) fs.writeFileSync(md, `# Notes: ${name}\n`);
+fs.appendFileSync(md, `\n## ${new Date().toLocaleString('sv').slice(0, 16)}\n` +
+  rows.map(r => `- [ ] ${fmt(r.t)} (${r.s.id} ${r.s.type} +${r.local.toFixed(1)}s) ${r.note}`).join('\n') + '\n');
+console.log(`appended ${rows.length} to ${md}`);

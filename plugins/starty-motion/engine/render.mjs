@@ -5,6 +5,7 @@
 //   node render.mjs films/demo/film.json --only 02-cards   re-render named scenes
 //   node render.mjs films/demo/film.json --draft    half-res, fast encode, for review
 //   node render.mjs scene.html --seconds 3          one scene on its own
+//   node render.mjs scene.html --start 4 --seconds 2  frames 4.0–6.0 s of a scene (segment rendering)
 //
 // Scene contract: the page defines window.render(t, duration), t in seconds.
 // It must be a pure function of t: no CSS transitions/animations, no timers, no Date.
@@ -20,7 +21,7 @@ const { values: o, positionals: [input] } = parseArgs({
   allowPositionals: true,
   options: {
     only: { type: 'string' }, force: { type: 'boolean' }, draft: { type: 'boolean' },
-    seconds: { type: 'string' }, out: { type: 'string' },
+    seconds: { type: 'string' }, start: { type: 'string' }, out: { type: 'string' },
     fps: { type: 'string' }, w: { type: 'string' }, h: { type: 'string' },
   },
 });
@@ -37,7 +38,7 @@ function ffmpeg(args, { stdin = false } = {}) {
   return p;
 }
 
-async function renderScene(browser, { file, frames, fps, w, h, out, draft }) {
+async function renderScene(browser, { file, frames, fps, w, h, out, draft, start = 0 }) {
   const duration = frames / fps;
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: draft ? 0.5 : 1 });
   const errors = [];
@@ -56,10 +57,11 @@ async function renderScene(browser, { file, frames, fps, w, h, out, draft }) {
 
   const t0 = Date.now();
   for (let i = 0; i < frames; i++) {
-    await page.evaluate(([t, d]) => window.render(t, d), [i / fps, duration]);
+    await page.evaluate(([t, d]) => window.render(t, d), [start + i / fps, duration]);
     const png = await page.screenshot({ type: 'png' });
     // Wall-clock motion would make frames depend on capture speed: refuse it.
-    const live = await page.evaluate(() => document.getAnimations().length);
+    // Animations paused at scene time (Kit.sync) are deterministic; only running ones are refused.
+    const live = await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length);
     if (live) throw new Error(`${path.basename(file)} frame ${i}: ${live} CSS animation/transition running. Drive everything from render(t).`);
     if (errors.length) throw new Error(`${path.basename(file)} frame ${i}: ${errors.join(' | ')}`);
     if (!enc.stdin.write(png)) await once(enc.stdin, 'drain');
@@ -76,7 +78,7 @@ try {
     const fps = +(o.fps ?? 30);
     await renderScene(browser, {
       file: path.resolve(input), frames: Math.round(+(o.seconds ?? 3) * fps), fps,
-      w: +(o.w ?? 1920), h: +(o.h ?? 1080), draft: o.draft,
+      w: +(o.w ?? 1920), h: +(o.h ?? 1080), draft: o.draft, start: +(o.start ?? 0),
       out: path.resolve(o.out ?? input.replace(/\.html$/, '.mp4')),
     });
   } else {

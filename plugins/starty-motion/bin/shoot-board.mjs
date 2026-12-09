@@ -1,26 +1,44 @@
 #!/usr/bin/env node
-// Storyboard shooter.  node shoot-board.mjs films/<name>
-// Reads films/<name>/board.html: <body data-title="..." data-sub="..."> with one <section data-i data-t data-title data-notes>
-// per key frame, each holding one 1920x1080 element with class "f". Writes frames/NN.png and sheet.png (4 columns,
-// number, title, timing and motion notes under each frame) for approval.
+// Storyboard shooter.  node shoot-board.mjs films/<name> [scene.9x16.html] [--board]
+// Default: shoots the compiled scene (bin/compile) at each shot's keyframe, so the approved sheet IS the film's frames.
+// --board (or no scene.html): a hand-built films/<name>/board.html, <body data-title data-sub> with one
+// <section data-i data-t data-title data-notes> per frame, each holding one 1920x1080 element with class "f".
+// Writes frames/NN.png and sheet.png (4 columns: number, title, timing and notes under each frame) for approval.
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync } from 'fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'fs';
 import { join, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 const here = resolve(process.argv[2] || '.');
 const font = join(dirname(fileURLToPath(import.meta.url)), '../engine/assets/fonts/GoogleSansFlex-Variable.ttf');
 mkdirSync(join(here, 'frames'), { recursive: true });
+const sceneArg = process.argv.slice(3).find(a => a.endsWith('.html'));
+const sceneFile = join(here, sceneArg || 'scene.html');
+const fromScene = existsSync(sceneFile) && !process.argv.includes('--board');
 const b = await chromium.launch({ channel: 'chrome', args: ['--allow-file-access-from-files'] });
-const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } });
-const errs = []; pg.on('pageerror', e => errs.push(e.message));
-await pg.goto('file://' + join(here, 'board.html'));
-await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(600);
-const head = await pg.evaluate(() => ({ title: document.body.dataset.title || 'Storyboard', sub: document.body.dataset.sub || '' }));
-const meta = [];
-for (const s of await pg.$$('section')) {
-  const m = await s.evaluate(e => ({ ...e.dataset }));
-  await (await s.$('.f')).screenshot({ path: join(here, 'frames', String(m.i).padStart(2, '0') + '.png') });
-  meta.push(m);
+const errs = []; const meta = []; let head;
+if (fromScene) {
+  const src = readFileSync(sceneFile, 'utf8');
+  const film = JSON.parse(src.match(/window\.FILM = (\{.*\});/)[1]);
+  const pg = await b.newPage({ viewport: { width: film.w, height: film.h } }); pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto('file://' + sceneFile); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
+  const keys = await pg.evaluate(() => { render(0); return window.KEYFRAMES; });
+  for (const k of keys) {
+    await pg.evaluate(t => render(t), k.t);
+    await pg.screenshot({ path: join(here, 'frames', String(k.i).padStart(2, '0') + '.png') });
+    meta.push({ i: k.i, t: k.range, title: k.title.length > 38 ? k.title.slice(0, 36) + '…' : k.title, notes: `${k.type} · ${k.notes}` });
+  }
+  head = { title: (src.match(/<title>(.*)<\/title>/) || [])[1] || 'Storyboard',
+    sub: `${film.shots.at(-1).end.toFixed(1)} s · ${film.w}×${film.h} · ${keys.length} shots · each still is rendered from the scene at that shot's keyframe` };
+} else {
+  const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } }); pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto('file://' + join(here, 'board.html'));
+  await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(600);
+  head = await pg.evaluate(() => ({ title: document.body.dataset.title || 'Storyboard', sub: document.body.dataset.sub || '' }));
+  for (const s of await pg.$$('section')) {
+    const m = await s.evaluate(e => ({ ...e.dataset }));
+    await (await s.$('.f')).screenshot({ path: join(here, 'frames', String(m.i).padStart(2, '0') + '.png') });
+    meta.push(m);
+  }
 }
 const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const cards = meta.map(m => `<div class="c"><img src="frames/${String(m.i).padStart(2, '0')}.png"><div class="h"><b>${m.i}</b><span>${esc(m.title)}</span><em>${esc(m.t)} s</em></div><p>${esc(m.notes)}</p></div>`).join('');

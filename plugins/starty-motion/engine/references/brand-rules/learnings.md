@@ -1,3 +1,5 @@
+> **Superseded where it disagrees with `LEARNINGS.md`** (plugin root), which is the rulebook. Kept for product tokens and history. Rejected here and replaced there: the aurora / sky glow, the dotted floor, the #FAFBF5 stage, the blurred-workspace backdrop. The stage is the Starty horizon on white.
+
 # Generic learnings (hard rules for every Starty film)
 
 Each row came from a user review. Script-specific notes go to `rejections.md` instead.

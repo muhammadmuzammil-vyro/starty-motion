@@ -1,10 +1,10 @@
 # Starty Motion: a Claude Code plugin
 
-Turn any Starty feature into an on-brand motion film, and get better with every film. It ships the Starty brand kit, agent logos, references and approved films.
+Script in, video out: describe a Starty feature, get an on-brand motion film built from the real product UI, voiced, mixed, captioned and exported in every format, and get better with every film. It ships a screen kit made from the real starty-web components, a shot library, the brand kit, agent logos, references and approved films.
 
 ## Install (once)
 
-Needs: Claude Code, Node 20+, ffmpeg (`brew install ffmpeg`), Google Chrome. Optional: the Claude desktop app (its fonts are used in place for Claude UI scenes).
+Needs: Claude Code, Node 20+, ffmpeg (`brew install ffmpeg`), Google Chrome, and an ElevenLabs API key in `ELEVENLABS_API_KEY` (voice-over is required for a final). Optional: the Claude desktop app (its fonts are used in place for Claude UI scenes), a starty-web checkout (to refresh the screen kit). Check everything with `plugins/starty-motion/bin/doctor --smoke`.
 
 ```bash
 claude plugin marketplace add muhammadmuzammil-vyro/starty-motion
@@ -22,16 +22,30 @@ Restart Claude Code, open any folder and ask: **"Make a Starty film for <feature
 | `starty-film` | Entry point: runs the whole pipeline with its approval gates |
 | `starty-feature-intake` | Feature (PR, spec, one line) → brief: real UI, the ask, the steps, the one result, template |
 | `starty-references` | House storyboard, past finals, 117-film ADDX library, MCP launches, breakdown of any video |
-| `starty-script` | Beat table with hook and ending |
-| `starty-storyboard` | Real key frames → `sheet.png` for approval (no render without it) |
+| `starty-script` | `script.json`: one library shot per beat, VO line each, hook and ending |
+| `starty-storyboard` | Stills rendered from the compiled scene → `sheet.png` for approval (no render without it) |
 | `starty-brand` | Horizon stage, type, marks, @Starty pill, cursor, agent app specs |
-| `starty-build` | Scene code: templates, helpers, motion rules |
-| `starty-render-qa` | Draft, frozen-frame check, contact sheets, polish checklist, final |
+| `starty-build` | `compile` with the shot library and screen kit; custom scenes when needed |
+| `starty-render-qa` | VO, frame lint, parallel cached render, mix, captions, formats, review notes, compare |
 | `starty-archive` | `finals/<name>/` with mp4, PROMPT.md, sheets, scene |
 | `starty-learn` | Every note becomes a dated rule, locally and for the team |
 
-Tools (`plugins/starty-motion/bin/`): `init-workspace.sh`, `new-film`, `render`, `check`, `shoot-board.mjs`, `archive`, `learn`.
-Templates: `feature-launch` (20 s starter), `starty-mcp` (light continuous take), `starty-mcp-v2` (dark kinetic). Any archived final can be forked.
+The whole loop, from a film workspace:
+
+```bash
+new-film payments script        # films/payments/script.json starter (edit it)
+compile payments                # timed scene.html + #preview scrubber
+lint payments                   # frame QA
+node shoot-board.mjs films/payments   # storyboard sheet for approval
+vo payments && compile payments # ElevenLabs VO; shots stretch to it, captions embedded
+render-film payments            # parallel, cached per shot, mixed to -14 LUFS → out/payments-final.mp4
+compile payments --format 9x16 && render-film payments --format 9x16
+export payments films/payments/out/payments-final.mp4
+```
+
+Tools (`plugins/starty-motion/bin/`): `doctor`, `init-workspace.sh`, `new-film`, `compile`, `lint`, `shoot-board.mjs`, `vo`, `render-film`, `mix`, `captions`, `export`, `notes`, `compare`, `check`, `render`, `kit-refresh`, `archive`, `learn`.
+Shot types: `title prompt macro plan setup table count tabs app bento agent lockup` (params in `skills/starty-build`). Screen kit: `engine/kits/starty/web/` (open `gallery.html`), refreshed from starty-web with `kit-refresh`. Sample world: `engine/references/sample-data.json`.
+Templates: `script` (compiled starter), `feature-launch` (hand-built 20 s), `starty-mcp` (light continuous take), `starty-mcp-v2` (dark kinetic). Any archived final can be forked.
 
 ## How it keeps learning
 

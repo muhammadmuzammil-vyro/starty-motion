@@ -1,3 +1,5 @@
+> **Superseded where it disagrees with `LEARNINGS.md`** (plugin root), which is the rulebook. Kept for product tokens and history. Rejected here and replaced there: the aurora / sky glow, the dotted floor, the #FAFBF5 stage, the blurred-workspace backdrop. The stage is the Starty horizon on white.
+
 # The Starty look: tokens, motion and where each lives
 
 Every value here is copied from `starty-web` (paths relative to the repo root) on 2026-12-04. If a path moved or a value changed, the repo wins: update this file.

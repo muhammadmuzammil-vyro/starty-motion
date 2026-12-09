@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// Mix a film's audio from out/timeline.json.  Run from the workspace root.
+//   mix <name> [--mux video.mp4]
+// Writes films/<name>/out/mix.wav: VO at its starts, music looped to length (1 s in, 2 s out, at gain_db,
+// ducked under VO), two-pass loudnorm to -14 LUFS / -1 dBTP. --mux adds it (AAC 192k) to out/<name>-final.mp4.
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
+
+const { values: o, positionals: [name] } = parseArgs({ allowPositionals: true, options: { mux: { type: 'string' } } });
+if (!name) { console.error('usage: mix <name> [--mux video.mp4]'); process.exit(1); }
+const F = `films/${name}`, T = JSON.parse(fs.readFileSync(`${F}/out/timeline.json`, 'utf8'));
+const D = T.duration, vo = T.vo || [], mu = T.music?.file && `${F}/${T.music.file}`;
+if (!vo.length && !mu) { console.error('nothing to mix: timeline has no vo and no music'); process.exit(1); }
+for (const p of [mu, ...vo.map(c => `${F}/${c.file}`)]) if (p && !fs.existsSync(p)) { console.error(`missing audio: ${p}`); process.exit(1); }
+
+const fmt = 'aformat=sample_rates=48000:channel_layouts=stereo';
+const ins = [], f = [];
+vo.forEach((c, i) => { ins.push('-i', `${F}/${c.file}`); f.push(`[${i}:a]${fmt},adelay=${Math.round(c.start * 1000)}:all=1[v${i}]`); });
+if (vo.length) f.push(`${vo.map((_, i) => `[v${i}]`).join('')}amix=inputs=${vo.length}:normalize=0,apad,atrim=0:${D}[vo]`);
+if (mu) {
+  ins.push('-stream_loop', '-1', '-i', mu);
+  f.push(`[${vo.length}:a]${fmt},atrim=0:${D},asetpts=N/SR/TB,volume=${T.music.gain_db ?? -16}dB,afade=t=in:d=1,afade=t=out:st=${Math.max(0, D - 2)}:d=2[mu]`);
+}
+if (vo.length && mu) f.push('[vo]asplit[vo1][sc]', '[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350[duck]', '[duck][vo1]amix=inputs=2:normalize=0[mx]');
+else f.push(`[${vo.length ? 'vo' : 'mu'}]anull[mx]`);
+f.push(`[mx]apad,atrim=0:${D}[pre]`);
+
+function ff(args) {
+  const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-nostats', ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status) { console.error(r.stderr.slice(-2000)); process.exit(1); }
+  return r.stderr;
+}
+const graph = tail => ['-filter_complex', `${f.join(';')};[pre]${tail}[out]`, '-map', '[out]'];
+const ln = 'loudnorm=I=-14:TP=-1:LRA=11';
+const m = JSON.parse(ff([...ins, ...graph(`${ln}:print_format=json`), '-f', 'null', '-']).match(/\{[^{}]*"input_i"[^{}]*\}/)[0]);
+const out = `${F}/out/mix.wav`;
+ff([...ins, ...graph(`${ln}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`), '-t', String(D), out]);
+console.log(`mix: ${out} (${D}s, ${vo.length} vo clip(s)${mu ? ', music' : ''})`);
+if (o.mux) {
+  const fin = `${F}/out/${name}-final.mp4`;
+  ff(['-i', o.mux, '-i', out, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', fin]);
+  console.log(`final: ${fin}`);
+}

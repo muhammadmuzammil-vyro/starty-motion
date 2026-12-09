@@ -1,0 +1,126 @@
+{
+ "title": "Introducing Payments",
+ "format": "16x9",
+ "markDevice": true,
+ "captions": true,
+ "audio": {
+  "voice": "",
+  "music": "",
+  "music_db": -16
+ },
+ "shots": [
+  {
+   "type": "title",
+   "text": "Introducing Payments",
+   "key": "Payments",
+   "vo": "Introducing Payments in Starty.",
+   "note": "Hook: letters blur in left to right; 'Payments' in lime gradient."
+  },
+  {
+   "type": "prompt",
+   "surface": "home",
+   "greeting": "What's next, Maya?",
+   "text": "Let people pay for the Pro plan",
+   "vo": "Just ask.",
+   "note": "Real home prompt types the ask; the cursor rests on Send and presses."
+  },
+  {
+   "type": "macro",
+   "note": "Macro click on Send (reference frame); lime floods out of the button."
+  },
+  {
+   "type": "plan",
+   "ask": "Let people pay for the Pro plan",
+   "steps": [
+    "Create the Pro plan at $19/month",
+    "Connect Stripe",
+    "Add a checkout page",
+    "Send receipts by email"
+   ],
+   "vo": "Starty sets up products, Stripe, checkout and receipts for you.",
+   "note": "Real chat column: Sending \u2192 Message received \u2192 Getting to work (mark builds), then the Plan ticks."
+  },
+  {
+   "type": "tabs",
+   "from": "build",
+   "to": "revenue",
+   "note": "Section pill slides from Build to Revenue (product easing)."
+  },
+  {
+   "type": "table",
+   "kind": "payments",
+   "title": "Payments",
+   "rows": [
+    {
+     "name": "Leo Park",
+     "email": "leo@parklabs.io",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 9"
+    },
+    {
+     "name": "Ana Silva",
+     "email": "ana@studio.design",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 8"
+    },
+    {
+     "name": "Priya Nair",
+     "email": "priya@bloomhq.com",
+     "plan": "Team",
+     "amount": "$49.00",
+     "day": "Dec 7"
+    }
+   ],
+   "vo": "And the money starts coming in.",
+   "note": "Real payment rows land one by one."
+  },
+  {
+   "type": "count",
+   "ask": "How much did we make this week?",
+   "value": 2394,
+   "prefix": "$",
+   "label": "this week [confirm]",
+   "note": "Giant count-up."
+  },
+  {
+   "type": "bento",
+   "tiles": [
+    {
+     "hero": true,
+     "label": "Pro plan",
+     "text": "Live"
+    },
+    {
+     "section": "revenue",
+     "label": "Revenue",
+     "value": 2394,
+     "prefix": "$"
+    },
+    {
+     "section": "users",
+     "label": "Paying users",
+     "value": 126
+    },
+    {
+     "section": "emails",
+     "label": "Receipts sent",
+     "value": 126
+    },
+    {
+     "section": "setup",
+     "label": "Launch steps",
+     "text": "3 of 3"
+    }
+   ],
+   "note": "Recap bento: mixed sizes, one dark hero tile."
+  },
+  {
+   "type": "lockup",
+   "cta": "starty.ai",
+   "vo": "Starty. Your whole startup.",
+   "note": "Mark springs, wordmark wipes, CTA types."
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+// Starty screen kit: renders real starty-web components to static HTML parts with {{slots}}.
+// Run by bin/kit-refresh inside a starty-web checkout (needs its node_modules). Output: parts.json.
+// Every part is the repo's own component or primitive with its own classes; nothing here is restyled.
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Bubble, BubbleContent } from '@repo/ui/components/base/bubble';
+import { InputGroup, InputGroupAddon, InputGroupTextarea } from '@repo/ui/components/base/input-group';
+import { MessageHeader } from '@repo/ui/components/base/message';
+import { Trace } from '@repo/ui/components/base/trace';
+import { TraceList } from '@/modules/workspace/modules/starty/components/trace-list';
+import { SEGMENTED_ITEM_CLASSES as ITEM } from '@/modules/workspace/components/segmented-control/constants/segmented-item-classes';
+import { CircleDollarSign, Hammer, ListChecks, Mail, Users, Headset, ChartLine } from 'lucide-react';
+import { cn } from 'cn';
+import { PromptIdleControls } from '@/modules/home/components/operator-home/components/home-hero/components/home-prompt/components/prompt-idle-controls';
+import { RequestBubble } from '@/modules/workspace/modules/starty/components/request-bubble';
+import { TraceStepLine } from '@/modules/workspace/modules/starty/components/trace-step-line';
+import { PlanStepMark } from '@/modules/workspace/components/plan-step-mark';
+import { TurnStartLabel } from '@/modules/workspace/modules/starty/components/starty-turn-header/components/turn-start-label';
+import { CapabilitiesButton } from '@/modules/workspace/modules/starty/components/starty-composer/components/capabilities-button';
+import { ComposerActions } from '@/modules/workspace/modules/starty/components/starty-composer/components/composer-actions';
+import { SectionTabContent } from '@/modules/workspace/layouts/workspace-layout/components/workspace-top-bar/components/section-nav/components/section-tab-content';
+import { SECTION_TAB_CLASSES } from '@/modules/workspace/layouts/workspace-layout/components/workspace-top-bar/components/section-nav/constants/section-tab-classes';
+import { LaunchStepsBar } from '@/modules/workspace/modules/setup/usecases/setup-page/components/setup-head/components/launch-steps-bar';
+import { SetupRow } from '@/modules/workspace/modules/setup/usecases/setup-page/components/setup-row';
+import { StartyMarkIcon } from '@/modules/core/icons/starty-mark-icon';
+import { BuildUpMark } from '@/modules/core/components/build-up-mark';
+import { TURN_START_STAGE_LABELS } from '@/modules/workspace/modules/starty/utils/get-turn-start-label/constants/turn-start-stage-labels';
+import { BUILD_UP_STAGE_LAYER_COUNTS } from '@/modules/workspace/modules/starty/components/starty-turn-mark/hooks/use-build-up-progress/utils/get-build-up-target-count/constants/build-up-stage-layer-counts';
+import { BUILD_UP_LAND_MS, BUILD_UP_STEP_MS, BUILD_UP_IDLE_CYCLE_MS } from '@/modules/core/constants/build-up-timing';
+import { STARTY_HEADER_MARK_SIZE_PX } from '@/modules/workspace/modules/starty/constants/starty-header-mark-size';
+import { GridTable, GridTableCell, GridTableRow } from '@/modules/workspace/components/grid-table';
+import { MutedBadge } from '@/modules/workspace/components/muted-badge';
+import { PersonAvatar } from '@/modules/workspace/components/person-avatar';
+import { PersonStage } from '@/modules/workspace/modules/users/components/people-list/components/people-list-row/components/person-stage';
+import segSrc from '@/modules/workspace/components/segmented-control/index.tsx?raw';
+
+const konst = (src: string, name: string) => (src.match(new RegExp(`const ${name}\\s*=\\s*'([^']*)'`)) || [])[1] ?? '';
+const TRACK = konst(segSrc, 'TRACK_CLASSES');
+const noop = () => {};
+const r = (n: ReactNode) => renderToStaticMarkup(<>{n}</>);
+const out: Record<string, string> = {};
+const errors: Record<string, string> = {};
+const part = (name: string, fn: () => ReactNode) => { try { out[name] = r(fn()); } catch (e) { errors[name] = String((e as Error).message).slice(0, 300); } };
+
+// ── Home ────────────────────────────────────────────────────────────────────────────
+part('home-greeting', () => <h1 className="text-center text-[28px]/tight font-semibold tracking-tight md:text-4xl/tight">{'{{text}}'}</h1>);
+part('home-prompt', () => (
+  <form className="relative flex min-h-32 w-full flex-col justify-between gap-3.5 rounded-[20px] border border-input bg-background pt-4 pr-2.5 pb-2.5 pl-4">
+    <div data-slot="text" className="h-12 w-full overflow-hidden text-base text-foreground">{'{{text}}'}</div>
+    <PromptIdleControls canSend isDisabled={false} isSubmitting={false} isMicSupported isAttachingShown uploadWaitId="w" uploadWaitReason={null} isSendDimmed={false} onAddFiles={noop} onTranscribe={noop} />
+  </form>
+));
+part('home-prompt-idle', () => (
+  <PromptIdleControls canSend={false} isDisabled={false} isSubmitting={false} isMicSupported isAttachingShown uploadWaitId="w" uploadWaitReason={null} isSendDimmed onAddFiles={noop} onTranscribe={noop} />
+));
+
+// ── Starty chat column ───────────────────────────────────────────────────────────────
+part('request-bubble', () => <RequestBubble text="{{text}}" />);
+// Turn start (the "thinking" states, product order): the header label steps Sending → Message received
+// (→ Project created on a project's first turn) → Getting to work while the Starty mark builds layer by layer.
+// Then the header is replaced by the reply; for a plan turn that is only the plan trace (title "Plan").
+for (const stage of ['sending', 'received', 'project-created', 'starting'] as const) part(`turn-label-${stage}`, () => <TurnStartLabel start={{ stage }} />);
+part('turn-header', () => (
+  <MessageHeader className="gap-2 px-0 text-foreground"><span className="flex min-w-0 items-center gap-2 text-sm/5">{'{{children}}'}</span></MessageHeader>
+));
+// turn-mark-<n>: n layers landed, the next one waiting (dashed, pulsing); turn-mark-idle: all landed, middle dips, top hovers
+for (const n of [1, 2, 3]) part(`turn-mark-${n}`, () => <BuildUpMark progress={{ builtCount: n, isIdling: false }} surface="background" size={STARTY_HEADER_MARK_SIZE_PX} />);
+part('turn-mark-idle', () => <BuildUpMark progress={{ builtCount: 3, isIdling: true }} surface="background" size={STARTY_HEADER_MARK_SIZE_PX} />);
+part('turn-mark-settled', () => <StartyMarkIcon size={STARTY_HEADER_MARK_SIZE_PX} />);
+const meta = { turnStart: { labels: TURN_START_STAGE_LABELS, layers: BUILD_UP_STAGE_LAYER_COUNTS, landMs: BUILD_UP_LAND_MS, stepMs: BUILD_UP_STEP_MS, idleMs: BUILD_UP_IDLE_CYCLE_MS } };
+part('plan-head-running', () => <TraceStepLine icon={<ListChecks strokeWidth={1.75} />} title="{{title}}" status="running" description="{{progress}}" />);
+part('plan-head-done', () => <TraceStepLine icon={<ListChecks strokeWidth={1.75} />} title="{{title}}" description="{{progress}}" />);
+for (const mark of ['done', 'running', 'pending'] as const)
+  part(`plan-step-${mark}`, () => <TraceStepLine icon={<PlanStepMark mark={mark} />} title="{{title}}" status={mark === 'running' ? 'running' : undefined} isMultiline />);
+part('trace', () => <Trace><TraceList label="{{label}}">{'{{children}}'}</TraceList></Trace>);
+part('tool-line', () => <TraceStepLine prefix="{{prefix}}" title="{{title}}" />);
+part('workspace-composer', () => (
+  <form className="@container">
+    <InputGroup className="rounded-[24px] bg-background dark:bg-background">
+      <InputGroupTextarea rows={2} readOnly defaultValue="{{text}}" className="max-h-48 min-h-11 px-3.5 pt-3 pb-1 text-base/normal text-pretty md:text-base/normal md:pointer-fine:text-[15px]/normal" />
+      <InputGroupAddon align="block-end" className="gap-1.5 px-2 pb-2">
+        <div className="flex min-w-0 items-center gap-1.5"><CapabilitiesButton onOpen={noop} /></div>
+        <ComposerActions isWorking={false} isTranscriptionSupported hasDraftContent canSend isStopDisabled={false} isStopping={false} stopLabel="Stop" onTranscribe={noop} onStop={noop} />
+      </InputGroupAddon>
+    </InputGroup>
+  </form>
+));
+
+// ── Workspace top bar: section tabs ──────────────────────────────────────────────────
+const SECTIONS = [['build', 'Build', Hammer], ['setup', 'Setup', ListChecks], ['users', 'Users', Users], ['revenue', 'Revenue', CircleDollarSign], ['emails', 'Emails', Mail], ['support', 'Support', Headset], ['analytics', 'Analytics', ChartLine]] as const;
+part('section-tabs', () => (
+  <nav data-size="sm" className={TRACK}>
+    <span data-slot="pill" aria-hidden className="pointer-events-none absolute inset-y-0.75 rounded-full bg-background shadow-[0_1px_2px_rgba(15,15,15,0.08)] ring-1 ring-foreground/4" />
+    {SECTIONS.map(([key, label, Icon]) => (
+      <a key={key} data-tab={key} className={cn(ITEM, 'aria-[current=page]:text-foreground', SECTION_TAB_CLASSES)}>
+        <SectionTabContent icon={Icon} label={label} labelState="shown" />
+      </a>
+    ))}
+  </nav>
+));
+
+// ── Setup ────────────────────────────────────────────────────────────────────────────
+part('launch-steps-bar', () => <LaunchStepsBar label="{{label}}" doneCount={1} totalCount={3} segments={[{ key: 'a', isDone: true }, { key: 'b', isDone: false }, { key: 'c', isDone: false }]} />);
+for (const tile of ['todo', 'done', 'starty'] as const)
+  part(`setup-row-${tile}`, () => <SetupRow icon={CircleDollarSign} tile={tile} name="{{name}}" line="{{line}}" />);
+
+part('setup-list', () => <ul className="flex flex-col">{'{{children}}'}</ul>);
+
+// ── Revenue / Users rows (the real rows' primitives and classes; the row link is a plain span) ─────────────
+part('grid-table', () => <GridTable columns="minmax(0,1fr) auto auto auto">{'{{children}}'}</GridTable>);
+part('payment-row', () => (
+  <GridTableRow>
+    <GridTableCell className="flex items-center gap-3">
+      <PersonAvatar personId="{{name}}" initials="{{initials}}" />
+      <span className="flex min-w-0 flex-col leading-[1.35]">
+        <span className="min-w-0 truncate text-sm/[1.35] font-medium text-foreground">{'{{name}}'}</span>
+        <span className="min-w-0 truncate text-[13px]/[1.35] text-muted-foreground">{'{{email}}'}</span>
+      </span>
+    </GridTableCell>
+    <GridTableCell><MutedBadge className="max-w-full truncate">{'{{plan}}'}</MutedBadge></GridTableCell>
+    <GridTableCell align="end"><span className="text-sm/normal font-semibold text-foreground tabular-nums">{'{{amount}}'}</span></GridTableCell>
+    <GridTableCell className="text-[13px]/normal text-muted-foreground">{'{{day}}'}</GridTableCell>
+  </GridTableRow>
+));
+part('person-row', () => (
+  <GridTableRow>
+    <GridTableCell className="flex items-center gap-3">
+      <PersonAvatar personId="{{name}}" initials="{{initials}}" />
+      <span className="flex min-w-0 flex-col gap-px">
+        <span className="min-w-0 truncate text-sm/[1.35] font-medium text-foreground">{'{{name}}'}</span>
+        <span className="min-w-0 truncate text-[13px]/[1.35] text-muted-foreground">{'{{email}}'}</span>
+      </span>
+    </GridTableCell>
+    <GridTableCell><PersonStage label="{{stage}}" dotClassName="bg-success" /></GridTableCell>
+    <GridTableCell><MutedBadge className="max-w-full truncate">{'{{plan}}'}</MutedBadge></GridTableCell>
+    <GridTableCell className="text-[13px]/normal text-muted-foreground">{'{{day}}'}</GridTableCell>
+  </GridTableRow>
+));
+
+// ── Marks ────────────────────────────────────────────────────────────────────────────
+part('starty-mark', () => <StartyMarkIcon />);
+
+export const result = { parts: out, errors, meta: { track: !!TRACK, item: !!ITEM, ...meta } };

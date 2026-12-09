@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+// Script in, scene out.  compile <name> [--format 16x9|9x16|1x1|4x5] [--final]   (run from the workspace root)
+// Reads films/<name>/script.json, times every shot from its content (engine/lib/timing.js) or its voice-over
+// (audio/vo/<id>.json from bin/vo), writes films/<name>/scene[.<format>].html and out/timeline[.<format>].json,
+// then captions (if there is VO) embedded in the scene. --final refuses any "[confirm]" left in the script.
+// script.json: { "title", "format":"16x9", "markDevice":true, "captions":true,
+//   "audio": { "voice":"<elevenlabs voice id>", "music":"audio/music.mp3", "music_db":-16, "bpm":null },
+//   "shots": [ { "type":"title", "text":"Introducing Payments", "vo":"Meet Payments.", "dur":null, "in":"cut|blur", "dark":false, "note":"..." }, ... ] }
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+import { spawnSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const E = path.join(ROOT, 'engine');
+await import(path.join(E, 'lib/timing.js')); const Timing = globalThis.Timing; // plain script: sets globalThis.Timing
+const { values: o, positionals: [name] } = parseArgs({ allowPositionals: true, options: { format: { type: 'string' }, final: { type: 'boolean' } } });
+if (!name) { console.error('usage: compile <name> [--format 9x16] [--final]'); process.exit(1); }
+const F = `films/${name}`, SP = `${F}/script.json`;
+if (!fs.existsSync(SP)) { console.error(`no ${SP}. Start one with: new-film ${name} script`); process.exit(1); }
+const sc = JSON.parse(fs.readFileSync(SP, 'utf8'));
+const FORMATS = { '16x9': [1920, 1080], '9x16': [1080, 1920], '1x1': [1080, 1080], '4x5': [1080, 1350] };
+const fmt = o.format || sc.format || '16x9', [w, h] = FORMATS[fmt] || (() => { console.error(`format ${fmt}? use ${Object.keys(FORMATS)}`); process.exit(1); })();
+const sfx = fmt === (sc.format || '16x9') ? '' : '.' + fmt;
+
+const problems = [];
+if (o.final) JSON.stringify(sc).replace(/\[confirm[^\]]*\]/gi, m => problems.push(`unconfirmed claim: ${m}`));
+if (!sc.shots?.length) problems.push('script has no shots');
+if (sc.shots?.[0] && !['title', 'macro', 'prompt', 'count', 'agent'].includes(sc.shots[0].type)) problems.push('first shot should be a hook (title, prompt, macro, count or agent)');
+if (sc.shots?.length && sc.shots.at(-1).type !== 'lockup') problems.push('last shot must be a lockup (mark + wordmark + CTA)');
+if (problems.length && (o.final || problems.some(p => p.startsWith('script')))) { console.error(problems.join('\n')); process.exit(1); }
+problems.forEach(p => console.warn('warning: ' + p));
+
+// version of everything a frame depends on, so unchanged shots reuse their rendered segment
+const libHash = crypto.createHash('sha1');
+for (const f of ['lib/motion.js', 'lib/timing.js', 'lib/film.js', 'kits/starty/web/parts.js', 'kits/starty/web/kit.js', 'kits/starty/web/starty.css', 'kits/starty/web/modules.css']) libHash.update(fs.readFileSync(path.join(E, f)));
+const LIB = libHash.digest('hex');
+
+let t = 0; const shots = [], vo = [];
+sc.shots.forEach((s, i) => {
+  const id = s.id || `s${i + 1}`, { type, dur, vo: voText, ...p } = s;
+  if (!Timing.types.includes(type)) { console.error(`shot ${id}: unknown type "${type}". Types: ${Timing.types.join(', ')}`); process.exit(1); }
+  let d = dur || Timing.need(s);
+  const vj = `${F}/audio/vo/${id}.json`;
+  if (voText && fs.existsSync(vj)) {
+    const a = JSON.parse(fs.readFileSync(vj, 'utf8'));
+    if (a.text !== voText) console.warn(`warning: ${id} VO text changed since bin/vo ran; re-run vo ${name}`);
+    const lead = s.vo_at ?? 0.3; d = Math.max(d, lead + a.duration + 0.5);
+    vo.push({ id, file: `audio/vo/${id}.mp3`, start: +(t + lead).toFixed(3), duration: a.duration, words: a.words });
+  } else if (voText) console.warn(`warning: ${id} has a vo line but no audio yet (run: vo ${name})`);
+  d = Math.round(d * 30) / 30; // whole frames
+  const shot = { id, type, start: +t.toFixed(3), end: +(t + d).toFixed(3), p };
+  shots.push(shot); t += d;
+});
+const duration = +t.toFixed(3);
+const music = sc.audio?.music ? { file: sc.audio.music, gain_db: sc.audio.music_db ?? -16, bpm: sc.audio.bpm ?? null } : null;
+const tl = () => ({ name, format: fmt, fps: 30, w, h, duration, shots: shots.map(({ p, ...s }) => ({ ...s, notes: p.note || '' })), vo, music });
+fs.mkdirSync(`${F}/out`, { recursive: true });
+const tlPath = `${F}/out/timeline${sfx}.json`;
+fs.writeFileSync(tlPath, JSON.stringify(tl(), null, 1)); // bin/captions reads it
+
+let captions = [];
+if (vo.length && sc.captions !== false) {
+  // timing never depends on format, so other formats reuse the main timeline's captions
+  const r = sfx ? { status: fs.existsSync(`${F}/out/captions.json`) ? 0 : 1, stderr: `compile ${name} (main format) first` } : spawnSync(path.join(ROOT, 'bin/captions'), [name], { encoding: 'utf8' });
+  if (r.status === 0) captions = JSON.parse(fs.readFileSync(`${F}/out/captions.json`, 'utf8')); else console.warn('captions failed: ' + r.stderr);
+}
+// a shot's hash = everything its frames depend on (params, timing, size, runtime + kit, its captions, the mark device)
+for (const s of shots) s.hash = crypto.createHash('sha1').update(JSON.stringify([s, w, h, LIB, sc.markDevice !== false,
+  captions.filter(c => c.end > s.start && c.start < s.end)])).digest('hex').slice(0, 12);
+fs.writeFileSync(tlPath, JSON.stringify(tl(), null, 1));
+const FILM = { w, h, base: '../../', markDevice: sc.markDevice !== false, captions, shots: shots.map(s => ({ type: s.type, start: s.start, end: s.end, p: s.p })) };
+const scene = `<!doctype html>
+<!-- Generated by bin/compile from script.json (${new Date().toISOString().slice(0, 10)}). Edit script.json, not this file. Open with #preview to scrub. -->
+<meta charset="utf-8"><title>${(sc.title || name).replace(/</g, '')}</title>
+<link rel="stylesheet" href="../../kits/starty/web/starty.css"><link rel="stylesheet" href="../../kits/starty/web/modules.css">
+<body>
+<script src="../../lib/motion.js"></script><script src="../../lib/timing.js"></script>
+<script src="../../kits/starty/web/parts.js"></script><script src="../../kits/starty/web/kit.js"></script>
+<script>window.FILM = ${JSON.stringify(FILM)};</script>
+<script src="../../lib/film.js"></script>
+</body>
+`;
+const scenePath = `${F}/scene${sfx}.html`;
+fs.writeFileSync(scenePath, scene);
+console.log(`${scenePath}  ${w}x${h}  ${duration}s  ${shots.length} shots${vo.length ? `, ${vo.length} VO clips` : ''}${captions.length ? `, ${captions.length} captions` : ''}`);
+for (const s of shots) console.log(`  ${s.id.padEnd(4)} ${s.type.padEnd(7)} ${s.start.toFixed(2).padStart(6)}–${s.end.toFixed(2).padEnd(6)} ${(s.p.text || s.p.title || s.p.ask || s.p.label || s.p.cta || '').slice(0, 50)}`);
