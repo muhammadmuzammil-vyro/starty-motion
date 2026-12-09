@@ -1,0 +1,61 @@
+# Starty Motion: a Claude Code plugin
+
+Turn any Starty feature into an on-brand motion film, and get better with every film. It ships the Starty brand kit, agent logos, references and approved films.
+
+## Install (once)
+
+Needs: Claude Code, Node 20+, ffmpeg (`brew install ffmpeg`), Google Chrome. Optional: the Claude desktop app (its fonts are used in place for Claude UI scenes).
+
+```bash
+claude plugin marketplace add <path-or-git-url-of-this-repo>
+```
+```bash
+claude plugin install starty-motion@starty
+```
+
+Restart Claude Code, open any folder and ask: **"Make a Starty film for <feature>"**. The first run creates `./starty-films/` (your workspace) and installs its one dependency.
+
+## What you get
+
+| Skill | Does |
+| --- | --- |
+| `starty-film` | Entry point: runs the whole pipeline with its approval gates |
+| `starty-feature-intake` | Feature (PR, spec, one line) → brief: real UI, the ask, the steps, the one result, template |
+| `starty-references` | House storyboard, past finals, 117-film ADDX library, MCP launches, breakdown of any video |
+| `starty-script` | Beat table with hook and ending |
+| `starty-storyboard` | Real key frames → `sheet.png` for approval (no render without it) |
+| `starty-brand` | Horizon stage, type, marks, @Starty pill, cursor, agent app specs |
+| `starty-build` | Scene code: templates, helpers, motion rules |
+| `starty-render-qa` | Draft, frozen-frame check, contact sheets, polish checklist, final |
+| `starty-archive` | `finals/<name>/` with mp4, PROMPT.md, sheets, scene |
+| `starty-learn` | Every note becomes a dated rule, locally and for the team |
+
+Tools (`plugins/starty-motion/bin/`): `init-workspace.sh`, `new-film`, `render`, `check`, `shoot-board.mjs`, `archive`, `learn`.
+Templates: `feature-launch` (20 s starter), `starty-mcp` (light continuous take), `starty-mcp-v2` (dark kinetic). Any archived final can be forked.
+
+## How it keeps learning
+
+- `plugins/starty-motion/LEARNINGS.md` is the team's rulebook; every session in a film workspace starts by reading it plus your local `starty-films/LEARNINGS.md` (SessionStart hook).
+- Corrections are logged as they happen. Generic ones go to the team file with `bin/learn --team`, which bumps the plugin version. Set `STARTY_MOTION_SRC` to your clone of this repo, commit and push; teammates pick it up with:
+
+```bash
+claude plugin marketplace update starty
+```
+```bash
+claude plugin update starty-motion@starty
+```
+
+## Layout
+
+```
+.claude-plugin/marketplace.json
+plugins/starty-motion/
+  .claude-plugin/plugin.json   hooks/hooks.json   LEARNINGS.md   package.json
+  skills/<10 skills>/SKILL.md
+  bin/                          workspace, render, QA, archive and learning tools
+  engine/  render.mjs critique.mjs lib/ assets/ kits/ templates/ finals/ references/ tools/
+```
+
+The ADDX source films are not included (they belong to their creators). The list with YouTube IDs is in `plugins/starty-motion/engine/references/library/addx-archive.txt`, next to the measured boards.
+
+Third-party logos belong to their owners and appear only to show integrations. Claude fonts are never copied; they load from the installed Claude app.

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Render a scene or film. Run from the workspace root. Same flags as engine/render.mjs:
+#   render films/<name>/scene.html --seconds 38 [--draft] [--w 1080 --h 1920] --out films/<name>/out/<name>.mp4
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+prev=""; for a in "$@"; do [ "$prev" = "--out" ] && mkdir -p "$(dirname "$a")"; prev="$a"; done
+exec node "$ROOT/engine/render.mjs" "$@"

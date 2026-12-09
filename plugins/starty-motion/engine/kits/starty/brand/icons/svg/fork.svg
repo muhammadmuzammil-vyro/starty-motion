@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Starty/Icon/Fork, Figma 3rLvdxG2KDVeD6nAIqRkQO (exported at 24). Geometry only: the generator rescales it to the 24 grid and strokes it with stroke.icon at every size. -->
+  <path d="M6 7.25C7.24264 7.25 8.25 6.24264 8.25 5C8.25 3.75736 7.24264 2.75 6 2.75C4.75736 2.75 3.75 3.75736 3.75 5C3.75 6.24264 4.75736 7.25 6 7.25Z" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 7.25C19.2426 7.25 20.25 6.24264 20.25 5C20.25 3.75736 19.2426 2.75 18 2.75C16.7574 2.75 15.75 3.75736 15.75 5C15.75 6.24264 16.7574 7.25 18 7.25Z" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 21.25C13.2426 21.25 14.25 20.2426 14.25 19C14.25 17.7574 13.2426 16.75 12 16.75C10.7574 16.75 9.75 17.7574 9.75 19C9.75 20.2426 10.7574 21.25 12 21.25Z" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6 7.25V8.5C6 10.157 7.343 11.5 9 11.5H15C16.657 11.5 18 10.157 18 8.5V7.25M12 11.5V16.75" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

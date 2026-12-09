@@ -1,0 +1,13 @@
+{
+  "$description": "OS chrome read before app code runs: launcher/app icon, splash, notification accent, system accent. The ONLY colours emitted to Android res (values + values-night starty_colors.xml) and iosApp/Starty/Resources/Generated/AppChrome.xcassets.",
+  "chrome": {
+    "window-background": { "$type": "color", "$value": "{color.background}", "$description": "Android android:windowBackground behind Compose (Theme.Starty), so the first frame matches StartyTheme." },
+    "splash-background": { "$type": "color", "$value": "{color.background}", "$description": "Android windowSplashScreenBackground and iOS UILaunchScreen UIColorName (LaunchBackground)." },
+    "splash-logo": { "$type": "color", "$value": "{color.logo-mark}", "$description": "Steps mark on the splash/launch screen: ink in light, lime in dark (brand/logo/starty-mark-display.svg filled per mode)." },
+    "icon-background": { "$type": "color", "$value": "{color.brand}", "$description": "App icon tile (lime). Adaptive icon background layer; brand/icon/layers/00-background.svg must use the same fill (checked)." },
+    "icon-foreground": { "$type": "color", "$value": "{palette.brand.ink}", "$description": "App icon Steps mark, ink on the lime tile in both modes; brand/icon/layers/10-foreground.svg must use the same fill (checked)." },
+    "notification-accent": { "$type": "color", "$value": "{color.logo-mark}", "$description": "NotificationCompat.setColor / FCM default_notification_color: ink in light, lime in dark." },
+    "accent": { "$type": "color", "$value": "{color.primary}", "$description": "iOS AccentColor (system tint) and Android colorAccent: the ink of primary actions (near-white in dark)." },
+    "splash-logo-size": { "$type": "dimension", "$value": { "value": 120, "unit": "px" }, "$description": "Width of the Steps mark on the launch screen: dp inside Android's 288dp splash canvas, pt for the iOS LaunchLogo." }
+  }
+}

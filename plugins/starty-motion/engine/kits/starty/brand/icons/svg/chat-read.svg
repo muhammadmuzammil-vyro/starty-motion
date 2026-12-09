@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Chat canvas glyph (claude.ai/artifact/6K4M5CX1fXPKv7NQrLTKCS, chat boards 09-12, 25). Circles, rects and arcs redrawn as plain paths. -->
+  <path d="M5 5.5C5 4.119 6.119 3 7.5 3H19V18H7.5C6.119 18 5 19.119 5 20.5Z" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5 20.5C5 21.881 6.119 23 7.5 23H19V18" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

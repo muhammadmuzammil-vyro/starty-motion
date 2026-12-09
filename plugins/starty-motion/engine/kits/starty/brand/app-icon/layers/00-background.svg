@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- App icon background layer (1024 grid): the lime tile. Fill must equal chrome.icon-background (checked by checkDesignTokens). -->
+  <rect width="1024" height="1024" fill="#C9F04F"/>
+</svg>

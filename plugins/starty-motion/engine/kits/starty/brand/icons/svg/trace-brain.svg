@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Lucide "brain" (ISC, see LUCIDE-NOTICE.txt): the web chat trace glyph; shapes and arcs converted to plain paths. -->
+  <path d="M12 18L12 5" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 13C13.223 12.481 12.001 10.851 12 9C11.999 10.851 10.777 12.481 9 13" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17.598 6.5C18.229 5.408 18.109 4.038 17.298 3.072C16.487 2.105 15.159 1.749 13.974 2.181C12.789 2.612 12 3.739 12 5C12 3.739 11.211 2.612 10.026 2.181C8.841 1.749 7.513 2.105 6.702 3.072C5.891 4.038 5.771 5.408 6.402 6.5" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17.997 5.125C19.188 5.431 20.172 6.268 20.665 7.395C21.158 8.521 21.106 9.812 20.523 10.895" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 18C19.81 18 21.395 16.784 21.864 15.035C22.332 13.287 21.568 11.441 20 10.536" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19.967 17.483C20.158 18.961 19.512 20.422 18.29 21.275C17.069 22.128 15.474 22.232 14.153 21.544C12.831 20.856 12.002 19.49 12 18C11.998 19.49 11.169 20.856 9.847 21.544C8.526 22.232 6.931 22.128 5.71 21.275C4.488 20.422 3.842 18.961 4.033 17.483" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6 18C4.19 18 2.605 16.784 2.136 15.035C1.668 13.287 2.432 11.441 4 10.536" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6.003 5.125C4.812 5.431 3.828 6.268 3.335 7.395C2.842 8.521 2.894 9.812 3.477 10.895" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

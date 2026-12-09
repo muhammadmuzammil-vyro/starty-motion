@@ -1,0 +1,16 @@
+{
+  "name": "starty",
+  "owner": {
+    "name": "Starty"
+  },
+  "plugins": [
+    {
+      "name": "starty-motion",
+      "source": "./plugins/starty-motion",
+      "description": "Turn any Starty feature into an on-brand motion film: references, script, approved storyboard, render, archive, and a learnings log that grows with every film."
+    }
+  ],
+  "metadata": {
+    "description": "Starty team plugins: motion films for any Starty feature."
+  }
+}

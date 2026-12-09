@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <!-- App icon foreground layer: ink Steps on the lime tile, the lime app icon of the Brand Guidelines scaled from its
+       220 frame to the 1024 grid (mark about 60% of the tile, centred). Fill must equal chrome.icon-foreground (checked).
+       Android maps this grid onto the 72dp visible area of the 108dp adaptive canvas and derives the white monochrome
+       layer from it; iOS renders it over 00-background.svg (iosApp/scripts/render-app-icon.swift). -->
+  <path d="M620.25 239.39L437.14 330.95L620.25 422.5L803.36 330.95L620.25 239.39ZM429.12 340.18L429.12 371.06L620.25 466.63L811.38 371.06L811.38 340.18L622.9 434.42L620.25 435.74L617.6 434.42L429.12 340.18ZM471.41 418.68L328.89 489.94L512 581.49L695.11 489.94L660.84 472.8L625.55 490.45C623.88 491.29 622.06 491.7 620.25 491.7C618.44 491.7 616.62 491.29 614.96 490.45L471.41 418.68ZM320.87 499.17L320.87 530.05L512 625.62L703.13 530.05L703.13 499.17L514.65 593.41L512 594.73L509.35 593.41L320.87 499.17ZM363.16 577.67L220.64 648.93L403.75 740.48L586.86 648.93L552.6 631.79L517.29 649.44C515.63 650.28 513.81 650.69 512 650.69C510.19 650.69 508.37 650.28 506.71 649.44L363.16 577.67ZM594.88 658.16L406.4 752.4L403.75 753.72L401.1 752.4L212.62 658.16L212.62 689.04L403.75 784.61L594.88 689.04L594.88 658.16Z" fill="#111111"/>
+</svg>

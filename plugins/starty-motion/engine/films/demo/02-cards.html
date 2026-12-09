@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0d12; }
+  body { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; color: #f4f5f7; }
+  .world { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .card { position: absolute; left: 50%; top: 50%; width: 420px; height: 540px; margin: -270px 0 0 -210px;
+    border-radius: 28px; padding: 36px; box-sizing: border-box;
+    background: linear-gradient(160deg, #1b2030, #12151e); border: 1px solid #ffffff14;
+    box-shadow: 0 40px 80px -20px #000c, inset 0 1px 0 #ffffff12; }
+  .card .tag { font-size: 20px; letter-spacing: .16em; text-transform: uppercase; color: #8a93a3; }
+  .card .num { font-size: 120px; font-weight: 700; letter-spacing: -.05em; margin-top: 150px; }
+  .card .bar { height: 10px; border-radius: 5px; background: #ffffff10; margin-top: 18px; overflow: hidden; }
+  .card .bar i { display: block; height: 100%; background: #c9f04f; transform-origin: left; }
+  .card.hero { background: #c9f04f; color: #111; }
+  .card.hero .tag { color: #111a; }
+  .card.hero .bar { background: #0001; } .card.hero .bar i { background: #111; }
+  .caption { position: absolute; left: 0; right: 0; bottom: 110px; text-align: center; font-size: 44px; font-weight: 600; letter-spacing: -.02em; }
+</style></head>
+<body>
+  <div class="world" id="world"></div>
+  <div class="caption" id="caption">Every frame is a function of time.</div>
+<script src="../../lib/motion.js"></script>
+<script>
+  const data = [['Render', '01'], ['Assets', '02'], ['Audio', '03'], ['Critique', '04'], ['Ship', '05']];
+  const world = document.getElementById('world');
+  const cards = data.map(([tag, num], i) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (i === 2 ? ' hero' : '');
+    el.innerHTML = `<div class="tag">${tag}</div><div class="num">${num}</div><div class="bar"><i></i></div>`;
+    world.appendChild(el);
+    return el;
+  });
+
+  window.render = (t, d) => {
+    cards.forEach((el, i) => {
+      const off = i - 2;                       // -2..2, hero card in the middle
+      const a = M.spring(t - 0.08 * i, { k: 120, c: 16 }); // fly in from below, staggered
+      const f = M.spring(t - 0.6, { k: 90, c: 15 });       // then fan out, wide enough that no card hides another's number
+      const x = off * 360 * f;
+      const y = (1 - a) * 900 + Math.abs(off) * 40 * f;
+      const r = (1 - a) * (off * 14 + 10) + off * 6 * f;
+      const s = 1 - Math.abs(off) * 0.125 * f;
+      el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
+      el.style.zIndex = 10 - Math.abs(off);
+      el.querySelector('i').style.transform = `scaleX(${M.tween(t, 1.4 + i * 0.12, 0.8)})`;
+    });
+
+    // Camera: slow push the whole scene, then a stronger push into the hero card at the end.
+    const push = 1 + t * 0.025 + M.tween(t, d - 1.2, 1.2, M.ease.inOut) * 0.35;
+    world.style.transform = `scale(${push})`;
+
+    const c = M.tween(t, 1.6, 0.6);
+    const cap = document.getElementById('caption');
+    cap.style.opacity = c * (1 - M.tween(t, d - 0.6, 0.4));
+    cap.style.transform = `translateY(${(1 - c) * 30}px)`;
+  };
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Start a film from a template or a past final:  new-film <name> [template]   (run from the workspace root)
+# template = a folder in templates/ (feature-launch, ...) or finals/ (starty-mcp, starty-mcp-v2, ...). Default feature-launch.
+set -euo pipefail
+N="$1"; T="${2:-feature-launch}"; D="films/$N"
+[ -e "$D" ] && { echo "$D already exists" >&2; exit 1; }
+if [ -d "templates/$T" ]; then SRC="templates/$T"; elif [ -d "finals/$T" ]; then SRC="finals/$T"; else
+  echo "no template '$T'. templates: $(ls templates | tr '\n' ' ') finals: $(ls finals | tr '\n' ' ')" >&2; exit 1; fi
+mkdir -p "$D"; rsync -aL --exclude '*.mp4' --exclude out --exclude qa "$SRC/" "$D/"
+echo "$D created from $SRC"

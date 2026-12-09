@@ -1,0 +1,80 @@
+{
+  "$description": "Adapter: iOS Dynamic Type. Each text style scales relative to the listed SwiftUI Font.TextStyle (Font.custom(_:size:relativeTo:) + @ScaledMetric for line height). Every type.* token must appear here; the nearest system size wins (largeTitle 34, title 28, title2 22, title3 20, headline/body 17, callout 16, subheadline 15, footnote 13, caption 12, caption2 11).",
+  "ios": {
+    "relativeTo": {
+      "$type": "string",
+      "metric-hero": {
+        "$value": "largeTitle"
+      },
+      "metric-lg": {
+        "$value": "largeTitle"
+      },
+      "title-page": {
+        "$value": "largeTitle"
+      },
+      "headline": {
+        "$value": "title"
+      },
+      "title-lg": {
+        "$value": "title2"
+      },
+      "title-md": {
+        "$value": "title3"
+      },
+      "heading-sm": {
+        "$value": "headline"
+      },
+      "title-sm": {
+        "$value": "headline"
+      },
+      "card-title": {
+        "$value": "headline"
+      },
+      "body-lg": {
+        "$value": "callout"
+      },
+      "button": {
+        "$value": "callout"
+      },
+      "row-title": {
+        "$value": "callout"
+      },
+      "body": {
+        "$value": "subheadline"
+      },
+      "label-lg": {
+        "$value": "subheadline"
+      },
+      "body-sm": {
+        "$value": "subheadline"
+      },
+      "label-md": {
+        "$value": "subheadline"
+      },
+      "body-xs": {
+        "$value": "footnote"
+      },
+      "label-sm": {
+        "$value": "footnote"
+      },
+      "caption-caps": {
+        "$value": "footnote"
+      },
+      "note": {
+        "$value": "footnote"
+      },
+      "caption": {
+        "$value": "caption"
+      },
+      "label-xs": {
+        "$value": "caption"
+      },
+      "label-2xs": {
+        "$value": "caption2"
+      },
+      "tab": {
+        "$value": "caption2"
+      }
+    }
+  }
+}

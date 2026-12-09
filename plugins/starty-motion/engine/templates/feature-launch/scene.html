@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- Starty feature-launch starter (20 s). Fork with: bin/new-film <name> feature-launch
+     Edit the COPY block, then replace the "feature at work" shot (SHOT 3) with the real UI of the feature.
+     Every house rule is already in: horizon stage, Google Sans Flex tracking, hook in 2 s, prompt + @Starty pill,
+     cursor press on Send, drift on every shot, mark + wordmark lockup ending with CTA. -->
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"G";src:url("../../assets/fonts/GoogleSansFlex-Variable.ttf");font-weight:100 1000}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff;font-family:G,sans-serif;color:#0f0f0f;-webkit-font-smoothing:antialiased}
+.shot{position:absolute;inset:0;display:none;overflow:hidden}
+.f{position:absolute;inset:0;transform-origin:50% 50%}
+#hz{position:absolute;left:-10%;right:-10%;bottom:0;height:34%;pointer-events:none;
+  background:radial-gradient(70% 100% at 50% 100%,#3f4a12 0%,#7d9a1e 16%,#c9f04f 34%,#e6f7a8 50%,#f6fde4 64%,transparent 80%)}
+.hero{position:absolute;left:0;right:0;text-align:center;font-weight:400;letter-spacing:-.045em;line-height:1}
+.sub{position:absolute;left:0;right:0;text-align:center;font-size:40px;letter-spacing:-.02em;color:#5d5d5d}
+.mk{display:inline-block;background:#0f0f0f;-webkit-mask:url(../../assets/brand/starty-mark.svg) center/contain no-repeat}
+.wm{display:inline-block;background:#0f0f0f;-webkit-mask:url(../../kits/starty/brand/logo/starty-wordmark.svg) left center/contain no-repeat}
+.composer{position:absolute;left:460px;top:410px;width:1000px;height:200px;box-sizing:border-box;border-radius:28px;background:#fff;
+  border:1px solid #e0e0e0;box-shadow:0 0 0 10px rgba(201,240,79,.35),0 30px 80px rgba(40,60,0,.18);padding:34px 40px;font-size:34px;letter-spacing:-.02em}
+.send{position:absolute;right:28px;bottom:28px;width:64px;height:64px;border-radius:50%;background:#1e1e1e;display:grid;place-items:center}
+.mention{display:inline-block;padding:0 .4em 0 .3em;margin:0 .08em;border-radius:.42em;background:#eefacb;color:#3b4a0b;font-weight:500;line-height:1.36;white-space:nowrap;letter-spacing:0}
+.mention .mk{width:.92em;height:.92em;margin-right:.26em;vertical-align:-.13em;background:#141413}
+.caret{display:inline-block;width:3px;height:1em;background:#7d9a1e;vertical-align:-.12em;margin-left:2px}
+.cur{position:absolute;width:56px;height:88px;left:0;top:0}
+.card{position:absolute;background:#fff;border-radius:22px;box-shadow:0 40px 120px rgba(40,60,0,.25),0 0 0 1px rgba(15,15,15,.08)}
+.term{position:absolute;left:50%;top:760px;transform:translateX(-50%);background:#0f0f0f;color:#e8e8e8;border-radius:16px;padding:20px 30px;
+  font:28px ui-monospace,Menlo,monospace}
+</style>
+<body>
+<div id="hz"></div>
+
+<!-- 1 · hook: the feature name, huge -->
+<div class="shot"><div class="f">
+  <div class="hero" id="h1" style="top:400px;font-size:200px"></div>
+</div></div>
+
+<!-- 2 · ask Starty: prompt types with the @Starty pill, cursor presses Send -->
+<div class="shot"><div class="f">
+  <div class="composer"><span id="typed"></span><span class="mention" id="pill"><i class="mk"></i>Starty</span><i class="caret" id="caret"></i>
+    <div class="send" id="send"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#b5d334" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+  </div>
+  <svg class="cur" id="cur" viewBox="0 0 12 19"><path d="M0 0V16L4 12.2L6.6 18.6L9.3 17.4L6.7 11.2H12Z" fill="#000" stroke="#fff" stroke-width=".85"/></svg>
+</div></div>
+
+<!-- 3 · the feature at work: REPLACE with the real UI of the feature (rows tick, data lands, a toggle flips) -->
+<div class="shot"><div class="f">
+  <div class="card" id="panel" style="left:560px;top:250px;width:800px;height:520px;padding:44px;box-sizing:border-box">
+    <div style="font-size:30px;letter-spacing:-.02em;font-weight:500" id="ptitle"></div>
+    <div id="rows" style="margin-top:28px"></div>
+  </div>
+</div></div>
+
+<!-- 4 · the result as one big number -->
+<div class="shot"><div class="f">
+  <div class="hero" id="num" style="top:330px;font-size:260px"></div>
+  <div class="sub" id="numlabel" style="top:640px"></div>
+</div></div>
+
+<!-- 5 · ending: mark springs, wordmark wipes, CTA -->
+<div class="shot"><div class="f">
+  <div id="lock" style="position:absolute;left:50%;top:380px;transform:translateX(-50%);display:flex;align-items:center;gap:34px">
+    <i class="mk" id="emk" style="width:150px;height:150px"></i><i class="wm" id="ewm" style="width:420px;height:120px"></i>
+  </div>
+  <div class="term" id="cta"></div>
+</div></div>
+
+<script src="../../lib/motion.js"></script>
+<script>
+// ── COPY: edit this block per feature ─────────────────────────────────────────────
+const COPY = {
+  name: 'Introducing Payments',
+  prompt: 'Add Stripe checkout to my app using ',
+  panelTitle: 'Starty · Setting up payments',
+  rows: ['Create products', 'Connect Stripe', 'Add checkout page', 'Send receipts'],
+  number: 486, numberLabel: 'paying users this week',
+  cta: 'starty.ai',
+};
+// shot cut times (s); last value = film length
+const T = [0, 2.4, 7.4, 13.4, 16.4, 20];
+// ──────────────────────────────────────────────────────────────────────────────────
+const { clamp, lerp, spring, tween, ease } = M;
+const S = (el, o) => { if (el) for (const k in o) el.style[k] = o[k]; };
+const sp = (t, s, k = 180, z = .78) => spring(t - s, { k, c: 2 * z * Math.sqrt(k) });
+const $ = id => document.getElementById(id);
+const shots = [...document.querySelectorAll('.shot')];
+$('rows').innerHTML = COPY.rows.map((r, i) => `<div class="row" style="display:flex;align-items:center;gap:18px;height:74px;border-top:1px solid #ededed;font-size:26px;letter-spacing:-.02em">
+  <i class="tick" style="width:30px;height:30px;border-radius:50%;border:2px solid #e0e0e0;display:grid;place-items:center;box-sizing:border-box"></i>${r}</div>`).join('');
+const HZ = [20, 30, 22, 34, 62]; // horizon height % per shot (LEARNINGS: height follows the beat)
+
+const SHOT = [
+  (lt) => { // hook: letters blur in left to right
+    const s = COPY.name; $('h1').innerHTML = [...s].map((c, i) => {
+      const p = tween(lt, .1 + i * .035, .5); return `<span style="display:inline-block;opacity:${p};filter:blur(${(1 - p) * 14}px);transform:translateY(${(1 - p) * 20}px)">${c === ' ' ? '&nbsp;' : c}</span>`; }).join('');
+  },
+  (lt) => { // prompt types 26 chars/s, pill pops, cursor travels, holds, presses
+    const n = Math.floor(clamp((lt - .3) * 26, 0, COPY.prompt.length));
+    $('typed').textContent = COPY.prompt.slice(0, n);
+    const pp = sp(lt, .3 + COPY.prompt.length / 26 + .1);
+    S($('pill'), { transform: `scale(${pp})`, opacity: pp > .01 ? 1 : 0 });
+    S($('caret'), { opacity: Math.floor(lt * 2.5) % 2 ? .2 : 1 });
+    const t0 = 3.0, a = tween(lt, t0, .9, ease.out);
+    const press = lt > t0 + 1.2 && lt < t0 + 1.35;
+    S($('cur'), { transform: `translate(${lerp(1500, 1404, a)}px,${lerp(900, 572, a)}px) scale(${press ? .92 : 1})` });
+    S($('send'), { transform: `scale(${press ? .94 : 1})` });
+  },
+  (lt) => { // panel springs in, rows tick about 0.65 s apart
+    const p = sp(lt, .1); S($('panel'), { transform: `translateY(${(1 - p) * 60}px)`, opacity: clamp(p * 2) });
+    $('ptitle').textContent = COPY.panelTitle;
+    document.querySelectorAll('#rows .tick').forEach((el, i) => {
+      const d = lt > .8 + i * .65 + .4, run = lt > .8 + i * .65;
+      el.innerHTML = d ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.2"><path d="M5 12l5 5L20 7"/></svg>' : '';
+      S(el, { background: d ? '#c9f04f' : '#fff', borderColor: d ? '#c9f04f' : run ? '#7d9a1e' : '#e0e0e0' });
+    });
+  },
+  (lt) => { // count-up
+    const v = Math.round(COPY.number * ease.out(clamp((lt - .3) / 1.4)));
+    $('num').textContent = v.toLocaleString('en-US'); S($('num'), { opacity: lt > .3 ? 1 : 0 });
+    $('numlabel').textContent = COPY.numberLabel; S($('numlabel'), { opacity: tween(lt, 1.2, .4) });
+  },
+  (lt) => { // lockup + CTA
+    const m = sp(lt, .1, 160), w = tween(lt, .45, .6, ease.expo);
+    S($('emk'), { transform: `scale(${m})` });
+    S($('ewm'), { clipPath: `inset(0 ${100 - w * 100}% 0 0)` });
+    const c = COPY.cta; $('cta').textContent = c.slice(0, Math.floor(clamp((lt - 1.3) * 22, 0, c.length)));
+    S($('cta'), { opacity: lt > 1.25 ? 1 : 0 });
+  },
+];
+
+window.render = (t) => {
+  let k = T.findIndex((x, i) => t >= x && t < T[i + 1]); if (k < 0) k = shots.length - 1;
+  const lt = t - T[k], d = T[k + 1] - T[k];
+  shots.forEach((s, i) => S(s, { display: i === k ? 'block' : 'none' }));
+  S(shots[k].querySelector('.f'), { transform: `scale(${1 + .035 * lt / d})` }); // drift: nothing freezes
+  S($('hz'), { height: HZ[k] * (1 + .03 * Math.sin(t * 1.3)) + '%', transform: `translateX(${Math.sin(t * .4) * 30}px)` });
+  SHOT[k](lt);
+};
+</script>
+</body>

@@ -1,0 +1,23 @@
+GoogleSansFlex-Variable.ttf
+===========================
+
+Google Sans Flex, variable font (axes: opsz 6-144, wdth 25-151, wght 1-1000, GRAD 0-100, ROND 0-100, slnt -10-0),
+version 4.004 [ec96fb33c]. Copied unmodified from the Chatly app (same file on Android and iOS).
+
+Copyright 2015 Google LLC. All Rights Reserved.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (name table IDs 0, 13 and 14 of the
+font itself). The full licence text is vendored next to the font as OFL.txt; FAQ at https://openfontlicense.org
+
+Obligations for Starty:
+- Ship the OFL 1.1 text with both apps. The generator already bundles OFL.txt next to the font in each app
+  (Android assets/licenses/google_sans_flex_OFL.txt, iOS Resources/Fonts/GoogleSansFlex-Variable-OFL.txt).
+  TODO(app tracks): surface it in the Android open-source notices screen and the iOS Settings/Acknowledgements.
+- Do not sell the font by itself, and do not use the reserved font name for a modified version. Starty ships the
+  font unmodified; subsetting/instancing it would make it a Modified Version under the OFL.
+
+The generator copies the font and OFL.txt verbatim to:
+- android-designsystem/src/main/res/font/google_sans_flex.ttf
+- android-designsystem/src/main/assets/licenses/google_sans_flex_OFL.txt
+- iosApp/Packages/StartyDesignSystem/Sources/StartyDesignSystem/Resources/Fonts/GoogleSansFlex-Variable.ttf
+- iosApp/Packages/StartyDesignSystem/Sources/StartyDesignSystem/Resources/Fonts/GoogleSansFlex-Variable-OFL.txt

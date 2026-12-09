@@ -1,0 +1,11 @@
+{
+  "$description": "Lockup construction (Figma 3rLvdxG2KDVeD6nAIqRkQO Starty/Logo 1760:75850, the Home top bar): the 24 Steps mark and the Geist wordmark (22px, -5% tracking) sit 7 apart in a 29-high row, centred. Expressed as fractions of the wordmark artwork height (brand/logo/starty-wordmark.svg, 56.5521 x 17.798, descender included), measured on the component: mark 24, 7.858 from the mark frame to the wordmark ink, mark top 5.002 above the wordmark top. The mark is the tallest element, so the lockup at height 24 is the Figma size (88.41 wide).",
+  "logo": {
+    "$type": "number",
+    "lockup": {
+      "mark-height": { "$value": 1.348466, "$description": "Mark height / wordmark height (24 / 17.798)." },
+      "gap": { "$value": 0.44151, "$description": "Mark to wordmark ink / wordmark height (7.858 / 17.798: Figma's 7 plus the s side bearing)." },
+      "mark-offset-y": { "$value": -0.281043, "$description": "Mark top relative to the wordmark top / wordmark height (-5.002 / 17.798; negative: the mark starts higher)." }
+    }
+  }
+}

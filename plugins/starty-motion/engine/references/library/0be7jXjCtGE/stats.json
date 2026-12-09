@@ -1,0 +1,12 @@
+{
+ "duration": 49.7,
+ "cuts": 1,
+ "cuts_per_10s": 0.2,
+ "median_shot": 24.84,
+ "shortest": 18.97,
+ "longest": 30.7,
+ "shots": [
+  30.7,
+  18.97
+ ]
+}

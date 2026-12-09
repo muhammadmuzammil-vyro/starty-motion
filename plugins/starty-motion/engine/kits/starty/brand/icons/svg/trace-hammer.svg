@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Lucide "hammer" (ISC, see LUCIDE-NOTICE.txt): the web chat trace glyph; shapes and arcs converted to plain paths. -->
+  <path d="M15 12L5.627 21.373C4.799 22.202 3.455 22.202 2.627 21.373C1.798 20.545 1.798 19.202 2.626 18.373L12 9" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 15L22 11" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21.5 11.5L19.586 9.586C19.211 9.211 19 8.702 19 8.172L19 7.828C19 7.298 18.789 6.789 18.414 6.414L16.757 4.757C15.632 3.632 14.107 3 12.516 3L9 3L10.243 4.243C11.368 5.368 12 6.894 12 8.485L12 10L14 12L15.172 12C15.702 12 16.211 12.211 16.586 12.586L18.5 14.5" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

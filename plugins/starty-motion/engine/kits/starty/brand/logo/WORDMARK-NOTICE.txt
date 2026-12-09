@@ -1,0 +1,15 @@
+starty-wordmark.svg
+==================
+
+The Starty wordmark is lowercase "starty" set in Geist SemiBold (wght 600) at 22px with -5% tracking and outlined
+to plain paths, taken from the Figma Logo component (file 3rLvdxG2KDVeD6nAIqRkQO, Starty/Logo 1760:75850, text
+layer 1760:75837). It is artwork: never retype it, and never use Geist for UI text (Google Sans Flex is the only
+UI face).
+
+Geist: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font). Licensed under the SIL Open
+Font License, Version 1.1, with no Reserved Font Name. FAQ at https://openfontlicense.org
+
+Obligations for Starty: none. Only the outlined glyphs ship (in this SVG and the files generated from it); no Geist
+Font Software is bundled, and the OFL does not cover artwork made with the font (OFL FAQ 1.1, 1.1.2, 1.13). This
+notice records provenance. Do not add Geist font files to design-tokens/fonts/: the generator ships everything
+there with the apps.

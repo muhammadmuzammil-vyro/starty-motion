@@ -1,0 +1,502 @@
+{
+  "$description": "Type scale (Starty mobile v3, from the final design canvas): Google Sans Flex, Regular 400 for body, Medium 500 for titles and labels, SemiBold 600 only for iOS sheet titles. Android styles follow the Material 3 sizes the boards use and iOS styles follow Apple's text styles; each maps to an iOS Dynamic Type style in platform/ios.tokens.json. lineHeight in px, letterSpacing in em.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "brand": {
+        "$value": [
+          "Google Sans Flex",
+          "sans-serif"
+        ],
+        "$extensions": {
+          "ai.starty": {
+            "file": "GoogleSansFlex-Variable.ttf",
+            "androidResource": "google_sans_flex",
+            "postScriptName": "GoogleSansFlex-Regular",
+            "axes": {
+              "GRAD": 0,
+              "ROND": 0,
+              "wdth": 100
+            },
+            "opticalSize": "auto"
+          }
+        }
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semi-bold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700,
+        "$description": "Not used by the design; kept for platform text that asks for bold."
+      }
+    }
+  },
+  "type": {
+    "$type": "typography",
+    "metric-hero": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 36,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 44,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "A screen's one focal number (Revenue MRR hero, canvas v137 section 7)."
+    },
+    "metric-lg": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 34,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 40,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Big money values (MRR, package price)."
+    },
+    "title-page": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 32,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 40,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Page titles (Home question, Revenue, Users, Setup)."
+    },
+    "headline": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 28,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 36,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Section heroes and celebrations."
+    },
+    "title-lg": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 22,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 28,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Android sign-in sheet title."
+    },
+    "title-md": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 20,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 26,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Android sheet titles, KPI values."
+    },
+    "heading-sm": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 18,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 24,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Markdown H3 in agent messages."
+    },
+    "title-sm": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.semi-bold}",
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 22,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "iOS sheet and navigation titles."
+    },
+    "card-title": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 24,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Card titles."
+    },
+    "body-lg": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 24,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Composer text and placeholder, Home greeting, voice transcript."
+    },
+    "button": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 24,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Large buttons (primary, secondary, sign-in)."
+    },
+    "row-title": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 21,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "iOS list row titles."
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 21,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Chat messages and Starty's replies."
+    },
+    "label-lg": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 20,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Business name, Android row titles, medium buttons, card titles in lists."
+    },
+    "body-sm": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 20,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Activity rows, page subtitles, descriptions."
+    },
+    "label-md": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 20,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Chips, Publish, Sign in, Explore, segmented tabs on Android."
+    },
+    "body-xs": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 18,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Row subtitles, address bar, plan steps, file rows."
+    },
+    "label-sm": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 18,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Small buttons, hold and status notes."
+    },
+    "caption-caps": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 18,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0.0154,
+          "unit": "em"
+        }
+      },
+      "$description": "iOS grouped-list section headers (uppercase, 0.2px tracking)."
+    },
+    "note": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 19,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Expanded activity detail: reasoning and notes."
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Business status, footnotes, timestamps."
+    },
+    "label-xs": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Agent labels, Android tab labels, Android section captions, chips."
+    },
+    "label-2xs": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 16,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "Test tag and tiny chips."
+    },
+    "tab": {
+      "$value": {
+        "fontFamily": "{font.family.brand}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": {
+          "value": 10,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 12,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "em"
+        }
+      },
+      "$description": "iOS tab bar labels."
+    }
+  }
+}

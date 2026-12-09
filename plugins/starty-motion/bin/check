@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# QA a rendered mp4: frozen stretches (must be 0), a 1-fps contact sheet, and frames at given times.
+#   check films/<name>/out/draft.mp4 [t1 t2 ...]
+# Writes <mp4 dir>/qa/sheet.png and qa/t-<time>.png; prints duration and freeze report.
+set -euo pipefail
+V="$1"; shift || true
+D="$(dirname "$V")/qa"; mkdir -p "$D"
+dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V")
+echo "duration: ${dur}s"
+fz=$(ffmpeg -hide_banner -i "$V" -vf "freezedetect=n=-60dB:d=1" -f null - 2>&1 | grep -c freeze_start || true)
+echo "frozen stretches (>1 s): $fz"; [ "$fz" = "0" ] || ffmpeg -hide_banner -i "$V" -vf "freezedetect=n=-60dB:d=1" -f null - 2>&1 | grep freeze_ || true
+ffmpeg -y -hide_banner -loglevel error -i "$V" -vf "fps=1,scale=480:-1,tile=8x6:padding=4:color=white" -frames:v 1 "$D/sheet.png"
+echo "contact sheet: $D/sheet.png (tile n = second n, row-major from 0)"
+for t in "$@"; do ffmpeg -y -hide_banner -loglevel error -ss "$t" -i "$V" -frames:v 1 "$D/t-$t.png"; echo "frame: $D/t-$t.png"; done

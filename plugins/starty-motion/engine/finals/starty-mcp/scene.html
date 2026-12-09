@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="../../lib/motion.js"></script>
+<style>
+@font-face{font-family:"Google Sans Flex";src:url("../../assets/fonts/GoogleSansFlex-Variable.ttf");font-weight:100 1000}
+@font-face{font-family:"Plex Mono";src:url("../../assets/fonts/ibm-plex-mono-latin-400-normal.woff2");font-weight:400}
+@font-face{font-family:"Plex Mono";src:url("../../assets/fonts/ibm-plex-mono-latin-500-normal.woff2");font-weight:500}
+@font-face{font-family:"Anthropic Sans";src:url("file:///Applications/Claude.app/Contents/Resources/fonts/AnthropicSans-Romans-Variable-25x258.ttf");font-weight:300 800}
+@font-face{font-family:"Anthropic Serif";src:url("file:///Applications/Claude.app/Contents/Resources/fonts/AnthropicSerif-Romans-Variable-25x258.ttf");font-weight:300 800}
+@font-face{font-family:"Instrument Sans";src:url("../../kits/starty/ai-brands/openclaw/ui-font/instrument-sans-latin.woff2");font-weight:400 700}
+:root{--ink:#0f0f0f;--muted:rgba(15,15,15,.5);--lime:#c9f04f;--input:#e3e3e3;--line:#ededed}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.abs{position:absolute;left:0;top:0}
+.starty{font-family:"Google Sans Flex";font-variation-settings:"GRAD" 0,"ROND" 0;color:var(--ink)}
+.display{font-weight:400;letter-spacing:-.045em;line-height:1}
+.mono{font-family:"Plex Mono",ui-monospace,monospace}
+.mask{background:currentColor;-webkit-mask:var(--m) center/contain no-repeat}
+#grid{position:absolute;inset:0;background:#fff;overflow:hidden}
+/* Starty horizon: the house stage (storyboard-1 s2/s9/s11): white canvas, lime rising from dark olive at the bottom edge */
+#hz{position:absolute;left:-20%;right:-20%;bottom:0;height:100%;transform-origin:50% 100%;
+  background:radial-gradient(70% 100% at 50% 100%,#3f4a12 0%,#7d9a1e 16%,#c9f04f 34%,#e6f7a8 50%,#f6fde4 64%,rgba(255,255,255,0) 80%)}
+#world{position:absolute;left:0;top:0;width:1920px;height:2160px;transform-origin:0 0}
+/* intro */
+#row{display:flex;align-items:center;gap:18px;white-space:nowrap;font-size:56px}
+#row .mk{width:44px;height:44px}
+#row .wm{height:44px}
+#row .ic{width:52px;height:52px}
+.node{width:76px;height:76px;border:2px solid var(--ink);background:#fff;display:grid;place-items:center}
+.node img{width:44px;height:44px}
+.brk{position:absolute;width:18px;height:18px;border:3px solid var(--lime)}
+#mcpLine{display:flex;align-items:center;gap:28px;font-size:128px}
+#mcp{background:var(--lime);padding:6px 22px 14px;transform-origin:0 50%}
+/* starty composer (home-prompt: rounded-[20px] border-input pt-4 pr-2.5 pb-2.5 pl-4 min-h-32) */
+.sc{width:520px;min-height:128px;border:1px solid var(--input);border-radius:20px;background:#fff;padding:16px 10px 10px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.sc .txt{height:48px;font-size:16px;line-height:24px;color:var(--ink)}
+.caret{display:inline-block;width:2px;height:20px;background:#a6db1f;vertical-align:-4px;margin-left:1px}
+.sc .bar{display:flex;align-items:center;justify-content:space-between}
+.btn{display:grid;place-items:center;border-radius:999px;flex:none}
+.sc .plus{width:32px;height:32px;border:1px solid var(--input)}
+.sc .mic{width:36px;height:36px}
+.sc .send{width:36px;height:36px;background:var(--ink);color:#fff}
+svg.l{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+/* dock */
+#dock{display:flex;gap:22px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:36px;box-shadow:0 16px 40px rgba(0,0,0,.12)}
+.tile{width:132px;height:132px;border-radius:30px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.tile img{width:84px;height:84px}
+.tile.claude{background:#d97757;border-color:#d97757;color:#fff}
+.tile.claude .mask{width:86px;height:86px}
+/* Claude desktop window (window coords 860x860) */
+#cw{width:860px;height:860px;background:#faf9f5;border:1px solid rgba(31,30,29,.15);border-radius:14px;overflow:hidden;transform-origin:0 0;font-family:"Anthropic Sans";color:#141413;box-shadow:0 30px 80px rgba(0,0,0,.14)}
+#cw .tb{height:36px;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid rgba(31,30,29,.08);font-size:13px;color:#3d3d3a;gap:6px}
+#cw .tl{position:absolute;left:14px;top:12px;display:flex;gap:8px}
+#cw .tl i{width:12px;height:12px;border-radius:50%;background:#e0ded6}
+.spark{color:#d97757}
+#greet{position:absolute;left:0;right:0;top:316px;display:flex;justify-content:center;align-items:center;gap:14px;font-family:"Anthropic Serif";font-weight:330;font-size:46px;letter-spacing:-.015em}
+#greet .mask{width:40px;height:40px}
+.cc{position:absolute;left:40px;width:780px;height:128px;background:#fff;border:.5px solid rgba(31,30,29,.15);border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.035);padding:16px 12px 12px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.cc .txt{font-size:16px;line-height:24px;min-height:48px}
+.cc .ph{color:#73726c}
+.cc .bar{display:flex;align-items:center;gap:8px}
+.cc .ib{width:32px;height:32px;border:.5px solid rgba(31,30,29,.2);border-radius:8px;display:grid;place-items:center;color:#3d3d3a}
+.chip{display:flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 5px;border:.5px solid rgba(31,30,29,.2);border-radius:8px;font-size:13.5px;color:#141413}
+.chip .sm{width:22px;height:22px;border-radius:6px;background:var(--lime);display:grid;place-items:center}
+.chip .sm img{width:15px;height:15px}
+.dot{width:7px;height:7px;border-radius:50%;background:#a6db1f}
+.chip .ok{color:#73726c}
+.cc .model{margin-left:auto;font-size:14px;color:#73726c;margin-right:6px}
+.cc .send{width:32px;height:32px;border-radius:8px;background:#c6613f;color:#fff;display:grid;place-items:center}
+#msgs{position:absolute;left:40px;width:780px;top:37px;height:663px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 22px)}
+.m{position:absolute;left:0;width:100%}
+.ub{float:right;max-width:72%;background:#f0eee6;border-radius:12px;padding:9px 15px;font-size:16px;line-height:23px}
+.as{display:flex;gap:10px;align-items:flex-start;font-family:"Anthropic Serif";font-size:17px;line-height:25px}
+.as .mask{width:18px;height:18px;margin-top:3px;flex:none}
+.as b{font-weight:600}
+.tool{width:390px;height:36px;border:.5px solid rgba(31,30,29,.18);border-radius:9px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 10px 0 7px;font-size:14px}
+.tool .sm{width:22px;height:22px;border-radius:6px;background:var(--lime);display:grid;place-items:center}
+.tool .sm img{width:15px;height:15px}
+.tool .nm{font-family:"Plex Mono";font-size:13.5px;color:#3d3d3a}
+.tool .st{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:"Plex Mono";font-size:12px;color:#73726c}
+.spin{width:15px;height:15px;border-radius:50%;border:2px solid #e0ded6;border-top-color:#73726c}
+.chk{width:18px;height:18px;border-radius:5px;background:var(--lime);display:grid;place-items:center}
+.chk svg{width:12px;height:12px;stroke:#111;stroke-width:3;fill:none}
+.art{width:330px;height:62px;border:.5px solid rgba(31,30,29,.18);border-radius:12px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 12px}
+.art .lg{width:38px;height:38px;border-radius:9px;background:#141413;display:grid;place-items:center}
+.art b{display:block;font-size:15px;font-weight:600}
+.art span{font-size:13px;color:#73726c}
+/* chips above window */
+.lab{position:absolute;height:40px;padding:0 14px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;display:flex;align-items:center;font-size:19px;font-weight:500;letter-spacing:-.01em;white-space:nowrap}
+.lnk{position:absolute;height:1.5px;background:var(--ink);transform-origin:0 50%}
+/* agent screens: desktop apps, 1280x800 */
+.aw{position:absolute;left:0;top:0;width:1280px;height:800px;border-radius:14px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.30);transform-origin:0 0;font-family:-apple-system,system-ui,sans-serif;display:flex;flex-direction:column}
+.aw svg.l{flex:none}
+.tl3{display:flex;gap:8px;margin-right:14px}.tl3 i{width:12px;height:12px;border-radius:50%}
+.mention{display:inline-block;padding:0 .4em 0 .3em;margin:0 .08em;border-radius:.42em;background:#eefacb;color:#3b4a0b;font-weight:500;line-height:1.36;white-space:nowrap;letter-spacing:0}
+.mention .mk{display:inline-block;width:.92em;height:.92em;margin-right:.26em;vertical-align:-.13em;background:#141413;-webkit-mask:url(../../assets/brand/starty-mark.svg) center/contain no-repeat}
+.mention.dk{background:rgba(201,240,79,.14);color:#dcf78a}
+.mention.dk .mk{background:#c9f04f}
+/* codex */
+.cx{background:#fff;color:#0d0d0d}
+.cx-tb{height:42px;display:flex;align-items:center;padding:0 16px;font-size:13px;border-bottom:1px solid #f0f0f0}
+.cx-ic{display:flex;gap:14px;color:#8f8f8f;margin-right:16px}
+.cx-col{width:760px;margin:26px auto 0;display:flex;flex-direction:column;gap:18px;font-size:15px;line-height:23px;flex:1}
+.cx-ub{align-self:flex-end;max-width:78%;background:#f3f3f3;border-radius:18px;padding:10px 16px}
+.cx-head{display:flex;align-items:center;gap:6px;color:#5d5d5d;font-size:14px;margin-bottom:6px}
+.cx-row{display:flex;align-items:center;gap:7px;color:#8f8f8f;font-size:14px;line-height:26px;padding-left:4px}
+.cx-row b{color:#5d5d5d;font-weight:500;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.cx-row svg{color:#2a9d4b}
+.cx-comp{width:800px;margin:0 auto 26px;border:1px solid #e6e6e6;border-radius:26px;box-shadow:0 4px 18px rgba(0,0,0,.06);padding:16px 14px 12px 20px}
+.cx-ph{color:#a3a3a3;font-size:15px;height:42px}
+.cx-bar{display:flex;align-items:center;gap:16px;color:#8f8f8f;font-size:14px}
+.cx-bar span{display:flex;align-items:center;gap:4px}
+.cx-fa{color:#c2410c}
+.cx-send{width:36px;height:36px;border-radius:50%;background:#0d0d0d;color:#fff;justify-content:center}
+/* hermes */
+.he{background:#10101e;color:#e6e7f5}
+.he-chrome{background:#10101e;padding:10px 14px 8px;font-size:13px}
+.he-tabs{display:flex;align-items:center}
+.he-tab{display:flex;align-items:center;gap:8px;width:260px;background:#1c1c2b;border-radius:10px 10px 0 0;padding:8px 12px;color:#e6e6f0}
+.he-url{display:flex;align-items:center;gap:14px;color:#9a9ab0;margin-top:6px}
+.he-addr{flex:1;background:#1c1c2b;border-radius:18px;padding:7px 16px;color:#d8d8e6}
+.he-app{flex:1;display:flex;background:linear-gradient(#0f122c,#171a34)}
+.he-rail{width:50px;background:#09081b;display:flex;flex-direction:column;align-items:center;gap:22px;padding:18px 0;color:#8d8fb8}
+.he-side{width:270px;background:#050419;padding:20px 16px;display:flex;flex-direction:column;gap:9px;font-size:13.5px}
+.he-title{font-family:"Google Sans Flex";font-stretch:62%;font-weight:450;font-size:34px;letter-spacing:-.01em;display:flex;align-items:center;line-height:1}
+.he-search{margin-left:auto;width:32px;height:32px;border-radius:8px;background:#12132a;display:grid;place-items:center}
+.he-nous{font-size:10px;letter-spacing:.06em;color:#9b9cc0;margin-top:-4px}
+.he-new{display:flex;align-items:center;gap:8px;background:#12132a;border-radius:8px;padding:10px 12px;margin-top:8px}
+.he-k{background:#26273f;border-radius:4px;padding:1px 6px;font-size:11px}.he-new .he-k:first-of-type{margin-left:auto}
+.he-sec{color:#9b9cc0;display:flex;align-items:center;gap:6px;margin-top:8px}
+.he-pin{padding-left:10px;font-weight:600}
+.he-agent{display:flex;align-items:center;gap:10px;background:#16172c;border-radius:10px;padding:9px 12px}
+.he-agent.on{background:linear-gradient(90deg,#171890,#2b3fd6);border:1px solid #4a5cff}
+.he-agent small{color:#b8bbe8}
+.he-orb{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#5a6bd6 40%,#0b0d2a 75%)}
+.he-orb.b{background:radial-gradient(circle at 35% 30%,#fff,#7f8aa8 45%,#1b1d36 80%)}
+.he-chat{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:8px;color:#c9cae0}
+.he-chat.on{background:#1b1c33;color:#fff;font-weight:600}
+.he-chat i{width:6px;height:6px;border-radius:50%;background:#3a3b55}.he-chat span{margin-left:auto;color:#8d8fb0;font-weight:400}
+.he-main{flex:1;padding:26px 44px 0 60px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:21px}
+.he-ub{align-self:flex-end;background:#2a2b44;border-radius:20px;padding:12px 18px;font-size:15px}
+.he-time{align-self:flex-end;color:#9b9cc0;font-size:12px;margin-top:-4px}
+.he-pill{display:flex;align-items:center;gap:8px;background:#1d2560;border:1px solid #2c3590;border-radius:10px;padding:7px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#cfd3ff}
+.he-lead{font-size:15px}
+.he-card{background:#16173d;border-radius:16px;padding:14px 18px}
+.he-ch{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid #26285a}
+.he-ch small{color:#9b9cc0}.he-ci{width:34px;height:34px;border-radius:8px;background:#2433b8;display:grid;place-items:center}
+.he-open{margin-left:auto;color:#7b84ff}
+.he-r{display:grid;grid-template-columns:150px 60px 1fr;padding:7px 0 7px 46px;border-bottom:1px solid #20224d;color:#c9cae0}
+.he-r span:first-child{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#e6e7f5}
+.he-q{margin-top:4px}
+.he-opt{display:flex;align-items:center;gap:12px;width:360px;background:#181833;border-radius:8px;padding:6px 12px}
+.he-opt span{width:20px;height:20px;border-radius:4px;background:#26273f;display:grid;place-items:center;font-size:11px}
+/* openclaw */
+.oc{background:#080808;color:#e0e0e2;font-size:13.5px}
+.oc-top{height:36px;background:#101010;display:flex;align-items:center;padding:0 14px}
+.oc-ic{display:flex;gap:16px;color:#6b6b6e}
+.oc-crumb{display:flex;align-items:center;gap:5px;margin-left:120px;color:#9a9a9c}.oc-crumb b{color:#e0e0e2;font-weight:500}
+.oc-app{flex:1;display:flex;position:relative}
+.oc-rail{width:44px;background:#101010;display:flex;flex-direction:column;align-items:center;gap:22px;padding-top:12px;color:#7a7a7d}
+.oc-side{width:200px;background:#0c0c0c;padding:12px 8px;display:flex;flex-direction:column;gap:3px;border-right:1px solid #161616}
+.oc-own{padding:4px 10px 10px;font-weight:500;display:flex;gap:6px;align-items:center}
+.oc-it{padding:7px 14px;border-radius:7px;color:#d6d6d8}.oc-it.on{background:#1a1a1b;color:#fff}
+.oc-main{flex:1;padding:22px 300px 0 60px;display:flex;flex-direction:column;position:relative}
+.oc-ub{align-self:flex-end;background:#281919;border-radius:14px;padding:12px 16px;max-width:430px;line-height:21px}
+.oc-msg{align-self:flex-end;color:#c98a8a;font-size:11.5px;margin:6px 0 14px}
+.oc-as{display:flex;gap:12px;line-height:21px}.oc-as p{margin:3px 0 12px}
+.oc-as table{border-collapse:collapse;width:100%;margin-bottom:10px}
+.oc-as th{text-align:left;font-weight:500;color:#cfcfd1;padding:6px 0;border-bottom:1px solid #262626}
+.oc-as td{padding:8px 0;border-bottom:1px solid #1a1a1a;font-family:inherit}
+.oc-as td:first-child{width:150px}
+.oc-comp{position:absolute;left:40px;right:290px;bottom:18px;background:#1a1a1b;border:1px solid #2a2a2b;border-radius:14px;padding:12px 14px 10px}
+.oc-bar{display:flex;align-items:center;gap:14px;color:#b5b5b8;margin-top:16px}.oc-bar span{display:flex;align-items:center;gap:4px}
+.oc-send{width:28px;height:28px;border-radius:50%;background:#3a3a3c;justify-content:center}
+.oc-panel{position:absolute;right:12px;top:10px;width:262px;background:#121213;border:1px solid #232324;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px;font-size:12.5px}
+.oc-ph{color:#b5b5b8;padding-bottom:8px;border-bottom:1px solid #232324}
+.oc-ps{color:#b5b5b8;margin-top:6px}
+.oc-pr{display:flex;align-items:center;gap:8px;color:#d6d6d8}.oc-pr span{margin-left:auto;color:#8a8a8c}
+.oc-mk{width:16px;height:16px;padding:2px;border-radius:4px;background:#c9f04f;box-sizing:border-box}
+.oc-tp{line-height:18px}
+#panel .pp{position:absolute;display:flex;align-items:center;font-family:"Google Sans Flex";color:#141413}
+#panel .pmk{width:28px;height:28px;background:#141413;-webkit-mask:url(../../assets/brand/starty-mark.svg) center/contain no-repeat}
+/* end */
+#term{white-space:nowrap;background:var(--ink);color:#fff;font-size:44px;padding:16px 30px;display:flex;align-items:center;gap:20px;border-left:8px solid var(--lime)}
+#term .blk{width:24px;height:44px;background:var(--lime)}
+#cursor{position:absolute;left:0;top:0;width:44px;height:44px;transform-origin:4px 4px}
+</style></head><body>
+<div id="grid"><div id="hz"></div></div>
+<div id="world">
+  <canvas id="globe" class="abs" width="1000" height="1000"></canvas>
+  <svg id="arcs" class="abs" width="1920" height="1080" style="overflow:visible"></svg>
+  <div id="nodes"></div>
+  <div id="row" class="abs starty"><span class="display">Introducing</span><img class="mk" src="../../assets/brand/starty-mark.svg"><img class="wm" src="../../assets/brand/starty-wordmark.svg"><span id="vs" class="display" style="color:var(--muted)">&lt;&gt;</span></div>
+  <div id="mcpLine" class="abs starty display"><span id="mcp">MCP</span><span id="srv"></span></div>
+  <div id="build" class="abs starty display" style="font-size:132px">Build</div>
+  <div id="anything" class="abs starty display" style="font-size:132px">anything</div>
+  <div id="inside" class="abs starty display" style="font-size:132px">inside</div>
+  <div id="sc" class="abs sc starty">
+    <div class="txt"><span id="scText"></span><span class="caret" id="scCaret"></span></div>
+    <div class="bar"><div class="btn plus"><svg class="l" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></div>
+      <div style="display:flex;gap:6px;align-items:center"><div class="btn mic"><svg class="l" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></div>
+      <div class="btn send" id="scSend"><svg class="l" viewBox="0 0 24 24" style="stroke-width:2"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></div></div></div>
+  </div>
+</div>
+<div id="dockWrap" class="abs"><div id="dock">
+  <div class="tile claude" id="tClaude"><div class="mask" style="--m:url(../../kits/starty/ai-brands/claude/svg/claude.svg)"></div></div>
+  <div class="tile" id="tCodex"><img src="../../kits/starty/ai-brands/codex/svg/codex-color.svg"></div>
+  <div class="tile" id="tHermes"><img src="../../kits/starty/ai-brands/hermes-agent/svg/hermesagent.svg"></div>
+  <div class="tile" id="tClaw"><img src="../../kits/starty/ai-brands/openclaw/svg/openclaw-color.svg"></div>
+</div></div>
+
+<div id="codex" class="aw cx">
+ <div class="cx-tb"><span class="tl3"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="cx-ic"><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><b>AgentCut</b><span style="color:#999;margin-left:6px">···</span></div>
+ <div class="cx-col">
+  <div class="cx-ub">Build me an agentic video editor, like CapCut, using <span class="mention"><i class="mk"></i>Starty</span></div>
+  <div class="cx-work"><div class="cx-head">Called 6 tools in <span class="mention"><i class="mk"></i>Starty</span> <svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+   <div class="cx-row"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Called</span> <b>starty.create_app</b></div><div class="cx-row"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Called</span> <b>starty.add_ai_video</b></div><div class="cx-row"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Called</span> <b>starty.add_ai_images</b></div><div class="cx-row"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Called</span> <b>starty.add_ai_captions</b></div><div class="cx-row"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Called</span> <b>starty.add_billing</b></div><div class="cx-row"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Called</span> <b>starty.deploy</b></div></div>
+  <div class="cx-as">AgentCut is live. I built it with Starty: AI video, images and captions, billing, and a deploy at <u>agentcut.starty.app</u>.</div>
+ </div>
+ <div class="cx-comp"><div class="cx-ph">Ask Codex anything, @ to add files, / for commands, $ for skills</div>
+  <div class="cx-bar"><svg class="l" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span class="cx-fa"><svg class="l" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Full access <svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span style="margin-left:auto">GPT-5.5 <svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span>Medium <svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><svg class="l" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><span class="cx-send"><svg class="l" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></span></div></div>
+</div>
+<div id="hermes" class="aw he">
+ <div class="he-chrome"><div class="he-tabs"><span class="tl3"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="he-tab"><img src="../../kits/starty/ai-brands/hermes-agent/svg/hermesagent.svg" style="width:16px;height:16px;background:#fff;border-radius:3px">Hermes Agent <span style="margin-left:auto;color:#777">✕</span></span><span style="color:#888;margin-left:14px">+</span></div>
+  <div class="he-url"><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg><span class="he-addr">hermesagent.com/app</span></div></div>
+ <div class="he-app">
+  <div class="he-rail"><svg class="l" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><svg class="l" style="width:18px;height:18px" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg><svg class="l" style="width:18px;height:18px" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><svg class="l" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><svg class="l" style="width:18px;height:18px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span style="margin-top:auto"><svg class="l" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg></span><svg class="l" style="width:18px;height:18px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div>
+  <div class="he-side"><div class="he-title">Hermes Agent<span class="he-search"><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span></div><div class="he-nous">// NOUS RESEARCH</div>
+   <div class="he-new"><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg> New Session <span class="he-k">⌘</span><span class="he-k">N</span></div>
+   <div class="he-sec">Pinned <svg class="l" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div><div class="he-pin">• Morning briefing</div><div class="he-pin">• Kyoto in March</div>
+   <div class="he-sec">Agents <svg class="l" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+   <div class="he-agent on"><span class="he-orb"></span><span><b>Personal</b><br><small>3 chats</small></span></div>
+   <div class="he-chat on"><i style="background:#4caf50"></i>AgentCut<span>Now</span></div>
+   <div class="he-chat"><i></i>School pickup schedule<span>2h</span></div><div class="he-chat"><i></i>Weekend plans<span>1d</span></div>
+   <div class="he-agent"><span class="he-orb b"></span><span><b>Household</b><br><small>1 chat</small></span></div></div>
+  <div class="he-main">
+   <div class="he-ub">Build me an agentic video editor, like CapCut, using <span class="mention dk"><i class="mk"></i>Starty</span></div><div class="he-time">Today at 7:58 AM</div>
+   <div class="he-pill"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Called 6 tools in Starty MCP · 41s <span style="margin-left:auto"><svg class="l" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+   <div class="he-lead"><b>AgentCut is live.</b> Built with Starty, ready to share.</div>
+   <div class="he-card"><div class="he-ch"><span class="he-ci"><svg class="l" style="width:16px;height:16px" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span><b>AgentCut</b><br><small>App · built with Starty</small></span><span class="he-open">Open</span></div>
+    <div class="he-r"><span>create_app</span><span>0.8s</span><span>Project and sign-in · Done</span></div><div class="he-r"><span>add_ai_video</span><span>1.1s</span><span>AI clips and trims · Done</span></div><div class="he-r"><span>add_billing</span><span>0.6s</span><span>Plans and checkout · Done</span></div><div class="he-r"><span>deploy</span><span>2.4s</span><span>agentcut.starty.app · Live</span></div></div>
+   <div class="he-q">Want a preview link, or should I add a pricing page?</div>
+   <div class="he-opt"><span>1</span>Share a preview link</div><div class="he-opt"><span>2</span>Add a pricing page</div><div class="he-opt"><span>3</span>Do this for every new idea</div>
+  </div></div></div>
+<div id="oclaw" class="aw oc">
+ <div class="oc-top"><span class="tl3"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="oc-ic"><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span><span class="oc-crumb"><svg class="l" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg> personal <span style="margin:0 8px">/</span><b>AgentCut</b> <span style="margin-left:8px">···</span></span></div>
+ <div class="oc-app">
+  <div class="oc-rail"><img src="../../kits/starty/ai-brands/openclaw/svg/openclaw-color.svg" style="width:30px;height:30px"><svg class="l" style="width:17px;height:17px" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/></svg><svg class="l" style="width:17px;height:17px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><svg class="l" style="width:17px;height:17px" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+  <div class="oc-side"><div class="oc-own">All owners <svg class="l" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+   <div class="oc-it on">AgentCut</div><div class="oc-it">My morning brief</div><div class="oc-it">Weekend plans</div><div class="oc-it">Grocery list</div><div class="oc-it">Summer trip</div><div class="oc-it">Things to return</div></div>
+  <div class="oc-main">
+   <div class="oc-ub">Build me an agentic video editor, like CapCut, using <span class="mention dk"><i class="mk"></i>Starty</span></div><div class="oc-msg">Message</div>
+   <div class="oc-as"><img src="../../kits/starty/ai-brands/openclaw/svg/openclaw-color.svg" style="width:30px;height:30px;flex:none"><div>
+    <p><b>AgentCut is live.</b> I built it with the Starty MCP and checked each step.</p>
+    <table><tr><th>Starty tool</th><th>Result</th></tr>
+    <tr><td><b>create_app</b></td><td>AgentCut created</td></tr><tr><td><b>add_ai_video</b></td><td>AI clips, trims and captions</td></tr><tr><td><b>add_billing</b></td><td>Plans and checkout</td></tr><tr><td><b>deploy</b></td><td>Live at agentcut.starty.app</td></tr></table>
+    <p>Want me to share a preview link? I haven't sent anything yet.</p></div></div>
+   <div class="oc-comp"><div style="color:#8a8a8c">Message OpenClaw</div><div class="oc-bar"><svg class="l" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Default</span><span style="margin-left:auto">GPT-5.5 <svg class="l" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span>Medium <svg class="l" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><svg class="l" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><span class="oc-send"><svg class="l" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></span></div></div>
+  </div>
+  <div class="oc-panel"><div class="oc-ph">People ›</div>
+   <div class="oc-ps">Subagents</div><div class="oc-pr"><img src="../../assets/brand/starty-mark.svg" class="oc-mk">starty · create_app<span>12s</span></div><div class="oc-pr"><img src="../../assets/brand/starty-mark.svg" class="oc-mk">starty · add_billing<span>8s</span></div><div class="oc-pr"><img src="../../assets/brand/starty-mark.svg" class="oc-mk">starty · deploy<span>6s</span></div>
+   <div class="oc-ps">Outputs · 2</div><div class="oc-pr"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg> agentcut/</div><div class="oc-pr"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg> preview-link.txt</div>
+   <div class="oc-ps">Task progress</div><div class="oc-tp"><b>App is live.</b> Built with Starty; nothing shared yet.</div>
+   <div class="oc-pr" style="color:#9a9a9c"><span style="color:#4ade80"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span> Build the app with Starty</div><div class="oc-pr" style="color:#9a9a9c"><svg class="l" style="width:13px;height:13px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Share the preview link</div></div>
+ </div></div>
+
+<div id="cw" class="abs">
+  <div class="tb"><span class="tl"><i></i><i></i><i></i></span><span class="mask spark" style="--m:url(../../kits/starty/ai-brands/claude/svg/claude.svg);width:14px;height:14px;display:inline-block"></span>Claude</div>
+  <div id="greet"><span class="mask spark" style="--m:url(../../kits/starty/ai-brands/claude/svg/claude.svg)"></span>Good evening</div>
+  <div id="msgs"></div>
+  <div class="cc" id="cc">
+    <div class="txt"><span id="ccText"></span><span id="ccPh" class="ph"></span></div>
+    <div class="bar"><div class="ib"><svg class="l" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg></div>
+      <div class="ib"><svg class="l" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div>
+      <span class="model">Opus 5.5 ⌄</span>
+      <div class="send" id="ccSend"><svg class="l" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></div></div>
+  </div>
+</div>
+<div id="panel" class="abs" style="width:1654px;height:1080px;box-shadow:-30px 0 80px rgba(0,0,0,.12)">
+  <img src="assets/app-panel.png" style="position:absolute;inset:0;width:1654px;height:1080px">
+  <div class="pp" style="left:104px;top:22px;width:820px;height:84px;background:#fafafa;font-size:50px;line-height:84px;padding-left:8px"><b style="font-weight:600;letter-spacing:-.02em">AgentCut</b><span style="font-size:40px;letter-spacing:-.02em;color:#1d1d1d;margin-left:.3em">· built with Starty</span></div>
+  <div class="pp" style="left:790px;top:208px;width:370px;height:56px;background:#fff;justify-content:center;gap:10px;font-size:28px;color:#5d5d5d;letter-spacing:-.02em">Powered by <i class="pmk"></i><img src="../../kits/starty/brand/logo/starty-wordmark.svg" style="height:27px;margin-top:3px"></div>
+</div>
+<div id="brks"></div>
+<div id="labs"></div>
+
+<div id="end" class="abs starty" style="width:1920px;height:1080px">
+  <div id="endLogo" class="abs" style="display:flex;align-items:center;gap:16px"><img src="../../assets/brand/starty-mark.svg" style="width:84px;height:84px"><img src="../../assets/brand/starty-wordmark.svg" style="height:84px"></div>
+  <div id="endMcp" class="abs display" style="font-size:132px;white-space:nowrap"></div>
+  <div id="endFor" class="abs" style="display:flex;align-items:center;gap:34px"><span class="display" style="font-size:132px">for</span>
+    <img class="fi" src="../../kits/starty/ai-brands/claude-code/svg/claudecode-color.svg" style="width:104px"><img class="fi" src="../../kits/starty/ai-brands/codex/svg/codex-color.svg" style="width:104px"><img class="fi" src="../../kits/starty/ai-brands/hermes-agent/svg/hermesagent.svg" style="width:104px"><img class="fi" src="../../kits/starty/ai-brands/openclaw/svg/openclaw-color.svg" style="width:104px"></div>
+  <div id="term" class="abs mono"><span style="color:var(--lime)">$</span><span id="termText"></span><span class="blk"></span></div>
+</div>
+<svg id="cursor" viewBox="0 0 44 44"><path d="M6 4 L6 34 L14 26 L20 40 L26 37 L20 24 L32 24 Z" fill="#0f0f0f" stroke="#c9f04f" stroke-width="3" stroke-linejoin="round"/></svg>
+
+<script>
+const {clamp,lerp,spring,tween,ease} = M;
+const $ = id => document.getElementById(id);
+const S = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+const sp = (t, s, k = 180, z = .78) => spring(t - s, {k, c: 2 * z * Math.sqrt(k)});
+const TR = (x, y, s = 1, r = 0) => `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+const typed = (str, t, s, cps = 34) => str.slice(0, clamp(Math.floor((t - s) * cps), 0, str.length));
+const blink = t => (Math.floor(t * 2.2) % 2 ? 0 : 1);
+const LOGO = n => `../../kits/starty/ai-brands/${n}.svg`;
+const PILL_HTML = '<span class="mention"><i class="mk"></i>Starty</span>';
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+// ---------- intro: row icons, orbit nodes, arcs, globe ----------
+const rowIcons = ['claude-code/svg/claudecode-color', 'codex/svg/codex-color', 'hermes-agent/svg/hermesagent', 'openclaw/svg/openclaw-color'];
+rowIcons.forEach(n => { const i = document.createElement('img'); i.className = 'ic'; i.src = LOGO(n); $('row').appendChild(i); });
+const nodeDefs = [[960, 175, '../../assets/brand/starty-mark.svg'], [555, 285, LOGO(rowIcons[0])], [1360, 270, LOGO(rowIcons[1])], [610, 895, LOGO(rowIcons[2])], [1292, 895, LOGO(rowIcons[3])]];
+const nodes = nodeDefs.map(([x, y, src]) => {
+  const d = document.createElement('div'); d.className = 'node abs'; d.innerHTML = `<img src="${src}">`;
+  for (const [l, t, bl, bt] of [[-10, -10, 1, 1], [68, -10, 0, 1], [-10, 68, 1, 0], [68, 68, 0, 0]]) {
+    const b = document.createElement('i'); b.className = 'brk';
+    S(b, {left: l + 'px', top: t + 'px', borderRightWidth: bl ? 0 : '3px', borderLeftWidth: bl ? '3px' : 0, borderBottomWidth: bt ? 0 : '3px', borderTopWidth: bt ? '3px' : 0});
+    d.appendChild(b);
+  }
+  $('nodes').appendChild(d); return {d, x, y};
+});
+// hub: every agent wires into the Starty mark (node 0); curves bend outward around the title
+const arcPairs = [[1, [800, 150], [575, 190]], [2, [1120, 150], [1365, 175]], [3, [600, 120], [360, 720]], [4, [1320, 120], [1560, 720]]];
+const arcs = arcPairs.map(([b, c1, c2]) => {
+  const A = nodeDefs[0], B = nodeDefs[b];
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', `M${A[0]} ${A[1]} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${B[0]} ${B[1]}`);
+  p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#0f0f0f55'); p.setAttribute('stroke-width', '1.5');
+  $('arcs').appendChild(p);
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 5); c.setAttribute('fill', '#c9f04f'); c.setAttribute('stroke', '#0f0f0f55');
+  $('arcs').appendChild(c);
+  return {p, c, L: 0};
+});
+const gpts = []; { const N = 4200, g = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y); gpts.push([Math.cos(g * i) * r, y, Math.sin(g * i) * r]); } }
+const gctx = $('globe').getContext('2d');
+function drawGlobe(t, o) {
+  gctx.clearRect(0, 0, 1000, 1000); if (o <= 0) return;
+  const a = t * .25, ca = Math.cos(a), sa = Math.sin(a), R = 470 * (.9 + .1 * o);
+  for (const [x, y, z] of gpts) {
+    const X = x * ca + z * sa, Z = -x * sa + z * ca;
+    gctx.fillStyle = `rgba(20,20,20,${(.16 + .5 * (Z + 1) / 2) * o})`;
+    { const d = 1.6 + .9 * (Z + 1) / 2; gctx.fillRect(500 + X * R - d / 2, 500 + y * R - d / 2, d, d); }
+  }
+}
+
+// ---------- Claude chat items ----------
+const items = [
+  ['u', 15.0, 'Build me an agentic video editor, like CapCut, using <span class="mention"><i class="mk"></i>Starty</span>'],
+  ['a', 15.25, "I'll build it with Starty."],
+  ...['create_app', 'add_ai_video', 'add_ai_images', 'add_ai_captions', 'add_billing', 'deploy'].map((n, i) => ['t', 15.45 + i * .2, n, 15.9 + i * .18]),
+  ['art', 16.75],
+  ['u', 21.3, 'How many users do I have?'],
+  ['t', 21.5, 'get_users', 22.0],
+  ['a', 22.15, 'You have <b>3,412</b> users.'],
+  ['u', 23.9, 'How many of them are paying users?'],
+  ['t', 24.05, 'get_subscriptions', 24.5],
+  ['a', 24.6, '<b>486</b> of them are paying.'],
+  ['u', 27.8, 'Roll out emails to all free users and give them a 50% discount on our AI features.'],
+  ['t', 27.95, 'send_campaign', 29.1, 'count'],
+  ['a', 29.25, 'Emails queued to <b>2,926</b> free users · 50% off AI features.'],
+].map(([k, at, txt, done, extra]) => {
+  const d = document.createElement('div'); d.className = 'm';
+  if (k === 'u') d.innerHTML = `<div class="ub">${txt}</div>`;
+  if (k === 'a') d.innerHTML = `<div class="as"><span class="mask spark" style="--m:url(${LOGO('claude/svg/claude')})"></span><span>${txt}</span></div>`;
+  if (k === 't') d.innerHTML = `<div class="tool"><span class="sm"><img src="../../assets/brand/starty-mark.svg"></span><span class="nm">starty · ${txt}</span><span class="st"><span class="cnt"></span><span class="s"></span></span></div>`;
+  if (k === 'art') d.innerHTML = `<div class="art"><span class="lg"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 5l11 7-11 7z" fill="#c9f04f"/></svg></span><span><b>AgentCut</b><span>App · built with Starty</span></span></div>`;
+  $('msgs').appendChild(d);
+  return {k, at, done, extra, d, h: 0};
+});
+const GAP = 14;
+
+// composer scripts in the Claude window: [text, typeStart, sendAt]
+const ccScripts = [['Build me an agentic video editor, like CapCut, using @Starty', 13.0, 14.5], ['How many users do I have?', 20.1, 21.05], ['How many of them are paying users?', 22.75, 23.7], ['Roll out emails to all free users and give them a 50% discount on our AI features.', 25.7, 27.55]];
+
+// chips above the window (screen coords), each [label, x, appearAt]
+const labDefs = [['User management', 530, 22.0], ['Payments', 800, 24.55], ['Email marketing', 990, 29.35]];
+const labs = labDefs.map(([txt, x, at], i) => {
+  const d = document.createElement('div'); d.className = 'lab starty'; $('labs').appendChild(d);
+  const l = document.createElement('div'); l.className = 'lnk'; $('labs').appendChild(l);
+  return {txt, x, at, d, l};
+});
+const brks = [0, 1, 2, 3].map(() => { const b = document.createElement('i'); b.className = 'brk'; S(b, {width: '26px', height: '26px'}); $('brks').appendChild(b); return b; });
+
+// Starty composer typing (examples keep the "an agentic " stem, as in the script)
+const stem = 'an agentic ';
+const sfx = [['calorie tracker that scans meals', 3.25], ['study buddy', 4.2], ['interior designer', 4.7], ['meal planner', 5.2], ['fitness coach', 5.7], ['language tutor', 6.2], ['video editor', 6.7]];
+function scText(t) {
+  if (t < 3.25) return '';
+  const full = stem + sfx[0][0];
+  if (t < sfx[1][1]) return full.slice(0, clamp(Math.floor((t - 3.25) * 60), 0, full.length));
+  for (let i = sfx.length - 1; i >= 1; i--) {
+    const [s, st] = sfx[i]; if (t < st) continue;
+    const prev = sfx[i - 1][0], del = .12, dt = t - st;
+    if (dt < del) return stem + prev.slice(0, Math.floor(prev.length * (1 - dt / del)));
+    return stem + s.slice(0, clamp(Math.floor((dt - del) * 40), 0, s.length));
+  }
+}
+
+// cursor keyframes: [time, target] target = [x,y] or element (centre)
+const CUR = [[7.4, [1640, 1130]], [8.0, 'scSend'], [8.5, 'scSend'], [9.5, [1500, 1000]], [9.75, 'tCodex'], [10.15, 'tHermes'], [10.55, 'tClaw'], [10.95, 'tClaude'], [11.3, 'tClaude'], [12.1, [1660, 960]], [14.0, [1660, 960]], [14.45, 'ccSend'], [14.8, 'ccSend'], [15.4, [1700, 1000]],
+  [20.4, [1450, 1000]], [21.0, 'ccSend'], [21.4, [1450, 1000]], [23.3, [1450, 1000]], [23.65, 'ccSend'], [24.0, [1450, 1000]], [27.1, [1450, 1000]], [27.5, 'ccSend'], [27.9, [1450, 1000]]];
+const CLICKS = [8.05, 11.32, 14.52, 21.05, 23.7, 27.55];
+const ctr = el => { const r = $(el).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function cursorAt(t) {
+  let i = 0; while (i < CUR.length - 1 && t > CUR[i + 1][0]) i++;
+  const P = k => typeof CUR[k][1] === 'string' ? ctr(CUR[k][1]) : CUR[k][1];
+  if (i >= CUR.length - 1 || t <= CUR[0][0]) return P(t <= CUR[0][0] ? 0 : CUR.length - 1);
+  const [t0] = CUR[i], [t1] = CUR[i + 1], p = ease.inOut(clamp((t - t0) / (t1 - t0)));
+  const a = P(i), b = P(i + 1); return [lerp(a[0], b[0], p), lerp(a[1], b[1], p)];
+}
+
+window.render = function (tr) {
+  // the agent-screens beat (t 9.6..11.32) plays over tr 9.6..13.32; everything after shifts by 2 s
+  // real time tr -> story time t: agent beat, generation and built-app beat play slower
+  const TM = [[0, 0], [9.6, 9.6], [13.32, 11.32], [17.3, 15.3], [21.2, 17.0], [24.4, 19.15], [99, 93.75]];
+  let ti = 0; while (tr > TM[ti + 1][0]) ti++;
+  const t = lerp(TM[ti][1], TM[ti + 1][1], (tr - TM[ti][0]) / (TM[ti + 1][0] - TM[ti][0]));
+  // slow camera push inside each shot (as in the reference); resets under each transition
+  const SH = [0, 2.85, 8.55, 11.3, 14.9, 17.0, 19.2, 31.4, 34.6];
+  let k = 0; while (t >= SH[k + 1]) k++;
+  const drift = 1 + .025 * (clamp((t - SH[k]) / (SH[k + 1] - SH[k])));
+  S(document.body, {transform: `scale(${drift})`, transformOrigin: '960px 560px'});
+  // ---------- Starty horizon (house stage) ----------
+  const HZ = [[0, .0], [.5, .2], [2.85, .2], [3.6, .34], [8.55, .34], [9.6, .30], [11.3, .30], [12.05, .22], [19.25, .22], [19.95, .28], [31.4, .28], [31.9, .72], [40, .72]];
+  let hi = 0; while (hi < HZ.length - 2 && t > HZ[hi + 1][0]) hi++;
+  const hp = ease.inOut(clamp((t - HZ[hi][0]) / (HZ[hi + 1][0] - HZ[hi][0])));
+  const hh = lerp(HZ[hi][1], HZ[hi + 1][1], hp) * (1 + .03 * Math.sin(t * .9));
+  S($('hz'), {transform: `translateX(${Math.sin(t * .35) * 3}%) scaleY(${hh})`});
+
+  // ---------- camera: intro (world y 0) pans to build (world y 1080) ----------
+  const pan = tween(t, 2.85, .75, ease.inOut);
+  $('world').style.transform = `translateY(${-1080 * pan}px)`;
+
+  // intro row: centred, then makes room for partners, then rises
+  const vsP = sp(t, .45), rowUp = sp(t, 1.25, 150, .9);
+  const rowW = $('row').offsetWidth;
+  S($('row'), {transform: TR(960 - rowW / 2, lerp(512, 380, rowUp))});
+  S($('vs'), {opacity: vsP});
+  [...$('row').querySelectorAll('.ic')].forEach((ic, i) => { const p = sp(t, .55 + i * .08, 260, .6); S(ic, {opacity: clamp(p), transform: `scale(${p})`, width: 52 * clamp(p * 1.2) + 'px'}); });
+  const gO = tween(t, .9, .6);
+  drawGlobe(t, gO); S($('globe'), {transform: `translate(460px,${60}px)`, opacity: 1});
+  nodes.forEach((n, i) => { const p = sp(t, 1.0 + i * .07, 240, .62); S(n.d, {transform: TR(n.x - 38, n.y - 38, p), opacity: clamp(p)}); });
+  arcs.forEach((a, i) => { if (!a.L) a.L = a.p.getTotalLength(); const p = tween(t, 1.05 + i * .06, .7); a.p.setAttribute('stroke-dasharray', a.L); a.p.setAttribute('stroke-dashoffset', a.L * (1 - p));
+    const q = a.p.getPointAtLength(a.L * (1 - ((t * .45 + i * .25) % 1))); a.c.setAttribute('cx', q.x); a.c.setAttribute('cy', q.y); a.c.setAttribute('opacity', p); });
+  // MCP Server
+  const mP = tween(t, 1.5, .35, ease.expo);
+  S($('mcp'), {transform: `scaleX(${mP})`});
+  $('srv').textContent = typed('Server', t, 1.95, 16);
+  const mlW = $('mcpLine').offsetWidth; S($('mcpLine'), {transform: TR(960 - lerp(260, mlW, tween(t, 1.9, .4)) / 2, 470)});
+
+  // ---------- build section (world y 1080..2160) ----------
+  const toDock = tween(t, 8.55, .6, ease.inOut);       // composer leaves, words regroup
+  const up2 = tween(t, 9.62, .45, ease.inOut);          // headline shrinks up for the agent screens
+  const buildW = $('build').offsetWidth, anyW = $('anything').offsetWidth, insW = $('inside').offsetWidth;
+  const sp1 = 30, lineW = buildW + sp1 + anyW;
+  const hs = lerp(1, .5, up2), hy = lerp(0, -170, up2);
+  // "Build" over composer, "anything" under it -> "Build anything" / "inside"
+  S($('build'), {transform: TR(lerp(960 - buildW / 2, 960 - lineW / 2, toDock), 1080 + lerp(170, 250, toDock))});
+  S($('anything'), {transform: TR(lerp(960 - anyW / 2, 960 - lineW / 2 + buildW + sp1, toDock), 1080 + lerp(800, 250, toDock))});
+  S($('inside'), {transform: TR(960 - insW / 2, 1080 + 410), opacity: tween(t, 8.85, .3)});
+  const wrapHead = `translate(960px,${1080 + 330}px) scale(${hs}) translate(-960px,${-1080 - 330 + hy / hs}px)`;
+  for (const id of ['build', 'anything', 'inside']) $(id).style.opacity = (id === 'inside' ? tween(t, 8.85, .3) : 1) * (1 - up2);
+  S($('sc'), {transform: TR(960 - 676, 1080 + 365, 2.6 * lerp(1, .2, toDock)), opacity: 1 - tween(t, 8.6, .25), transformOrigin: '0 0'});
+  $('sc').style.transform = `translate(${lerp(284, 960 - 52, toDock)}px,${1080 + lerp(365, 700, toDock)}px) scale(${2.6 * lerp(1, .2, toDock)})`;
+  $('scText').textContent = scText(t);
+  $('scCaret').style.opacity = t < 8.0 ? blink(t) : 0;
+  const pressed = t >= 8.05 && t < 8.3, sent = t >= 8.3;
+  S($('scSend'), {background: sent ? '#c9f04f' : '#0f0f0f', color: sent ? '#111' : '#fff', opacity: (t < 7.6 ? .5 : 1), transform: `scale(${pressed ? .9 : 1})`});
+
+  // dock: rises at 8.85, drops lower when agent screens fan out
+  const dP = sp(t, 8.85, 200, .72), dockW = 4 * 132 + 3 * 22 + 44;
+  const dockGone = tween(t, 11.35, .4, ease.in);
+  S($('dockWrap'), {transform: TR(960 - dockW / 2, lerp(1180, lerp(640, 850, up2), dP) - 1080 * pan + 1080 + dockGone * 300), opacity: clamp(dP) * (1 - dockGone)});
+  // hover lift on each tile
+  [['tCodex', 9.75, 10.15], ['tHermes', 10.15, 10.55], ['tClaw', 10.55, 10.95], ['tClaude', 10.95, 11.35]].forEach(([id, a, b]) => {
+    const h = tween(t, a - .12, .18) * (1 - tween(t, b - .1, .2)); S($(id), {transform: `translateY(${-14 * h}px) scale(${1 + .08 * h})`});
+  });
+
+  // ---------- agent screens: each desktop app opens big from its tile, the previous one steps back (deck) ----------
+  const deck = [['codex', 'tCodex', 9.92, -1], ['hermes', 'tHermes', 10.79, 1], ['oclaw', 'tClaw', 11.65, 0]];
+  const col = tween(tr, 13.3, .32, ease.in);
+  deck.forEach(([id, tile, at, dir], i) => {
+    const p = sp(tr, at, 190, .82);
+    let d = 0; for (let j = i + 1; j < deck.length; j++) d += clamp(sp(tr, deck[j][2], 170, .9));
+    const [tx, ty] = ctr(tile);
+    const sc = lerp(.08, .84 * (1 - .13 * d), clamp(p)) * (1 - .9 * col);
+    const x = lerp(lerp(tx, 960 + dir * 190 * d, p), tx, col), y = lerp(lerp(ty, 470 - 62 * d, p), ty, col);
+    S($(id), {transform: `translate(${x - 640 * sc}px,${y - 400 * sc}px) scale(${sc})`, opacity: p <= 0 ? 0 : clamp(p * 3) * (1 - col), zIndex: 10 + i, filter: `brightness(${1 - .3 * d})`});
+  });
+
+  // ---------- Claude window ----------
+  // screen = C + (w - F) * s ; window 860x860, F = focus point in window coords
+  let s, cx, cy, fx = 430, fy = 430, wo = 1;
+  const grow = sp(t, 11.32, 170, .86);
+  const [ctx0, cty0] = t < 11.6 ? ctr('tClaude') : [960, 900];
+  if (t < 12.05) { s = lerp(.12, .62, grow); cx = lerp(ctx0, 960, grow); cy = lerp(cty0, 540, grow); wo = clamp(grow * 4); }
+  else if (t < 14.9) { const z = tween(t, 12.05, .55, ease.inOut); s = lerp(.62, 1.6, z); cx = 960; cy = 540; }
+  else if (t < 19.25) { const z = tween(t, 14.85, .5, ease.inOut); s = 1.6; cx = 960; cy = 540; fy = lerp(430, 290, z); }
+  else if (t < 31.4) { const z = tween(t, 19.25, .7, ease.inOut); s = lerp(1.6, 1, z); cx = 960; cy = lerp(540, 594, z); fy = lerp(290, 430, z); }
+  else { const z = tween(t, 31.4, .55, ease.in); s = lerp(1, .35, z); cx = 960; cy = lerp(594, 540, z); wo = 1 - z; }
+  if (t < 11.32) wo = 0;
+  S($('cw'), {transform: `translate(${cx - fx * s}px,${cy - fy * s}px) scale(${s})`, opacity: wo});
+
+  const pin = tween(t, 17.0, .6, ease.pill), pout = tween(t, 19.15, .5, ease.in);
+  S($('panel'), {transform: `translate(${lerp(1920, 133, pin) + 1800 * pout}px,0)`, opacity: t >= 16.95 && pout < 1 ? 1 : 0});
+  // window content: greeting mode -> chat mode
+  const chat = tween(t, 14.65, .45, ease.inOut);
+  S($('greet'), {opacity: 1 - tween(t, 14.6, .2), transform: `translateY(${-30 * chat}px)`});
+  S($('cc'), {top: lerp(447, 708, chat) + 'px'});
+  let txt = '', ph = '';
+  const cs = ccScripts.find(([, a, b]) => t >= a - .4 && t < b + .15);
+  if (cs) { txt = typed(cs[0], t, cs[1], cs[0].length / (cs[2] - cs[1] - .35)); }
+  if (!txt) ph = chat > .5 ? 'Reply to Claude…' : 'How can I help you today?';
+  $('ccText').innerHTML = txt.replace('@Starty', PILL_HTML); $('ccPh').textContent = ph;
+  const press = CLICKS.some(c => t >= c && t < c + .18);
+  S($('ccSend'), {opacity: txt ? 1 : .5, transform: `scale(${press ? .9 : 1})`});
+
+  // messages: stack visible items, scroll so the latest sits above the composer
+  let y = 0;
+  for (const it of items) {
+    if (!it.h) it.h = it.d.firstElementChild.offsetHeight;
+    const p = tween(t, it.at, .32);
+    it.y = y; it.p = p; y += (it.h + GAP) * p;
+    if (it.k === 't') {
+      const st = it.d.querySelector('.s'), cnt = it.d.querySelector('.cnt');
+      const done = t >= it.done;
+      st.className = 's ' + (done ? 'chk' : 'spin'); st.innerHTML = done ? CHECK : '';
+      if (!done) st.style.transform = `rotate(${t * 720}deg)`; else st.style.transform = '';
+      if (it.extra === 'count') { const n = Math.round(2926 * tween(t, 28.0, 1.0, ease.inOut)); cnt.textContent = done ? '2,926 sent' : `${n.toLocaleString('en-US')} / 2,926`; }
+    }
+  }
+  const room = 640, scroll = Math.max(0, y - room);
+  for (const it of items) S(it.d, {transform: `translateY(${it.y - scroll + 16 + (1 - it.p) * 12}px)`, opacity: it.p * clamp(1 - (scroll - it.y - it.h + 10) / 30) * chat});
+
+  // corner brackets + chips (medium shot only)
+  const med = tween(t, 19.8, .4) * (1 - tween(t, 31.3, .25));
+  const L = cx - fx * s, T = cy - fy * s, W = 860 * s;
+  [[L - 12, T - 12, 1, 1], [L + W - 14, T - 12, 0, 1], [L - 12, T + W - 14, 1, 0], [L + W - 14, T + W - 14, 0, 0]].forEach(([x, yy, bl, bt], i) =>
+    S(brks[i], {transform: `translate(${x}px,${yy}px)`, opacity: med, borderRightWidth: bl ? 0 : '3px', borderLeftWidth: bl ? '3px' : 0, borderBottomWidth: bt ? 0 : '3px', borderTopWidth: bt ? '3px' : 0}));
+  let prevEnd = null;
+  labs.forEach(lb => {
+    const p = tween(t, lb.at, .25);
+    lb.d.textContent = typed(lb.txt, t, lb.at, 40);
+    S(lb.d, {transform: `translate(${lb.x}px,96px)`, opacity: (t >= lb.at ? 1 : 0) * (1 - tween(t, 31.3, .25))});
+    if (prevEnd !== null) { const w = lb.x - prevEnd - 16; S(lb.l, {transform: `translate(${prevEnd + 8}px,116px) scaleX(${tween(t, lb.at - .35, .35)})`, width: w + 'px', opacity: (t >= lb.at - .35 ? 1 : 0) * (1 - tween(t, 31.3, .25))}); }
+    else S(lb.l, {opacity: 0});
+    prevEnd = lb.x + lb.d.offsetWidth;
+  });
+
+  // ---------- end card ----------
+  const e0 = 31.8;
+  const lg = sp(t, e0, 200, .75);
+  S($('endLogo'), {transform: TR(960 - $('endLogo').offsetWidth / 2, 250 + 30 * (1 - lg)), opacity: clamp(lg)});
+  $('endMcp').textContent = typed('MCP Server', t, e0 + .25, 22);
+  S($('endMcp'), {transform: TR(960 - $('endMcp').offsetWidth / 2, 400)});
+  const fW = $('endFor').offsetWidth;
+  S($('endFor'), {transform: TR(960 - fW / 2, 590), opacity: tween(t, e0 + .75, .2)});
+  [...document.querySelectorAll('.fi')].forEach((f, i) => { const p = sp(t, e0 + .85 + i * .09, 260, .6); S(f, {transform: `scale(${p})`}); });
+  $('termText').textContent = typed('npx starty-mcp --key YOUR_KEY', t, e0 + 1.3, 26);
+  const tm = sp(t, e0 + 1.15, 220, .8);
+  S($('term'), {transform: TR(960 - 500, 810 + 20 * (1 - tm)), width: '1000px', opacity: clamp(tm * 2)});
+  $('term').querySelector('.blk').style.opacity = blink(t);
+  S($('end'), {opacity: t >= e0 ? 1 : 0});
+
+  // ---------- cursor ----------
+  const [kx, ky] = cursorAt(t);
+  const cv = (t >= 7.4 && t < 31.3) ? 1 : 0;
+  const click = CLICKS.some(c => t >= c && t < c + .15);
+  S($('cursor'), {transform: `translate(${kx - 6}px,${ky - 4}px) scale(${click ? .85 : 1})`, opacity: cv});
+};
+</script></body></html>

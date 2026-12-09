@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Archive a finished film:  archive <film-name>   (run from the workspace root, after the final render)
+# Copies films/<name>/ (minus out/ and scratch) to finals/<name>/, adds the final mp4 and a contact sheet
+# (one frame every 2 s). You then write finals/<name>/PROMPT.md (see the starty-archive skill).
+set -euo pipefail
+N="$1"; S="films/$N"; D="finals/$N"
+V="$S/out/$N.mp4"; [ -f "$V" ] || { echo "no final at $V" >&2; exit 1; }
+mkdir -p "$D"
+rsync -a --exclude out --exclude '*.tmp*' --exclude qa "$S/" "$D/"
+cp "$V" "$D/$N.mp4"
+ffmpeg -y -hide_banner -loglevel error -i "$D/$N.mp4" -vf "fps=1/2,scale=480:-1,tile=5x4:padding=6:color=white" -frames:v 1 "$D/sheet.png"
+echo "archived: $D  (now write $D/PROMPT.md)"
+ls "$D"

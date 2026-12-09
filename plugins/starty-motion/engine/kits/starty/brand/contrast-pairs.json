@@ -1,0 +1,257 @@
+{
+  "$description": "WCAG contrast gate run by generateDesignTokens/checkDesignTokens in BOTH modes on the RGBA8 values every platform renders. min 4.5 = body text (AA), 3 = large text (>=24px, or >=18.66px bold) and non-text UI (icons, focus rings, progress). A translucent bg is composited over 'over' (default color.bg.canvas) first. A pair below its minimum fails the build unless it carries an 'allowlisted' reason; allowlisted pairs are reported on every run and flagged once they pass. Allowlisted pairs are design-final values below AA, kept as designed.",
+  "pairs": [
+    {
+      "fg": "color.foreground",
+      "bg": "color.background",
+      "min": 4.5
+    },
+    {
+      "fg": "color.foreground",
+      "bg": "color.muted",
+      "min": 4.5
+    },
+    {
+      "fg": "color.foreground",
+      "bg": "color.accent",
+      "min": 4.5
+    },
+    {
+      "fg": "color.foreground",
+      "bg": "color.brand-subtle",
+      "min": 4.5
+    },
+    {
+      "fg": "color.muted-foreground",
+      "bg": "color.background",
+      "min": 4.5,
+      "allowlisted": "Design-final muted text: foreground at 50% (about 3.5:1), the same as the web theme and the design canvas; kept as designed."
+    },
+    {
+      "fg": "color.muted-foreground",
+      "bg": "color.muted",
+      "min": 4.5,
+      "allowlisted": "Design-final muted text: foreground at 50% (about 3.5:1), the same as the web theme and the design canvas; kept as designed."
+    },
+    {
+      "fg": "color.muted-foreground",
+      "bg": "color.background",
+      "min": 3
+    },
+    {
+      "fg": "color.primary-foreground",
+      "bg": "color.primary",
+      "min": 4.5
+    },
+    {
+      "fg": "color.primary",
+      "bg": "color.background",
+      "min": 4.5
+    },
+    {
+      "fg": "color.brand-foreground",
+      "bg": "color.brand",
+      "min": 4.5
+    },
+    {
+      "fg": "color.brand-muted-foreground",
+      "bg": "color.brand-subtle",
+      "min": 4.5
+    },
+    {
+      "fg": "color.logo-mark",
+      "bg": "color.background",
+      "min": 3
+    },
+    {
+      "fg": "color.logo-wordmark",
+      "bg": "color.background",
+      "min": 4.5
+    },
+    {
+      "fg": "color.success-foreground",
+      "bg": "color.background",
+      "min": 4.5
+    },
+    {
+      "fg": "color.success-foreground",
+      "bg": "color.success-muted",
+      "min": 4.5
+    },
+    {
+      "fg": "color.success",
+      "bg": "color.background",
+      "min": 3,
+      "allowlisted": "Status dot, always next to a text label."
+    },
+    {
+      "fg": "color.warning-foreground",
+      "bg": "color.warning-muted",
+      "min": 4.5
+    },
+    {
+      "fg": "color.warning",
+      "bg": "color.warning-muted",
+      "min": 3,
+      "allowlisted": "Status dot, always next to a text label."
+    },
+    {
+      "fg": "color.destructive",
+      "bg": "color.background",
+      "min": 4.5
+    },
+    {
+      "fg": "color.destructive",
+      "bg": "color.destructive-subtle",
+      "min": 4.5,
+      "allowlisted": "Design-final error card title (destructive on its 8% tint, 4.3:1 in light), the web's red; 15px medium, raised with the designer."
+    },
+    {
+      "fg": "color.product-primary",
+      "bg": "color.product-canvas",
+      "min": 4.5
+    },
+    {
+      "fg": "chrome.accent",
+      "bg": "chrome.window-background",
+      "min": 4.5
+    },
+    {
+      "fg": "chrome.splash-logo",
+      "bg": "chrome.splash-background",
+      "min": 3
+    },
+    {
+      "fg": "chrome.icon-foreground",
+      "bg": "chrome.icon-background",
+      "min": 3
+    },
+    {
+      "fg": "android.m3.color.onPrimary",
+      "bg": "android.m3.color.primary",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.primary",
+      "bg": "android.m3.color.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.primary",
+      "bg": "android.m3.color.background",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onPrimaryContainer",
+      "bg": "android.m3.color.primaryContainer",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.inversePrimary",
+      "bg": "android.m3.color.inverseSurface",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onSecondary",
+      "bg": "android.m3.color.secondary",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onSecondaryContainer",
+      "bg": "android.m3.color.secondaryContainer",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onTertiary",
+      "bg": "android.m3.color.tertiary",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onTertiaryContainer",
+      "bg": "android.m3.color.tertiaryContainer",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onBackground",
+      "bg": "android.m3.color.background",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onSurface",
+      "bg": "android.m3.color.surface",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onSurface",
+      "bg": "android.m3.color.surfaceContainerHighest",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onSurface",
+      "bg": "android.m3.color.surfaceBright",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onSurfaceVariant",
+      "bg": "android.m3.color.surface",
+      "min": 4.5,
+      "allowlisted": "Design-final muted text: foreground at 50% (about 3.5:1), the same as the web theme and the design canvas; kept as designed."
+    },
+    {
+      "fg": "android.m3.color.onSurfaceVariant",
+      "bg": "android.m3.color.surfaceVariant",
+      "min": 4.5,
+      "allowlisted": "Design-final muted text: foreground at 50% (about 3.5:1), the same as the web theme and the design canvas; kept as designed."
+    },
+    {
+      "fg": "android.m3.color.onSurfaceVariant",
+      "bg": "android.m3.color.surface",
+      "min": 3
+    },
+    {
+      "fg": "android.m3.color.inverseOnSurface",
+      "bg": "android.m3.color.inverseSurface",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onError",
+      "bg": "android.m3.color.error",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onErrorContainer",
+      "bg": "android.m3.color.errorContainer",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onPrimaryFixed",
+      "bg": "android.m3.color.primaryFixed",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onPrimaryFixedVariant",
+      "bg": "android.m3.color.primaryFixed",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onSecondaryFixed",
+      "bg": "android.m3.color.secondaryFixed",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onSecondaryFixedVariant",
+      "bg": "android.m3.color.secondaryFixed",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onTertiaryFixed",
+      "bg": "android.m3.color.tertiaryFixed",
+      "min": 4.5
+    },
+    {
+      "fg": "android.m3.color.onTertiaryFixedVariant",
+      "bg": "android.m3.color.tertiaryFixed",
+      "min": 4.5
+    }
+  ]
+}

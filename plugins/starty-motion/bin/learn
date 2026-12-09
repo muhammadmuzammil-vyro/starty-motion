@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Record a decision so every later film starts from it.
+#   learn "<decision>" "<why>" "<film>"            → workspace LEARNINGS.md (this machine)
+#   learn --team "<section>" "<decision>" "<why>" "<film>"  → the plugin's LEARNINGS.md in your source checkout,
+#        under "## <section>", and bumps the plugin patch version so teammates get it on `claude plugin update`.
+# The source checkout is the git clone of the starty-motion marketplace: set STARTY_MOTION_SRC to it, or it is
+# detected when the plugin runs straight from a checkout (not from ~/.claude/plugins/cache).
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+today="$(date +%Y-%m-%d)"
+row() { printf '| %s | %s (%s, %s) |\n' "$1" "$2" "$today" "$3"; }
+
+if [ "${1:-}" != "--team" ]; then
+  W="$PWD"; [ -f "$W/.starty-motion" ] || { echo "run from a Starty film workspace (bin/init-workspace.sh)" >&2; exit 1; }
+  row "$1" "$2" "$3" >> "$W/LEARNINGS.md"; echo "logged locally: $W/LEARNINGS.md"; exit 0
+fi
+shift; sec="$1"; shift
+SRC="${STARTY_MOTION_SRC:-}"
+if [ -z "$SRC" ]; then case "$ROOT" in */.claude/plugins/*) ;; *) SRC="$ROOT";; esac; else SRC="$SRC/plugins/starty-motion"; fi
+[ -n "$SRC" ] && [ -f "$SRC/LEARNINGS.md" ] || { echo "no source checkout: set STARTY_MOTION_SRC to your clone of the starty-motion repo" >&2; exit 1; }
+F="$SRC/LEARNINGS.md"; line="$(row "$1" "$2" "$3")"
+python3 -I - "$F" "$sec" "$line" <<'PY'
+import sys, re
+f, sec, line = sys.argv[1:]
+s = open(f).read()
+m = re.search(r'^## .*' + re.escape(sec) + r'.*$', s, re.M | re.I)
+if not m:
+    s = s.rstrip('\n') + f'\n\n## {sec}\n\n| Decision | Why |\n| --- | --- |\n{line}\n'
+else:
+    nxt = re.search(r'^## ', s[m.end():], re.M)
+    end = m.end() + nxt.start() if nxt else len(s)
+    s = s[:end].rstrip('\n') + '\n' + line + '\n\n' + s[end:].lstrip('\n') if nxt else s.rstrip('\n') + '\n' + line + '\n'
+open(f, 'w').write(s)
+PY
+python3 -I - "$SRC/.claude-plugin/plugin.json" <<'PY'
+import sys, json
+f = sys.argv[1]; d = json.load(open(f)); a, b, c = map(int, d['version'].split('.')); d['version'] = f'{a}.{b}.{c+1}'
+open(f, 'w').write(json.dumps(d, indent=2) + '\n'); print('plugin version →', d['version'])
+PY
+echo "logged for the team: $F  (commit and push the repo to share it)"

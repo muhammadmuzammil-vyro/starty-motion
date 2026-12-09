@@ -1,0 +1,195 @@
+{
+  "$description": "Semantic colours, DARK mode. Neutral, brand and destructive values come from the web theme's dark set; success, warning and brand-muted are provisional until the designer delivers mobile dark mode. Keys must match color.light.tokens.json exactly.",
+  "color": {
+    "$type": "color",
+    "background": {
+      "$value": "{palette.neutral.950}",
+      "$description": "Screens, cards on iOS grouped lists, sheets on Android."
+    },
+    "foreground": {
+      "$value": "{palette.neutral.0}",
+      "$description": "Primary text and icons."
+    },
+    "primary": {
+      "$value": "{palette.neutral.0}",
+      "$description": "Primary buttons, selected chips and segments, switch on, Stop."
+    },
+    "primary-foreground": {
+      "$value": "{palette.neutral.950}",
+      "$description": "Text and icons on primary."
+    },
+    "brand": {
+      "$value": "{palette.lime.400}",
+      "$description": "Lime: mic and send, celebration, brand tiles, progress fill."
+    },
+    "brand-foreground": {
+      "$value": "{palette.brand.ink}",
+      "$description": "Text and icons on lime (ink in both modes)."
+    },
+    "brand-muted-foreground": {
+      "$value": "{palette.lime.300}",
+      "$description": "Text on brand-subtle (Starty suggestions and notes).",
+      "$extensions": {
+        "ai.starty": {
+          "provisional": true
+        }
+      }
+    },
+    "brand-subtle": {
+      "$value": "{palette.lime.subtle-dark}",
+      "$description": "Starty suggestion, note and highlight backgrounds (brand 18% over background)."
+    },
+    "brand-track": {
+      "$value": "{palette.lime.track-dark}",
+      "$description": "Track behind brand progress and the current plan step (brand 30% over background)."
+    },
+    "muted": {
+      "$value": "{palette.neutral.850}",
+      "$description": "Fills: composer, user bubble, chips, address bar, Android cards."
+    },
+    "grouped-background": {
+      "$value": "{palette.neutral.950}",
+      "$description": "The page behind iOS grouped lists: the muted fill in light, the screen colour (as in the chat) in dark."
+    },
+    "grouped-card": {
+      "$value": "{palette.neutral.850}",
+      "$description": "Cards on iOS grouped lists: white in light, lifted grey in dark."
+    },
+    "muted-foreground": {
+      "$value": "{palette.neutral-alpha.0-50}",
+      "$description": "Secondary and tertiary text, inactive tabs, chevrons, placeholders (foreground at 50%)."
+    },
+    "accent": {
+      "$value": "{palette.neutral.800}",
+      "$description": "Disabled fills, progress tracks, iOS fills behind icons and segmented controls."
+    },
+    "border": {
+      "$value": "{palette.neutral-alpha.0-8}",
+      "$description": "Dividers and hairlines."
+    },
+    "input": {
+      "$value": "{palette.neutral-alpha.0-12}",
+      "$description": "1px borders of controls: composer, chips, outline buttons, preview card."
+    },
+    "success": {
+      "$value": "{palette.emerald.400}",
+      "$description": "Live and ready dots, success fills.",
+      "$extensions": {
+        "ai.starty": {
+          "provisional": true
+        }
+      }
+    },
+    "success-foreground": {
+      "$value": "{palette.emerald.400}",
+      "$description": "Positive text (+120, growth).",
+      "$extensions": {
+        "ai.starty": {
+          "provisional": true
+        }
+      }
+    },
+    "success-muted": {
+      "$value": "{palette.emerald.950}",
+      "$description": "Success tint backgrounds.",
+      "$extensions": {
+        "ai.starty": {
+          "provisional": true
+        }
+      }
+    },
+    "warning": {
+      "$value": "{palette.amber.400}",
+      "$description": "Test and attention dots.",
+      "$extensions": {
+        "ai.starty": {
+          "provisional": true
+        }
+      }
+    },
+    "warning-foreground": {
+      "$value": "{palette.amber.300}",
+      "$description": "Text on warning-muted: Test, due, refund chips.",
+      "$extensions": {
+        "ai.starty": {
+          "provisional": true
+        }
+      }
+    },
+    "warning-muted": {
+      "$value": "{palette.amber.950}",
+      "$description": "Test, due and refund chip and note backgrounds.",
+      "$extensions": {
+        "ai.starty": {
+          "provisional": true
+        }
+      }
+    },
+    "destructive": {
+      "$value": "{palette.red.400}",
+      "$description": "Errors and negative numbers (−8)."
+    },
+    "destructive-subtle": {
+      "$value": "{palette.red.subtle-dark}",
+      "$description": "Error card and retry backgrounds."
+    },
+    "scrim": {
+      "$value": "{palette.neutral-alpha.1000-60}",
+      "$description": "Behind modal sheets and dialogs."
+    },
+    "logo-mark": {
+      "$value": "{palette.lime.400}",
+      "$description": "Steps mark: ink in light, lime in dark."
+    },
+    "logo-wordmark": {
+      "$value": "{palette.neutral.0}",
+      "$description": "Outlined wordmark: ink in light, white in dark."
+    },
+    "product-canvas": {
+      "$value": "{palette.product.canvas}",
+      "$description": "Sample product preview canvas (the user's product theme, not Starty's)."
+    },
+    "product-primary": {
+      "$value": "{palette.product.primary}",
+      "$description": "Sample product preview brand colour."
+    },
+    "product-track": {
+      "$value": "{palette.product.track}",
+      "$description": "Sample product preview tracks."
+    },
+    "shadow": {
+      "raised": {
+        "$value": "{palette.neutral-alpha.1000-32}",
+        "$description": "Shadow colour for elevation.raised."
+      },
+      "floating": {
+        "$value": "{palette.neutral-alpha.1000-40}",
+        "$description": "Shadow colour for elevation.floating."
+      },
+      "sheet": {
+        "$value": "{palette.neutral-alpha.1000-40}",
+        "$description": "Shadow colour for elevation.sheet."
+      }
+    },
+    "chart-1": {
+      "$value": "{palette.chart.1}",
+      "$description": "Chart series 1, same as starty-web (bars chart-1, latest bar chart-3, primary line chart-4, second line chart-2)."
+    },
+    "chart-2": {
+      "$value": "{palette.chart.2}",
+      "$description": "Chart series 2, same as starty-web."
+    },
+    "chart-3": {
+      "$value": "{palette.chart.3}",
+      "$description": "Chart series 3, same as starty-web."
+    },
+    "chart-4": {
+      "$value": "{palette.chart.4}",
+      "$description": "Chart series 4, same as starty-web."
+    },
+    "chart-5": {
+      "$value": "{palette.chart.5}",
+      "$description": "Chart series 5, same as starty-web."
+    }
+  }
+}

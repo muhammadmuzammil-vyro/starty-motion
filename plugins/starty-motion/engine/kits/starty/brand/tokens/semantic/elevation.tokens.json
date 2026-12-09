@@ -1,0 +1,18 @@
+{
+  "$description": "Drop shadows (Starty V2.3 has exactly three; cards, buttons, chips, the tab bar and the Ask Starty button have none). Colours alias semantic shadow colours, so each mode resolves its own. blur follows Figma/CSS semantics (iOS shadow radius = blur / 2). Negative offsetY casts the shadow upwards.",
+  "elevation": {
+    "$type": "shadow",
+    "sheet": {
+      "$value": { "color": "{color.shadow.sheet}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": -8, "unit": "px" }, "blur": { "value": 32, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+      "$description": "Bottom sheets (0 -8 32, black 12%). The 0 -8 28 14% and 0 -6 24 12% variants fold here."
+    },
+    "raised": {
+      "$value": { "color": "{color.shadow.raised}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 12, "unit": "px" }, "blur": { "value": 32, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+      "$description": "Welcome composer card (0 12 32, black 6%)."
+    },
+    "floating": {
+      "$value": { "color": "{color.shadow.floating}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 16, "unit": "px" }, "blur": { "value": 40, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+      "$description": "Floating cards such as the share story card (0 16 40, black 12%)."
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "$description": "Adapter: Material 3 (Expressive) roles -> Starty V2.3 tokens. Every one of the 48 ColorScheme roles is mapped so no baseline-purple default ever leaks. Monochrome by design: primary is the ink action, tertiary the AI cyan. Fixed roles alias primitives because M3 defines them as mode-independent.",
+  "android": {
+    "m3": {
+      "color": {
+        "$type": "color",
+        "primary": {
+          "$value": "{color.primary}"
+        },
+        "onPrimary": {
+          "$value": "{color.primary-foreground}"
+        },
+        "primaryContainer": {
+          "$value": "{color.brand-subtle}"
+        },
+        "onPrimaryContainer": {
+          "$value": "{color.foreground}"
+        },
+        "inversePrimary": {
+          "$value": "{color.background}"
+        },
+        "secondary": {
+          "$value": "{color.primary}"
+        },
+        "onSecondary": {
+          "$value": "{color.primary-foreground}"
+        },
+        "secondaryContainer": {
+          "$value": "{color.accent}"
+        },
+        "onSecondaryContainer": {
+          "$value": "{color.foreground}"
+        },
+        "tertiary": {
+          "$value": "{color.brand}",
+          "$description": "Lime brand (the design dropped the AI cyan)."
+        },
+        "onTertiary": {
+          "$value": "{palette.neutral.950}"
+        },
+        "tertiaryContainer": {
+          "$value": "{color.brand-subtle}"
+        },
+        "onTertiaryContainer": {
+          "$value": "{color.foreground}"
+        },
+        "background": {
+          "$value": "{color.background}"
+        },
+        "onBackground": {
+          "$value": "{color.foreground}"
+        },
+        "surface": {
+          "$value": "{color.background}"
+        },
+        "onSurface": {
+          "$value": "{color.foreground}"
+        },
+        "surfaceVariant": {
+          "$value": "{color.muted}"
+        },
+        "onSurfaceVariant": {
+          "$value": "{color.muted-foreground}",
+          "$description": "Muted text: foreground at 50%, as on the design canvas and the web."
+        },
+        "surfaceTint": {
+          "$value": "{color.background}",
+          "$description": "Equal to surface: disables M3 tonal tinting."
+        },
+        "inverseSurface": {
+          "$value": "{color.foreground}"
+        },
+        "inverseOnSurface": {
+          "$value": "{color.background}"
+        },
+        "error": {
+          "$value": "{color.destructive}"
+        },
+        "onError": {
+          "$value": "{color.primary-foreground}"
+        },
+        "errorContainer": {
+          "$value": "{color.destructive-subtle}"
+        },
+        "onErrorContainer": {
+          "$value": "{color.foreground}"
+        },
+        "outline": {
+          "$value": "{color.input}"
+        },
+        "outlineVariant": {
+          "$value": "{color.border}"
+        },
+        "scrim": {
+          "$value": "{color.scrim}"
+        },
+        "surfaceBright": {
+          "$value": "{color.background}"
+        },
+        "surfaceDim": {
+          "$value": "{color.background}"
+        },
+        "surfaceContainer": {
+          "$value": "{color.background}"
+        },
+        "surfaceContainerHigh": {
+          "$value": "{color.muted}"
+        },
+        "surfaceContainerHighest": {
+          "$value": "{color.accent}"
+        },
+        "surfaceContainerLow": {
+          "$value": "{color.background}"
+        },
+        "surfaceContainerLowest": {
+          "$value": "{color.background}"
+        },
+        "primaryFixed": {
+          "$value": "{palette.lime.400}"
+        },
+        "primaryFixedDim": {
+          "$value": "{palette.lime.500}"
+        },
+        "onPrimaryFixed": {
+          "$value": "{palette.neutral.950}"
+        },
+        "onPrimaryFixedVariant": {
+          "$value": "{palette.neutral.700}"
+        },
+        "secondaryFixed": {
+          "$value": "{palette.neutral.100}"
+        },
+        "secondaryFixedDim": {
+          "$value": "{palette.neutral.200}"
+        },
+        "onSecondaryFixed": {
+          "$value": "{palette.neutral.950}"
+        },
+        "onSecondaryFixedVariant": {
+          "$value": "{palette.neutral.600}"
+        },
+        "tertiaryFixed": {
+          "$value": "{palette.lime.subtle}"
+        },
+        "tertiaryFixedDim": {
+          "$value": "{palette.lime.track}"
+        },
+        "onTertiaryFixed": {
+          "$value": "{palette.neutral.950}"
+        },
+        "onTertiaryFixedVariant": {
+          "$value": "{palette.neutral.700}"
+        }
+      },
+      "typography": {
+        "$type": "typography",
+        "$description": "Material roles -> Starty type scale. displayMedium/displaySmall are not named in the V2.3 proposal; they continue the scale downwards.",
+        "displayLarge": {
+          "$value": "{type.metric-lg}"
+        },
+        "displayMedium": {
+          "$value": "{type.title-page}"
+        },
+        "displaySmall": {
+          "$value": "{type.headline}"
+        },
+        "headlineLarge": {
+          "$value": "{type.title-page}"
+        },
+        "headlineMedium": {
+          "$value": "{type.headline}"
+        },
+        "headlineSmall": {
+          "$value": "{type.title-lg}"
+        },
+        "titleLarge": {
+          "$value": "{type.title-lg}"
+        },
+        "titleMedium": {
+          "$value": "{type.button}"
+        },
+        "titleSmall": {
+          "$value": "{type.label-md}"
+        },
+        "bodyLarge": {
+          "$value": "{type.body-lg}"
+        },
+        "bodyMedium": {
+          "$value": "{type.body-sm}"
+        },
+        "bodySmall": {
+          "$value": "{type.caption}"
+        },
+        "labelLarge": {
+          "$value": "{type.label-md}"
+        },
+        "labelMedium": {
+          "$value": "{type.label-xs}"
+        },
+        "labelSmall": {
+          "$value": "{type.label-2xs}"
+        }
+      }
+    }
+  }
+}

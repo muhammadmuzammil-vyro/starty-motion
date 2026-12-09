@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <!-- Lucide "message-circle-question-mark" (ISC, see LUCIDE-NOTICE.txt): the web chat trace glyph; shapes and arcs converted to plain paths. -->
+  <path d="M2.992 16.342C3.139 16.713 3.172 17.119 3.086 17.509L2.021 20.799C1.951 21.138 2.062 21.489 2.314 21.727C2.565 21.965 2.922 22.056 3.257 21.967L6.67 20.969C7.038 20.896 7.419 20.928 7.769 21.061C12.178 23.12 17.428 21.707 20.208 17.713C22.987 13.72 22.489 8.306 19.028 4.886C15.567 1.467 10.147 1.035 6.187 3.863C2.228 6.692 0.88 11.959 2.992 16.342" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9.09 9C9.575 7.62 10.985 6.791 12.427 7.039C13.869 7.286 14.922 8.537 14.92 10C14.92 12 11.92 13 11.92 13" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 17L12.01 17" stroke="#0F0F0F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

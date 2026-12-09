@@ -1,0 +1,550 @@
+{
+  "$description": "Spacing, radius, stroke, layout and component sizes (Starty mobile v3, from the final design canvas). Where Android and iOS differ the iOS value carries an -ios suffix.",
+  "space": {
+    "$type": "dimension",
+    "$description": "Spacing scale (folds: 1->2, 3->4, 5->6, 7->8, 9->10, 30->24).",
+    "0": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Title-to-subtitle gap."
+    },
+    "4": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Icon-to-label gap on small pills."
+    },
+    "8": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Chip row gap, icon-to-label gap on large buttons."
+    },
+    "10": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Row vertical padding, 2-up button gap."
+    },
+    "12": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Default stack gap and row gap."
+    },
+    "14": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Stack gap on tab roots, pill horizontal padding."
+    },
+    "16": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Card padding."
+    },
+    "18": {
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$description": "Large button horizontal padding."
+    },
+    "20": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Screen gutter."
+    },
+    "24": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "32": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "40": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Corner radius. Nested radii: inner = outer - inset.",
+    "4": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Stop square, tiny bars."
+    },
+    "6": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Plan step numbers."
+    },
+    "10": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "iOS icon tiles, small tags."
+    },
+    "12": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Tiles, thumbnails, numbered options."
+    },
+    "14": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Attachments, range chips."
+    },
+    "16": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "32-tall buttons, Android tab pill, notes."
+    },
+    "18": {
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$description": "36-tall pills and user bubbles (with a 6 corner)."
+    },
+    "20": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Preview card, KPI tiles, error card, 40 circles."
+    },
+    "22": {
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      },
+      "$description": "iOS glass buttons (44), iOS lists and KPI tiles."
+    },
+    "24": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Android cards, suggestion cards, 48 buttons."
+    },
+    "26": {
+      "$value": {
+        "value": 26,
+        "unit": "px"
+      },
+      "$description": "iOS grouped cards and primary buttons."
+    },
+    "28": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Expanded composer, Android primary buttons and sheet tops."
+    },
+    "38": {
+      "$value": {
+        "value": 38,
+        "unit": "px"
+      },
+      "$description": "iOS floating sheets."
+    },
+    "full": {
+      "$value": {
+        "value": 1000,
+        "unit": "px"
+      },
+      "$description": "Pills: collapsed composer, chips, capsules."
+    }
+  },
+  "stroke": {
+    "$type": "dimension",
+    "$description": "Stroke widths.",
+    "hairline": {
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Card, control and divider borders."
+    },
+    "icon": {
+      "$value": {
+        "value": 1.5,
+        "unit": "px"
+      },
+      "$description": "Icon stroke at EVERY rendered size (paths scale, the stroke does not); draft-reply bubble."
+    },
+    "emphasis": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Selected option card, focus/listening outline, doing-step ring."
+    }
+  },
+  "layout": {
+    "$type": "dimension",
+    "$description": "Screen layout (390pt frame, 20 gutter, 350 content, 318 inside a card).",
+    "gutter": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Page side margin (Android and iOS plain screens)."
+    },
+    "gutter-grouped": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "iOS grouped list margin."
+    },
+    "stack-gap": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Gap between chat items."
+    },
+    "app-bar": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "Android top bar height."
+    },
+    "app-bar-ios": {
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      },
+      "$description": "iOS top bar height."
+    },
+    "tab-bar": {
+      "$value": {
+        "value": 80,
+        "unit": "px"
+      },
+      "$description": "Android tab bar height (above the gesture area)."
+    },
+    "tab-bar-ios": {
+      "$value": {
+        "value": 62,
+        "unit": "px"
+      },
+      "$description": "iOS floating tab bar height."
+    },
+    "composer": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "Composer, collapsed."
+    },
+    "composer-expanded": {
+      "$value": {
+        "value": 96,
+        "unit": "px"
+      },
+      "$description": "Composer, two rows."
+    },
+    "list-row": {
+      "$value": {
+        "value": 60,
+        "unit": "px"
+      },
+      "$description": "List row minimum height."
+    },
+    "sheet-padding-x": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Android sheet side padding."
+    },
+    "sheet-padding-x-ios": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "iOS sheet side padding."
+    },
+    "sheet-padding-bottom": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "Android sheet bottom padding."
+    },
+    "sheet-inset-ios": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "iOS floating sheet inset from the screen edges."
+    },
+    "grabber-width": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Android grabber width."
+    },
+    "grabber-width-ios": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "iOS grabber width."
+    },
+    "grabber-height": {
+      "$value": {
+        "value": 5,
+        "unit": "px"
+      },
+      "$description": "Grabber height."
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "$description": "Component sizes. Visual sizes below 44pt/48dp keep their look but expand their hit area.",
+    "button-xl": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "Android primary and secondary buttons."
+    },
+    "button-lg": {
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      },
+      "$description": "iOS primary buttons, sign-in buttons, reply box."
+    },
+    "button-md": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Medium buttons, Explore."
+    },
+    "button-sm": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Sign in, mic and send circles, Stop."
+    },
+    "button-xs": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "Publish, chips."
+    },
+    "button-2xs": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Small buttons."
+    },
+    "chip": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "Filter chips."
+    },
+    "chip-sm": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Range chips."
+    },
+    "status-chip": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Test and Live chips."
+    },
+    "status-chip-sm": {
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      },
+      "$description": "User status chips."
+    },
+    "tag": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Inline tags."
+    },
+    "icon-button": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Android icon buttons (touch size)."
+    },
+    "glass-button": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "iOS glass header buttons."
+    },
+    "tile": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Icon and event tiles."
+    },
+    "avatar": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "Avatars and account button."
+    },
+    "avatar-lg": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      },
+      "$description": "Person header avatar."
+    },
+    "thumb": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Thumbnails."
+    },
+    "switch-width": {
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      },
+      "$description": "Android switch width."
+    },
+    "switch-height": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Android switch height."
+    },
+    "progress": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "$description": "Preview loading line."
+    },
+    "progress-bar": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Progress bars."
+    },
+    "dot": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Status dots."
+    },
+    "icon-xs": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Small icons."
+    },
+    "icon-sm": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Chevrons."
+    },
+    "icon-md": {
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$description": "Activity row icons."
+    },
+    "icon-lg": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Event tiles, business chevron."
+    },
+    "icon-xl": {
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      },
+      "$description": "iOS header icons."
+    },
+    "icon": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Standard icons (tab bar, composer, header)."
+    }
+  }
+}
