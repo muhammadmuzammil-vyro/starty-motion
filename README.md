@@ -7,7 +7,7 @@ Turn any Starty feature into an on-brand motion film, and get better with every 
 Needs: Claude Code, Node 20+, ffmpeg (`brew install ffmpeg`), Google Chrome. Optional: the Claude desktop app (its fonts are used in place for Claude UI scenes).
 
 ```bash
-claude plugin marketplace add <path-or-git-url-of-this-repo>
+claude plugin marketplace add muhammadmuzammil-vyro/starty-motion
 ```
 ```bash
 claude plugin install starty-motion@starty
