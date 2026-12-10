@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Render a compiled film fast:  render-film <name> [--format 9x16] [--draft] [--jobs N]   (run from the workspace root)
+// Render a compiled film fast:  render-film <name> [--format 9x16] [--draft] [--fps 60] [--jobs N]   (run from the workspace root)
+// Finals render at 2x pixel density (4K for 16:9, same layout) and also ship a 1080p cut downscaled from it. Drafts are half size.
 // Each shot renders as its own segment, N at a time (default: half the CPU cores), cached by the shot's hash
 // (its params, timing, size and the kit/runtime version): after a note on shot 6, only shot 6 re-renders.
 // Segments are joined without re-encoding; if the timeline has VO or music, bin/mix adds the mix.
-// Out: films/<name>/out/<name>[.<format>][-draft].mp4 (+ -final.mp4 with audio).
+// Out: films/<name>/out/<name>[.<format>][-draft].mp4 (+ -final.mp4 with audio, + -final-1080p.mp4 for finals).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,15 +12,17 @@ import { spawn, spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const { values: o, positionals: [name] } = parseArgs({ allowPositionals: true, options: { format: { type: 'string' }, draft: { type: 'boolean' }, jobs: { type: 'string' } } });
-if (!name) { console.error('usage: render-film <name> [--format 9x16] [--draft] [--jobs N]'); process.exit(1); }
+const { values: o, positionals: [name] } = parseArgs({ allowPositionals: true, options: { format: { type: 'string' }, draft: { type: 'boolean' }, jobs: { type: 'string' }, fps: { type: 'string' } } });
+if (!name) { console.error('usage: render-film <name> [--format 9x16] [--draft] [--fps 60] [--jobs N]'); process.exit(1); }
 const F = `films/${name}`, sfx = o.format ? '.' + o.format : '';
 const tlFile = fs.existsSync(`${F}/out/timeline${sfx}.json`) ? `${F}/out/timeline${sfx}.json` : `${F}/out/timeline.json`;
 const T = JSON.parse(fs.readFileSync(tlFile, 'utf8'));
+if (o.fps) T.fps = +o.fps; // timing is in seconds, so any frame rate works
+const scale = o.draft ? 0.5 : 2;
 const scene = path.resolve(`${F}/scene${T.format && fs.existsSync(`${F}/scene.${T.format}.html`) && sfx ? '.' + T.format : ''}.html`);
 const segDir = `${F}/out/segments`; fs.mkdirSync(segDir, { recursive: true });
 const jobs = +(o.jobs || Math.max(1, Math.floor(os.cpus().length / 2)));
-const tag = o.draft ? 'd' : 'f';
+const tag = (o.draft ? 'd' : 'f') + T.fps;
 
 const run = (cmd, args) => new Promise((res, rej) => { const p = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', d => (e += d)); p.on('close', c => (c ? rej(new Error(e.slice(-600))) : res())); });
 const todo = T.shots.map(s => ({ s, file: path.join(segDir, `${s.hash}-${T.w}x${T.h}-${tag}.mp4`) }));
@@ -32,7 +35,7 @@ await Promise.all(Array.from({ length: Math.min(jobs, missing.length) }, async (
     // frame-exact boundaries: segment k covers frames round(start*fps) .. round(end*fps)-1
     const f0 = Math.round(s.start * T.fps), f1 = Math.round(s.end * T.fps);
     await run('node', [path.join(ROOT, 'engine/render.mjs'), scene, '--start', String(f0 / T.fps), '--seconds', String((f1 - f0) / T.fps),
-      '--fps', String(T.fps), '--w', String(T.w), '--h', String(T.h), '--out', tmp, ...(o.draft ? ['--draft'] : [])]);
+      '--fps', String(T.fps), '--w', String(T.w), '--h', String(T.h), '--scale', String(scale), '--out', tmp, ...(o.draft ? ['--draft'] : [])]);
     fs.renameSync(tmp, file); console.log(`  ${s.id} ${s.type.padEnd(7)} ${(s.end - s.start).toFixed(2)}s done`);
   }
 }));
@@ -48,6 +51,13 @@ if ((T.vo?.length || T.music || T.cues?.length) && !sfx) {
   const fin = out.replace(/\.mp4$/, '-final.mp4');
   await run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', out, '-i', `${F}/out/mix.wav`, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', fin]);
   console.log('final: ' + fin);
+}
+// finals: a 1080p cut downscaled from the 4K master (sharper than rendering at 1080p)
+if (!o.draft) {
+  const src = out.replace(/\.mp4$/, '-final.mp4'), master = fs.existsSync(src) ? src : out; // with audio if mixed
+  const hd = master.replace(/(-final)?\.mp4$/, '-final-1080p.mp4');
+  await run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', master, '-vf', `scale=${T.w}:${T.h}:flags=lanczos`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', hd]);
+  console.log('1080p: ' + hd);
 }
 // keep the cache small: drop segments no current shot uses
 const keep = new Set(todo.map(x => path.basename(x.file)));

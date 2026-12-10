@@ -112,6 +112,7 @@ Older rules in `engine/references/brand-rules/` predate this file: where they co
 | 2026-12-10 | Films use references/sample-data.json (compile passes it to the scene): Maya Ross, Northwind Studio, the same customers on every screen. Never the signed-in account's name or email. | bin/compile, lib/film.js |
 | 2026-12-10 | No music file is no longer an error: the film mixes VO and sound cues and compile says where to drop a licensed (Epidemic Sound) track. | bin/compile |
 | 2026-12-10 | A script pasted as one paragraph is always split into sentences (one beat each); line breaks still mean one beat per line. | bin/feature |
+| 2026-12-10 | Finals render at 2x pixel density (4K master, same layout) plus a 1080p cut downscaled from it: small UI text stays crisp. Always ask the user 30 or 60 fps before a final render (`render-film --fps 60`). | bin/render-film |
 
 ## Backlog
 - Epidemic Sound music picks per film; ElevenLabs voice choice for the house voice.

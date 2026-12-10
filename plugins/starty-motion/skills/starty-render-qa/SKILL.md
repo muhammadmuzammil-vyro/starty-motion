@@ -15,7 +15,7 @@ Music: a licensed track at `films/<name>/audio/music.mp3` (Epidemic Sound), set 
 ## 3. Render
 `$P/bin/render-film <name> --draft` → `out/<name>-draft.mp4`: one segment per shot in parallel, cached by the shot's content hash (only changed shots re-render), joined, then mixed (`bin/mix`: VO, music ducked under VO, -14 LUFS) into `out/<name>-final.mp4`.
 `$P/bin/check out/<file>.mp4 <t1> <t2> …` → frozen stretches (must be **0**), one-frame jumps inside a shot (must be **0**: a state change inside a panel crossfades), `out/qa/sheet.png`, frames at those times. Read them; crop small details at 2×.
-Final: `compile <name> --final` (refuses `[confirm]`), `lint <name> --final`, `render-film <name>`.
+Final: `compile <name> --final` (refuses `[confirm]`), `lint <name> --final`, then **ask the user "30 or 60 fps?" before every final render** (60 is smoother for cursor and camera moves, about twice the render time), then `render-film <name> [--fps 60]`. Finals render at 2× pixel density: `out/<name>-final.mp4` is the 4K master (3840×2160 for 16:9, 2160×3840 for 9:16), `out/<name>-final-1080p.mp4` is a 1080p cut downscaled from it (sharper than a native 1080p render). Drafts stay half size and 30 fps.
 
 ## 4. Formats and deliverables
 `compile <name> --format 9x16` → `lint <name> scene.9x16.html` → `render-film <name> --format 9x16` (also `1x1`, `4x5`).

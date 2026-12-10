@@ -22,7 +22,7 @@ const { values: o, positionals: [input] } = parseArgs({
   options: {
     only: { type: 'string' }, force: { type: 'boolean' }, draft: { type: 'boolean' },
     seconds: { type: 'string' }, start: { type: 'string' }, out: { type: 'string' },
-    fps: { type: 'string' }, w: { type: 'string' }, h: { type: 'string' },
+    fps: { type: 'string' }, w: { type: 'string' }, h: { type: 'string' }, scale: { type: 'string' },
   },
 });
 if (!input) { console.error('usage: node render.mjs <film.json | scene.html> [--draft] [--only a,b] [--force]'); process.exit(1); }
@@ -38,9 +38,9 @@ function ffmpeg(args, { stdin = false } = {}) {
   return p;
 }
 
-async function renderScene(browser, { file, frames, fps, w, h, out, draft, start = 0 }) {
+async function renderScene(browser, { file, frames, fps, w, h, out, draft, scale, start = 0 }) {
   const duration = frames / fps;
-  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: draft ? 0.5 : 1 });
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: draft ? 0.5 : (scale || 1) }); // 2 = same layout, 4K pixels
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
@@ -78,7 +78,7 @@ try {
     const fps = +(o.fps ?? 30);
     await renderScene(browser, {
       file: path.resolve(input), frames: Math.round(+(o.seconds ?? 3) * fps), fps,
-      w: +(o.w ?? 1920), h: +(o.h ?? 1080), draft: o.draft, start: +(o.start ?? 0),
+      w: +(o.w ?? 1920), h: +(o.h ?? 1080), draft: o.draft, scale: +(o.scale ?? 1), start: +(o.start ?? 0),
       out: path.resolve(o.out ?? input.replace(/\.html$/, '.mp4')),
     });
   } else {
