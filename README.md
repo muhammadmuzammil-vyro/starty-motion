@@ -4,7 +4,19 @@ Turn any Starty feature into an on-brand motion film, and get better with every 
 
 ## Install (once)
 
-Needs: Claude Code, Node 20+, ffmpeg (`brew install ffmpeg`), Google Chrome. Optional: the Claude desktop app (its fonts are used in place for Claude UI scenes).
+One command on macOS, Linux or Windows (Git Bash):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/muhammadmuzammil-vyro/starty-motion/main/install.sh | bash
+```
+
+It installs whatever is missing (Node 20+, ffmpeg, Python 3, Google Chrome, Claude Code; Homebrew on a Mac without it), adds this marketplace, installs or updates the plugin, installs its npm dependency (Playwright, which drives your own Chrome) and runs `bin/doctor` to check the machine. Re-run it any time to update. On Linux it uses `sudo` for apt/dnf; on Windows it uses `winget`.
+
+Voice-over needs an ElevenLabs key: `export ELEVENLABS_API_KEY=...` (elevenlabs.io > Profile > API keys). Optional: the Claude desktop app (its fonts are used in place for Claude UI scenes).
+
+<details><summary>Manual install</summary>
+
+Needs Claude Code, Node 20+, ffmpeg, Python 3 and Google Chrome.
 
 ```bash
 claude plugin marketplace add muhammadmuzammil-vyro/starty-motion
@@ -12,6 +24,7 @@ claude plugin marketplace add muhammadmuzammil-vyro/starty-motion
 ```bash
 claude plugin install starty-motion@starty
 ```
+</details>
 
 Restart Claude Code, open any folder and ask: **"Make a Starty film for <feature>"**. The first run creates `./starty-films/` (your workspace) and installs its one dependency.
 
@@ -30,8 +43,8 @@ Restart Claude Code, open any folder and ask: **"Make a Starty film for <feature
 | `starty-archive` | `finals/<name>/` with mp4, PROMPT.md, sheets, scene |
 | `starty-learn` | Every note becomes a dated rule, locally and for the team |
 
-Tools (`plugins/starty-motion/bin/`): `init-workspace.sh`, `new-film`, `render`, `check`, `shoot-board.mjs`, `archive`, `learn`.
-Templates: `feature-launch` (20 s starter), `starty-mcp` (light continuous take), `starty-mcp-v2` (dark kinetic). Any archived final can be forked.
+Tools (`plugins/starty-motion/bin/`): `doctor`, `init-workspace.sh`, `new-film`, `compile`, `lint`, `vo`, `render-film`, `mix`, `check`, `review`, `notes`, `export`, `shoot-board.mjs`, `archive`, `learn`.
+Templates: 7 compiled templates measured from the ADDX study (`teaser-15`, `feature-launch-30`, `product-tour-50`, `works-with-34`, `stats-recap-25`, `brand-film-60`, `vertical-25`), plus `feature-launch`, `starty-mcp` and `starty-mcp-v2`. Any archived final can be forked. See `plugins/starty-motion/engine/templates/README.md`.
 
 ## How it keeps learning
 

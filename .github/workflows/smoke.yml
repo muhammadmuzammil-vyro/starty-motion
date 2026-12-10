@@ -10,7 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: one-command installer (system tools; Windows runners lack winget)
+        if: runner.os != 'Windows'
+        working-directory: .
+        run: bash install.sh --deps-only
       - uses: FedericoCarboni/setup-ffmpeg@v3
+        if: runner.os == 'Windows'
       - run: npm ci || npm install
       - run: npx playwright install chrome
       - run: bin/doctor --smoke
