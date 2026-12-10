@@ -68,15 +68,16 @@ export function plan(lines, feats, platform) {
   const hero = f => { const h = (mob ? f.mobile?.shots : f.shots) || {}, k = Object.keys(h)[0];
     return k ? { type: k, ...JSON.parse(JSON.stringify(h[k])) } : null; };
   const vo = s => clip(s, 140);
+  const own = h => ['publish', 'setup'].includes(h?.type) || (h?.type === 'ui' && h.screen !== 'clarify'); // the user does it in the product: no plan
   const last = lines.length > 1 ? lines.pop() : null;
   lines.forEach((s, i) => {
     const f = feats.find(f => score(f, s) > 0 && !used.has('hero:' + f.id));
     if (i === 0) { out.push({ id: 'hook', type: 'line', text: clip(s, 80), key: keyWord(s), pace: 'calm', size: 7, vo: vo(s) }); return; }
     if (ASK.test(s) && !used.has('ask')) { used.add('ask');
-      if (!mob && hero(main)?.type === 'caps' && !used.has('hero:' + main.id)) { used.add('hero:' + main.id); out.push({ id: main.id, ...hero(main), vo: vo(s), in: 'blur' }); return; } // the dialog is the ask
+      if (!mob && (hero(main)?.type === 'caps' || (hero(main)?.type === 'ui' && hero(main).screen !== 'clarify')) && !used.has('hero:' + main.id)) { used.add('hero:' + main.id); out.push({ id: main.id, ...hero(main), vo: vo(s), in: 'blur' }); return; } // the screen is the ask: the user does it there
       out.push(mob ? { id: 'ask', type: 'phone', screen: 'chat', ask: main.ask, vo: vo(s), in: 'blur' }
         : { id: 'ask', type: 'prompt', surface: 'home', greeting: 'What\'s next, Maya?', text: main.ask, vo: vo(s), in: 'blur' }, ...(mob ? [] : [{ id: 'press', type: 'macro' }])); return; }
-    const process = ['publish', 'setup'].includes(hero(main)?.type); // its own UI is the process: no separate plan
+    const process = own(hero(main)); // its own UI is the process: no separate plan
     if (WORK.test(s) && process && !used.has('hero:' + main.id)) { used.add('hero:' + main.id); used.add('plan'); out.push({ id: main.id, ...hero(main), vo: vo(s), in: 'slide' }); return; }
     if (WORK.test(s) && !used.has('plan') && main.steps?.length && !process) { used.add('plan');
       out.push(mob ? { id: 'plan', type: 'phone', screen: 'plan', ask: main.ask, steps: main.steps.slice(0, 5), vo: vo(s) }
@@ -92,8 +93,8 @@ export function plan(lines, feats, platform) {
     out.push({ id: 'l' + i, type: 'line', text: clip(s, 80), key: keyWord(s), vo: vo(s) });
   });
   // the film must show the feature: its plan and its real UI go in even when no sentence names them
-  let at = Math.min(out.length, out.findIndex(s => s.type === 'macro' || s.id === 'ask') + 1 || 1);
-  if (!used.has('plan') && main.steps?.length && !['publish', 'setup'].includes(hero(main)?.type)) { out.splice(at, 0, mob ? { id: 'plan', type: 'phone', screen: 'plan', ask: main.ask, steps: main.steps.slice(0, 5) }
+  const ai = out.findIndex(s => s.id === 'ask'); let at = ai < 0 ? 1 : ai + (out[ai + 1]?.type === 'macro' ? 2 : 1); // after the ask and its press
+  if (!used.has('plan') && main.steps?.length && !own(hero(main))) { out.splice(at, 0, mob ? { id: 'plan', type: 'phone', screen: 'plan', ask: main.ask, steps: main.steps.slice(0, 5) }
     : { id: 'plan', type: 'plan', ask: main.ask, steps: main.steps.slice(0, 6) }); at++; }
   for (const f of feats) if (!used.has('hero:' + f.id) && hero(f)) out.splice(at++, 0, { id: f.id, ...hero(f), in: 'slide' });
   if (main.result && !used.has('count')) out.push({ id: 'num', type: 'count', ...main.result, in: 'mask' });

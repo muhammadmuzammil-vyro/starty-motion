@@ -140,7 +140,7 @@
     "history"
    ],
    "line": "Every change Starty makes is a version; restore any of them or roll the live site back.",
-   "ask": "Go back to yesterday's homepage",
+   "ask": "Go back to the booking form",
    "steps": [
     "Find the version from yesterday",
     "Restore it in preview",
@@ -152,13 +152,9 @@
     "label": "restored in seconds"
    },
    "shots": {
-    "focus": {
-     "part": "plan-step-done",
-     "slots": {
-      "title": "Restored “New homepage”"
-     },
-     "zoom": 3,
-     "caption": "Every change is a version."
+    "ui": {
+     "screen": "versions",
+     "name": "Booking form"
     }
    },
    "mobile_shots": {
@@ -205,7 +201,7 @@
     "remix"
    ],
    "line": "Fork a product another founder built and shared, then change it with Starty.",
-   "ask": "Fork the AI receptionist",
+   "ask": "Fork Calorie Snap",
    "steps": [
     "Copy the product and its pages",
     "Copy its AI features",
@@ -217,14 +213,9 @@
     "label": "click to a working product"
    },
    "shots": {
-    "plan": {
-     "ask": "Fork the AI receptionist",
-     "steps": [
-      "Copy the product and its pages",
-      "Copy its AI features",
-      "Leave its data and customers behind",
-      "Open it in Your businesses"
-     ]
+    "ui": {
+     "screen": "templates",
+     "name": "Calorie Snap"
     }
    }
   },
@@ -818,26 +809,22 @@
     "connector"
    ],
    "line": "In-app AI agents with their model, connectors, capabilities and memory, set up by Starty.",
-   "ask": "Add an assistant that books classes from Gmail",
+   "ask": "Give my nutrition coach Gmail",
    "steps": [
-    "Create the booking assistant",
+    "Open the Nutrition coach",
     "Add the Gmail connector",
-    "Give it the calendar capability",
-    "Remember each person"
+    "Pick what it may do",
+    "Saved"
    ],
    "result": {
     "value": 1,
     "label": "agent live in your app"
    },
    "shots": {
-    "plan": {
-     "ask": "Add an assistant that books classes from Gmail",
-     "steps": [
-      "Create the booking assistant",
-      "Add the Gmail connector",
-      "Give it the calendar capability",
-      "Remember each person"
-     ]
+    "ui": {
+     "screen": "agents",
+     "agent": "Nutrition coach",
+     "app": "Gmail"
     }
    }
   },
@@ -870,13 +857,10 @@
     "label": "users connected [confirm]"
    },
    "shots": {
-    "plan": {
-     "ask": "Let users connect their Gmail",
-     "steps": [
-      "Add the Gmail connector",
-      "Ask each user to connect",
-      "Show who is connected"
-     ]
+    "ui": {
+     "screen": "accounts",
+     "name": "Gmail",
+     "agent": "Email agent"
     }
    }
   },
@@ -909,12 +893,13 @@
    ],
    "result": null,
    "shots": {
-    "plan": {
-     "ask": "Make it for dog groomers",
-     "steps": [
-      "Ask: one location or many?",
-      "Use your answer",
-      "Keep building"
+    "ui": {
+     "screen": "clarify",
+     "question": "One location or many?",
+     "options": [
+      "Just one location",
+      "A few locations (2–5)",
+      "Many locations"
      ]
     }
    },

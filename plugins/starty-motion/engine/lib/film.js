@@ -519,6 +519,112 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     },
     key: (d, p) => Timing.caps(p).added + 0.2,
   };
+  // ── ui: five real starty-web screens played as beats (Timing.ui holds the beats; parts from bin/kit-refresh). Every
+  // [data-st] element is named state: its [data-m] children crossfade (swap), 'off' collapses its height (or, with data-ov,
+  // fades an overlay: menus, dialogs). [data-k] is what a click beat presses, [data-cam] what the camera holds.
+  const CAPN = { agents: 5, image: 12, video: 14, audio: 6, vision: 4, text: 13, documents: 13, web: 8 }; // the live catalogue (2026-12-10)
+  const st = (name, modes, init, ov) => `<div data-st="${name}" data-init="${init}"${ov ? ' data-ov style="position:absolute;inset:0;z-index:20;grid-template:1fr/1fr"' : ''}>${Object.entries(modes).map(([m, h]) => `<div data-m="${m}"${ov ? ' style="height:100%"' : ''}>${h}</div>`).join('')}</div>`;
+  const kp = (k, h, cam) => `<div data-k="${k}"${cam ? ` data-cam="${cam}"` : ''}>${h}</div>`;
+  const modal = (h, w, cam = 'dlg') => `<div style="position:absolute;inset:0;display:grid;place-items:center">${Kit.html('ver-backdrop', {})}<div data-cam="${cam}" style="position:relative;width:${w}px">${h}</div></div>`;
+  // connector logos: the ones the product shows (Composio's, as the backend's logo_url), in assets/connectors by toolkit slug
+  const logo = n => `${BASE}assets/connectors/${String(n).toLowerCase().replace(/[^a-z]/g, '')}.svg`;
+  const UIS = {
+    versions(p) { const R = p.rows || ['Add pricing page', 'Dark hero section', 'Booking form', 'Add sign-up'], name = p.name || R[2];
+      const row = (part, title, time, x = {}) => Kit.html(part, { title, time, live_line: 'Published today, 14:02', clock: '0:04', ...x });
+      const rows = st('new', { off: '', on: row('ver-row-current', `Restored “${name}”`, 'Today, 14:32') }, 'off')
+        + st('top', { cur: row('ver-row-current-live', R[0], 'Today, 14:02'), live: row('ver-row-live', R[0], 'Today, 14:02') }, 'cur')
+        + st('mid', { plain: row('ver-row-plain', R[1], 'Today, 11:40'), undone: row('ver-row-undone', R[1], 'Today, 11:40') }, 'plain')
+        + `<div style="position:relative">${st('row', { plain: kp('more', row('ver-row-plain', name, 'Yesterday, 16:20')), busy: row('ver-row-restoring', name, 'Yesterday, 16:20') }, 'plain')}
+          <div data-st="menu" data-init="off" data-ov style="position:absolute;right:6px;top:calc(100% - 8px);width:320px;z-index:5">${['off', 'on'].map(m => `<div data-m="${m}">${m === 'on' ? Kit.html('ver-menu', { children: kp('restore', st('item', { lo: Kit.html('ver-menu-restore', { description: 'Restore this version in your preview. Your live site stays as it is.' }), hi: Kit.html('ver-menu-restore-highlight', { description: 'Restore this version in your preview. Your live site stays as it is.' }) }, 'lo')) + Kit.html('ver-menu-chat', {}) }) : ''}</div>`).join('')}</div></div>`
+        + R.slice(3).map(t => row('ver-row-plain', t, 'Yesterday, 09:15')).join('');
+      const dlg = Kit.html('ver-restore-dialog', { title: `Restore “${name}”?`, description: 'Your preview goes back to this version: its code, and its data as it was then, so rows and sign-ups added since leave the preview. The 2 newer versions stay in the history, so you can restore them later. Your live site doesn’t change.' });
+      return { w: 480, html: `<div data-cam="sheet">${Kit.html('ver-sheet', { subtitle: 'Every change Starty makes is a version. Preview any of them, or put one live.', children: st('call', { off: '', busy: Kit.html('ver-callout-restoring', { clock: '0:04' }), done: Kit.html('ver-callout-restored', {}) }, 'off') + `<div data-cam="list">${Kit.html('ver-section', { children: rows })}</div>` })}</div>`
+        + st('dlg', { off: '', on: modal(dlg, 440) }, 'off', 1),
+        keys: { more: f => f.querySelector('[data-k=more] button') || f.querySelector('[data-k=more]'), confirm: f => [...f.querySelectorAll('[data-st=dlg] button')].find(b => /Restore/.test(b.textContent)) } }; },
+    templates(p) { const TP = p.rows || [['Calorie Snap', 'Health', 'Snap a meal and get its calories and macros.'], ['Resume Tailor', 'Business', 'Rewrites your résumé for each job you apply to.'], ['Homework Helper', 'Education', 'Explains homework step by step, never just the answer.'],
+        ['Pro Headshots', 'Media', 'Studio headshots from a few selfies.'], ['Meeting Notetaker', 'Productivity', 'Notes, decisions and to-dos from every call.'], ['Product Photo Studio', 'Commerce', 'Clean, on-brand product shots for your store.']];
+      const AU = [['Maya Ortiz', 'MO'], ['Sam Lee', 'SL'], ['Priya Nair', 'PN'], ['Jon Bell', 'JB'], ['Ana Ruiz', 'AR'], ['Tom Kerr', 'TK']], FK = [128, 96, 74, 61, 45, 39];
+      const ti = Math.max(0, TP.findIndex(t => t[0] === p.name)), slots = i => ({ letter: TP[i][0][0], title: TP[i][0], category: TP[i][1], description: TP[i][2], author: AU[i % 6][0], author_initials: AU[i % 6][1], forks: FK[i % 6] });
+      const cards = TP.map((t, i) => `<div data-r="${i}">${Kit.html('tpl-grid-item', { children: i === ti ? kp('card', Kit.html('tpl-card-blank', slots(i))) : Kit.html('tpl-card-blank', slots(i)) })}</div>`).join('');
+      const T0 = TP[ti][0], fk = { letter: T0[0], name: T0, source: `the ${T0} template`, step: 2, steps: 5 }, biz = h => `<div data-cam="biz">${Kit.html('tpl-businesses', { count: 1, children: Kit.html('tpl-business-grid', { children: h }) })}</div>`;
+      return { w: 1040, html: st('biz', { off: '', wait: biz(Kit.html('tpl-fork-tile-waiting', fk)), start: biz(Kit.html('tpl-fork-tile-starting', fk)), step: biz(Kit.html('tpl-fork-tile', fk)) }, 'off')
+        + `<div data-cam="grid">${Kit.html('tpl-gallery', { title: 'Templates to fork', description: 'Products other founders shared. Fork one into a new business.', children: Kit.html('tpl-tabs-all', {}) + Kit.html('tpl-grid', { children: cards }) })}</div>`
+        + st('dlg', { off: '', on: modal(Kit.html('tpl-dialog-blank', slots(ti)), 760), busy: modal(Kit.html('tpl-dialog-blank-pending', slots(ti)), 760) }, 'off', 1),
+        keys: { card: f => f.querySelector('[data-k=card] button') || f.querySelector('[data-k=card]'), fork: f => [...f.querySelectorAll('[data-st=dlg] > [data-m=on] button')].find(b => /Fork/.test(b.textContent)) } }; },
+    accounts(p) { const org = (part, name, used_by) => Kit.html(part, { name, logo: logo(name), used_by });
+      const U = [['maya@acme.co', 'Gmail', 'Dec 3', '2 h ago'], ['sam@northwind.io', 'Google Calendar', 'Dec 4', 'Yesterday'], ['priya@lumen.app', 'Gmail', 'Dec 6', '5 min ago'], ['jon@bellco.com', 'Slack', 'Nov 28', 'Dec 2', 'expired'], ['ana@ruiz.studio', 'Gmail', 'Dec 8', '1 h ago']];
+      const users = Kit.html('acc-tab-body', { children: Kit.html('acc-intro-users', { business: p.business || 'Salon Luxe' }) + Kit.html('acc-users-section', { children: Kit.html('acc-users-filters', {})
+        + Kit.html('acc-users-table', { children: U.map(([person, name, connected, last_used, x], i) => `<div data-r="${i}">${Kit.html(x ? 'acc-user-row-expired' : 'acc-user-row-active', { person, name, logo: logo(name), connected, last_used })}</div>`).join('') }) }) });
+      const orgb = Kit.html('acc-tab-body', { children: Kit.html('acc-intro-org', {}) + `<div data-cam="org">${Kit.html('acc-org-list', { children: st('gm', { off: org('acc-org-row-not-connected', p.name || 'Gmail', p.agent || 'Email agent'), busy: org('acc-org-row-connecting', p.name || 'Gmail', p.agent || 'Email agent'), on: org('acc-org-row-connected', p.name || 'Gmail', p.agent || 'Email agent') }, 'off')
+        + org('acc-org-row-connected', 'Google Calendar', 'Booking agent') + org('acc-org-row-expired', 'Slack', 'Team alerts') })}</div>` });
+      const content = Kit.html('acc-content', { children: st('tabs', { need: Kit.html('acc-tabs-org-needed', {}), org: Kit.html('acc-tabs-org', {}), users: Kit.html('acc-tabs-users', {}) }, 'need') + st('body', { org: orgb, users }, 'org') });
+      const all = Object.values(CAPN).reduce((a, b) => a + b, 0);
+      return { w: 1000, h: 760, dialog: 1, html: `<div data-cam="dlg" style="height:100%;display:flex">${Kit.html('cap-dialog-accounts', { n_in: 2, n_all: all, n_needed: 1, ...Object.fromEntries(Object.entries(CAPN).map(([k, v]) => ['n_' + k, v])), children: content })}</div>`,
+        keys: { connect: f => [...f.querySelectorAll('[data-st=gm] > [data-m=off] button')].find(b => /Connect/.test(b.textContent)), users: f => [...f.querySelectorAll('[data-st=tabs] > [data-m=org] button')].find(b => /users/.test(b.textContent)) },
+        after: f => { const a = [...f.querySelectorAll('nav a, nav button')].find(e => /Connected accounts/.test(e.textContent)), b = a && [...a.querySelectorAll('*')].reverse().find(e => !e.children.length && e.textContent.trim() === '1'); if (b) { b.dataset.st = 'badge'; b.dataset.init = 'on'; } } }; },
+    agents(p) { const agent = p.agent || 'Nutrition coach', app = p.app || 'Gmail', hd = tab => Kit.html('agt-header-' + tab, { back: 'AI agents', name: agent, description: 'Plans meals and tracks goals for each person.', n_connectors: 2, n_capabilities: 3,
+        children: st('save', { off: '', saving: Kit.html('agt-save-saving', {}), saved: Kit.html('agt-save-saved', {}) }, 'off') });
+      const crow = (part, name, line) => Kit.html(part, { name, logo: logo(name), line }), base = crow('agt-connector-row-on', 'Google Calendar', 'Books and moves appointments') + crow('agt-connector-row-off', 'Notion', 'Reads each person’s notes');
+      const TL = [['Send email', 'Send an email from the person’s Gmail.'], ['Read emails', 'Search and read the person’s emails.'], ['Create draft', 'Write a draft for the person to send.']];
+      const step = part => Kit.html(part, { app, logo: logo(app), agent, picked: 3, purpose: `Send each person their weekly meal plan.`, children: TL.map(([name, description], i) => Kit.html(i ? 'agt-tool-row-on' : 'agt-tool-row-ask', { name, description }) || Kit.html('agt-tool-row-on', { name, description })).join('') });
+      const body = h => Kit.html('agt-body', { children: h });
+      const B = { ov: body(Kit.html('agt-overview', { summary: 'Plans meals, tracks goals and answers nutrition questions for each person.', input: 'Text and photos', memory: 'Remembers each person', connectors: 'Google Calendar', capabilities: 'Photo restore, Read aloud' })),
+        conn: body(kp('add-wrap', Kit.html('agt-connectors', { agent, children: base }))),
+        pick: body(Kit.html('agt-picker', { agent, query: '', children: ['Gmail', 'Slack', 'Google Drive', 'Notion'].map(n => n === app ? kp('app', Kit.html('agt-picker-app', { name: n, logo: logo(n), description: 'Email' })) : Kit.html('agt-picker-app', { name: n, logo: logo(n), description: n === 'Slack' ? 'Team chat' : n === 'Notion' ? 'Notes and docs' : 'Files' })).join('') })),
+        tools: body(step('agt-tool-step-picked')), saving: body(step('agt-tool-step-saving')),
+        done: body(Kit.html('agt-connectors', { agent, children: st('gm', { off: '', on: crow('agt-connector-row-added', app, '3 tools · asks first for 1') }, 'off') + base })) };
+      return { w: 1000, h: 760, dialog: 1, html: `<div data-cam="dlg" style="height:100%;display:flex">${Kit.html('agt-dialog', { children: st('hd', { overview: hd('overview'), connectors: hd('connectors') }, 'overview') + `<div data-cam="body" style="flex:1;min-height:0">${st('body', B, 'ov')}</div>` })}</div>`,
+        keys: { tab: f => [...f.querySelectorAll('[data-st=hd] > [data-m=overview] [role=tab]')].find(b => /Connectors/.test(b.textContent)), add: f => [...f.querySelectorAll('[data-st=body] > [data-m=conn] button')].find(b => /Add a connector/.test(b.textContent)),
+          app: f => f.querySelector('[data-k=app] button') || f.querySelector('[data-k=app]'), go: f => [...f.querySelectorAll('[data-st=body] > [data-m=tools] button')].find(b => /· 3 tools/.test(b.textContent)) } }; },
+    clarify(p) { const q = p.question || 'One location or many?', O = p.options || ['Just one location', 'A few locations (2–5)', 'Many locations'], pick = 1;
+      const opts = O.map((label, i) => i === pick ? kp('opt', st('opt', { lo: Kit.html('clr-option', { n: i + 1, label }), hi: Kit.html('clr-option-hover', { n: i + 1, label }).replace('bg-foreground text-background">', 'bg-foreground text-background" style="background:var(--foreground);color:var(--background)">') }, 'lo')) : Kit.html('clr-option', { n: i + 1, label })).join('');
+      return { w: 640, html: `<div style="display:flex;justify-content:flex-end;margin-bottom:20px">${Kit.html('request-bubble', { text: p.ask || 'Build a booking site for my salon' })}</div>`
+        + st('line', { ask: Kit.html('clr-asking-line', {}), answer: Kit.html('clr-answer-line', { question: q }) }, 'ask')
+        + `<div data-cam="card">${st('card', { on: `<div style="padding-top:12px">${Kit.html('clr-card-single', { question: q, hint: 'Tap an answer', children: opts })}</div>`, off: '' }, 'on')}</div>`
+        + st('after', { off: '', on: `<div style="padding-top:10px">${Kit.html('plan-step-running', { title: p.name || `Building it for ${O[pick].toLowerCase()}` })}</div>` }, 'off'),
+        keys: { opt: f => f.querySelector('[data-st=opt]') } }; },
+  };
+  const stv = (el, m, from, since, lt) => { // one named state element at lt: crossfade, overlay fade+zoom, or height open/close
+    const q = from == null ? 1 : tween(lt, since, el.hasAttribute('data-ov') ? 0.16 : Timing.SWAP, ease.inOut);
+    if (!el.querySelector(':scope > [data-m]')) { const on = x => x !== 'off'; S(el, { opacity: lerp(+on(from ?? m), +on(m), q) }); return; }
+    swap(el, m, from, since, lt);
+    if (el.hasAttribute('data-ov')) { S(el, { visibility: m === 'off' && q >= 1 ? 'hidden' : 'visible', pointerEvents: 'none' });
+      const c = el.querySelector(`:scope > [data-m="${m}"]`); if (c && m !== 'off' && from === 'off') S(c, { transform: `scale(${0.96 + 0.04 * q})` }); return; }
+    S(el, { alignItems: 'start' });
+    if (m !== 'off' && from !== 'off') { S(el, { height: '', overflow: '' }); return; }
+    const hh = x => x === 'off' || x == null ? 0 : el.querySelector(`:scope > [data-m="${x}"]`).offsetHeight, o = tween(lt, since, 0.42, M.bezier(0.2, 0, 0, 1));
+    if (from == null || o >= 1) S(el, { height: m === 'off' ? '0px' : '', overflow: m === 'off' ? 'hidden' : '' }); else S(el, { height: lerp(hh(from), hh(m), o) + 'px', overflow: 'hidden' });
+  };
+  T.ui = {
+    build(f, p, s) {
+      const sc = UIS[p.screen](p);
+      f.innerHTML = `<div class="ctr"><div class="uiw" data-crop="1" style="position:relative;width:${sc.w}px;${sc.h ? `height:${sc.h}px;` : ''}">${sc.html.replace(/\bfixed\b/g, 'absolute').replace(/ loading="lazy"/g, '')}</div></div><div class="cur">${CURSOR}</div>`;
+      if (sc.dialog) f.querySelectorAll('.uiw [data-slot=dialog-content]').forEach(e => S(e, { height: '100%', maxHeight: 'none', width: '100%' }));
+      if (sc.after) sc.after(f);
+      f.querySelectorAll('[data-k]').forEach(e => { if (!sc.keys || !sc.keys[e.dataset.k]) (sc.keys ||= {})[e.dataset.k] = () => e; });
+      s.keys = sc.keys || {};
+      f.querySelectorAll('[data-st][data-init=off]:not([data-ov])').forEach(e => S(e, { height: '0px', overflow: 'hidden' })); // measure the screen as it opens
+      const w = f.querySelector('.uiw'); S(w, { zoom: Math.min((V ? 0.62 : 0.84) * H / w.offsetHeight, (NW ? 0.94 : 0.72) * W / w.offsetWidth) });
+      const k = Timing.ui(p); s.tl = {};
+      f.querySelectorAll('[data-st]').forEach(e => { s.tl[e.dataset.st] ||= [{ t: -1e9, m: e.dataset.init || 'on' }]; });
+      k.beats.forEach(b => [[b.hover, b.arrive], [b.set, b.t]].forEach(([o, t]) => o && Object.entries(o).forEach(([n, m]) => (s.tl[n] ||= [{ t: -1e9, m: 'off' }]).push({ t, m }))));
+      Object.values(s.tl).forEach(L => L.sort((a, b) => a.t - b.t));
+      const c1 = k.beats.find(b => b.c), t1 = c1 && s.keys[c1.c] && s.keys[c1.c](f); if (t1) { t1.dataset.pressTarget = '1'; s.pressAt = c1.press + 0.07; }
+    },
+    render(f, lt, d, p, s) {
+      const k = Timing.ui(p), w = f.querySelector('.uiw'), a = tween(lt, 0, 0.3, M.bezier(0.16, 1, 0.3, 1)), cur = f.querySelector('.cur');
+      S(w, { opacity: a, transform: `scale(${0.98 + 0.02 * a})` });
+      f.querySelectorAll('[data-r]').forEach(r => land(r, lt, 0.2 + r.dataset.r * 0.05));
+      f.querySelectorAll('[data-st]').forEach(e => { const L = s.tl[e.dataset.st]; let i = L.length - 1; while (i > 0 && L[i].t > lt) i--; stv(e, L[i].m, i ? L[i - 1].m : null, L[i].t, lt); });
+      const cb = k.beats.filter(b => b.c), el = b => b && s.keys[b.c] && s.keys[b.c](f), ctr = e => { const r = e && rel(e, f); return r && (r.w || r.h) ? r : null; };
+      if (cb.length) { let j = cb.length - 1; while (j > 0 && cb[j].c0 > lt) j--; const b = cb[j], tg = el(b), r = ctr(tg), pr = j ? ctr(el(cb[j - 1])) : null;
+        if (r) { const c = click(cur, r, lt, b.c0, pr ? { x: pr.x + pr.w * 0.55, y: pr.y + pr.h * 0.55 } : { x: W * 0.8, y: H * 0.95 }); S(tg, { transform: `scale(${c.press ? 0.95 : 1})` }); } }
+      S(cur, { opacity: cb.length && lt >= cb[0].c0 && lt < cb[cb.length - 1].t + 0.6 ? 1 : 0 });
+      if (!s.focus) { const cam = n => f.querySelector(`[data-cam="${n}"]`) || el({ c: n }) || w;
+        s.focus = [{ t: 0, el: w, z: 1 }, ...k.beats.filter(b => b.cam).map(b => ({ t: b.c0, el: cam(b.cam), z: V ? 1 + (b.z - 1) * 0.8 : b.z }))]; }
+    },
+    key: (d, p) => { const b = Timing.ui(p).beats; return b.length ? b[b.length - 1].t + 0.4 : d - 0.5; },
+  };
   T.phone = { // the mobile app (kits/starty/mobile, from starty-mobile's tokens and copy): a whole phone screen; the ask typed and
     // tapped, steps tick (lime check), rows land, numbers count, the late element (sheet, preview card) arrives. Phone motion is
     // the app's: rows land on the arrival curve, state changes crossfade (Timing.SWAP), the tap is a pressed ring, never a cursor.
@@ -570,7 +676,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     },
     key: d => d - 0.3,
   };
-  const HZ = { caps: 22, title: 34, prompt: 30, macro: 0, plan: 22, setup: 22, table: 22, page: 18, support: 24, count: 34, tabs: 30, app: 26, bento: 20, agent: 30, kinetic: 30, lockup: 62, line: 30, punch: 0, chapter: 34, focus: 20, marquee: 30, phone: 30, publish: 22 };
+  const HZ = { ui: 22, caps: 22, title: 34, prompt: 30, macro: 0, plan: 22, setup: 22, table: 22, page: 18, support: 24, count: 34, tabs: 30, app: 26, bento: 20, agent: 30, kinetic: 30, lockup: 62, line: 30, punch: 0, chapter: 34, focus: 20, marquee: 30, phone: 30, publish: 22 };
 
   // ── assemble ─────────────────────────────────────────────────────────────────────────
   document.body.innerHTML = `<div id="stage"><div id="hz"></div>${F.shots.map(() => '<div class="shot"><div class="f"></div></div>').join('')}<i class="mk" id="dev"></i><div id="cap"></div></div>`;

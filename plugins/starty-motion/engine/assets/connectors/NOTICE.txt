@@ -1,0 +1,3 @@
+Connector logos as Starty shows them: fetched 2026-12-10 from Composio's logo service (https://logos.composio.dev/api/<toolkit>),
+the same source starty-web's ConnectorLogo renders. The marks belong to their owners (Google, Slack, Notion); used only to show
+the Starty product as it looks.

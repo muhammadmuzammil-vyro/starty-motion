@@ -48,7 +48,23 @@
   const caps = p => { const n = (p.sections || [0, 0, 0, 0].map(() => [0, 0, 0, 0])).flat().length, open = 1.5, land = i => open + 0.25 + i * 0.05;
     const t0 = land(n - 1) + 0.4, press = t0 + 1.05, pending = t0 + 1.2, added = pending + 1.5, bump = added + 0.25;
     return { c0: 0.3, open, land, t0, press, pending, added, bump, end: bump + 0.45 + HOLD }; };
+  // ui: one real product screen played as beats (film.js UIS holds its markup). A beat is a click on [data-k=c] (travel, rest,
+  // press at +1.05, the result at +1.2: the click rule) or a wait of w s. `set` moves named [data-st] elements to a state when
+  // the beat lands; `hover` when the cursor arrives. cam/z: what the camera holds from the start of the beat.
+  const UIB = {
+    versions: [{ c: 'more', set: { menu: 'on' }, cam: 'list', z: 1.6 }, { c: 'restore', hover: { item: 'hi' }, set: { menu: 'off', dlg: 'on' }, cam: 'dlg', z: 1.35 },
+      { c: 'confirm', set: { dlg: 'off', call: 'busy', row: 'busy' }, cam: 'sheet', z: 1.3 }, { w: 1.8, set: { call: 'done', row: 'plain', top: 'live', mid: 'undone', new: 'on' } }],
+    templates: [{ c: 'card', set: { dlg: 'on' }, cam: 'grid', z: 1.3 }, { c: 'fork', set: { dlg: 'busy' }, cam: 'dlg', z: 1.25 }, { w: 0.7, set: { dlg: 'off', biz: 'wait' }, cam: 'biz', z: 1.5 },
+      { w: 0.9, set: { biz: 'start' } }, { w: 0.9, set: { biz: 'step' } }],
+    accounts: [{ c: 'connect', set: { gm: 'busy' }, cam: 'org', z: 1.5 }, { w: 1.4, set: { gm: 'on', tabs: 'org', badge: 'off' } }, { c: 'users', set: { tabs: 'users', body: 'users' }, cam: 'dlg', z: 1.15 }],
+    agents: [{ c: 'tab', set: { hd: 'connectors', body: 'conn' }, cam: 'dlg', z: 1 }, { c: 'add', set: { body: 'pick' }, cam: 'body', z: 1.25 }, { c: 'app', set: { body: 'tools' } },
+      { c: 'go', set: { body: 'saving', save: 'saving' } }, { w: 1.1, set: { body: 'done', save: 'saved', gm: 'on' }, cam: 'dlg', z: 1.15 }],
+    clarify: [{ c: 'opt', hover: { opt: 'hi' }, set: { card: 'off', line: 'answer', after: 'on' }, cam: 'card', z: 1.4 }, { w: 1, cam: 'all', z: 1.2 }],
+  };
+  const ui = p => { let t = 0.9; const beats = (UIB[p.screen] || []).map(b => { const c0 = t; if (b.c) { t += 1.2; const r = { ...b, c0, arrive: c0 + 0.8, press: c0 + 1.05, t }; t += b.hold ?? 0.35; return r; } t += b.w; return { ...b, c0, t }; });
+    return { beats, end: t + HOLD }; };
   const NEED = {
+    ui: p => ui(p).end,
     caps: p => caps(p).end,
     publish: p => publish(p).end,
     phone: p => phone(p).end,
@@ -101,6 +117,7 @@
     focus: { part: S('str', 0, 1), slots: S('obj'), zoom: S('num'), width: S('num'), dof: S('num'), lift: S('bool'), caption: S('str', 50), press: S('bool') },
     marquee: { words: S('list', 10, 1), key: S('str') },
     publish: { name: S('str', 24), host: S('str', 40), stages: S('list', 7) },
+    ui: { screen: S('enum:versions|templates|accounts|agents|clarify', 0, true), name: S('str', 32), rows: S('list', 5), question: S('str', 48), options: S('list', 4), agent: S('str', 24), app: S('str', 20) },
     caps: { add: S('str', 28), description: S('str', 60), category: S('enum:agents|image|video|audio|vision|text|documents|web'), sections: S('list', 3), counts: S('obj'), inApp: S('num') },
     phone: { screen: S('enum:home|chat|plan|preview|publish|analytics|revenue|users|versions|capabilities|more', 0, 1), ask: S('str', 70), steps: S('list', 6),
       rows: S('list', 6), stats: S('list', 4), business: S('str', 24), url: S('str', 40), headline: S('str', 50), name: S('str', 20), mrr: S('num'), paying: S('num'),
@@ -144,13 +161,14 @@
     focus: p => (p.press ? [{ t: Math.max(0.6, NEED.focus(p) - 1.6) + 1.08, sfx: 'click' }] : []),
     lockup: () => [{ t: 0.1, sfx: 'stinger' }],
     publish: p => [...publish(p).at.map(t => ({ t, sfx: 'tick' })), { t: publish(p).live, sfx: 'riser' }],
+    ui: p => ui(p).beats.map(b => b.c ? { t: b.press, sfx: 'click' } : { t: b.t, sfx: 'tick' }),
     caps: p => { const k = caps(p); return [{ t: k.open - 0.15, sfx: 'click' }, { t: k.press, sfx: 'click' }, { t: k.added, sfx: 'tick' }]; },
     phone: p => { const k = phone(p); return [...(k.ty != null ? [{ t: k.ty, sfx: 'type', dur: len(p.ask) / TYPE }, { t: k.tapAt, sfx: 'click' }] : []),
       ...k.doneAt.map(t => ({ t, sfx: 'tick' })), ...k.rowAt.map(t => ({ t, sfx: 'tick' }))]; },
   };
   // when a shot's first tick naturally lands (seconds from its start): word-synced VO is placed so its first word lands here
   const FIRST = { plan: p => plan({ ...p, at: null }).doneAt[0], setup: () => 0.6, table: () => 0.6, page: () => 0.9,
-    agent: p => 0.4 + len(p.ask) / TYPE + 1.8, kinetic: () => 0.3, publish: () => 0.9, caps: p => caps({ ...p, at: null }).added, phone: p => { const k = phone({ ...p, at: null }); return k.doneAt[0] ?? k.rowAt[0] ?? null; } };
+    agent: p => 0.4 + len(p.ask) / TYPE + 1.8, kinetic: () => 0.3, publish: () => 0.9, caps: p => caps({ ...p, at: null }).added, ui: p => ui(p).beats[0]?.t ?? null, phone: p => { const k = phone({ ...p, at: null }); return k.doneAt[0] ?? k.rowAt[0] ?? null; } };
   const firstTick = shot => (FIRST[shot.type] ? FIRST[shot.type](shot) : null);
   const IN_CUE = { flood: 'whoosh', mask: 'whoosh' }; // reveals only; plain cuts and moves stay silent (ADDX)
   const cues = shot => [...(IN_CUE[shot.in] ? [{ t: 0, sfx: IN_CUE[shot.in] }] : []), ...((CUES[shot.type] || (() => []))(shot))];
@@ -160,6 +178,6 @@
     if (!f) throw new Error(`unknown shot type "${shot.type}". Types: ${Object.keys(NEED).join(', ')}`);
     return Math.round(f(shot) * 100) / 100;
   };
-  const api = { need, plan, phone, publish, caps, PUBLISH, firstTick, support, rowsAt, check, cues, SCHEMA, COMMON, types: Object.keys(NEED), TYPE, STEP, HOLD, SWAP };
+  const api = { need, plan, phone, publish, caps, ui, PUBLISH, firstTick, support, rowsAt, check, cues, SCHEMA, COMMON, types: Object.keys(NEED), TYPE, STEP, HOLD, SWAP };
   if (typeof module !== 'undefined') module.exports = api; else root.Timing = api;
 })(typeof window !== 'undefined' ? window : globalThis);
