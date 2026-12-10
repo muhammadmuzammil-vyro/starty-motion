@@ -12,13 +12,13 @@ Plugin root: `${CLAUDE_PLUGIN_ROOT}` (call it `$P`). Tools are in `$P/bin`. Ever
 2. Read `$P/LEARNINGS.md` (team) and `./LEARNINGS.md` (local) **in full**. They outrank every other reference except the user's latest note.
 
 ## 1. The pipeline (one skill per stage, never skip a gate)
-Script in, video out: `script.json` → `compile` → `lint` → storyboard → `vo` → `render-film` (parallel, cached, mixed) → `export`.
+Script + feature in, video out: `feature film` (library) → `script.json` → `compile` → `lint` → storyboard → `vo` → `render-film` (parallel, cached, mixed) → `export`.
 
 | Stage | Skill | Tools | Output | Gate |
 | --- | --- | --- | --- | --- |
-| 1 Feature intake | `starty-feature-intake` | | `BRIEF.md` | — |
-| 2 References | `starty-references` | | `ref-notes.md` | — |
-| 3 Script | `starty-script` | `new-film <name> script`, `compile` | `script.json` + timed beat table | **user OK** |
+| 1 Intake: the user's script + the feature | `starty-feature-intake` | `feature list/match/show` (the library, web + mobile) | inputs answered, feature fetched | — |
+| 2 References (+ competitors' motion for this feature) | `starty-references` | web search | `ref-notes.md` | — |
+| 3 Script | `starty-feature-intake` → `starty-script` | `feature film <name> --feature <id> --script <file>`, `compile` | `script.json` + `BRIEF.md` + timed beat table | **user OK** |
 | 4 Storyboard | `starty-storyboard` | `lint`, `shoot-board.mjs` | `sheet.png` rendered from the scene | **user approval, no render before it** |
 | 5 Build | `starty-build` (+ `starty-brand`) | `compile`, shot library, screen kit, `kit-refresh` | `scene.html` (generated) | — |
 | 6 Voice, render, QA | `starty-render-qa` | `vo`, `render-film`, `check`, `mix`, `captions`, `export`, `notes`, `compare` | `out/<name>-final.mp4` + formats | lint clean, 0 frozen stretches, `--final` passes |

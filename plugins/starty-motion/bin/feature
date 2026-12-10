@@ -1,0 +1,164 @@
+#!/usr/bin/env node
+// The feature library: every Starty feature (web + mobile) with its real UI, copy and film material.
+// Data: engine/library/features.json. Run from the workspace root (or anywhere for list/show/match).
+//   feature build                                     rebuild features.json from library/web.md + mobile.md + film.json
+//   feature list [--platform web|mobile]              every feature, one line each
+//   feature show <id>                                 the full entry (paths, copy, states, ask, steps, shots)
+//   feature match <script.txt | "text">               which features a script talks about, ranked
+//   feature film <name> --feature <id>[,<id>] --script <file|"text"|-> [--platform web|mobile] [--format 16x9]
+//       script in, film out: writes films/<name>/script.json (one shot per sentence, the feature's real UI
+//       for the beats that talk about it, its plan and result) and films/<name>/BRIEF.md. Then: compile <name>.
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const LD = path.join(ROOT, 'engine/library'), LP = path.join(LD, 'features.json');
+const LIB = fs.existsSync(LP) ? JSON.parse(fs.readFileSync(LP, 'utf8')) : { features: [] };
+const FE = LIB.features, byId = Object.fromEntries(FE.map(f => [f.id, f]));
+const { values: o, positionals: [cmd, arg] } = parseArgs({ allowPositionals: true, options: {
+  platform: { type: 'string' }, feature: { type: 'string' }, script: { type: 'string' }, format: { type: 'string' }, force: { type: 'boolean' } } });
+const die = m => { console.error(m); process.exit(1); };
+const get = id => byId[id] || byId[FE.find(f => f.aliases?.includes(String(id).toLowerCase()))?.id] || die(`no feature "${id}". Try: feature match "${id}"`);
+const read = s => s === '-' ? fs.readFileSync(0, 'utf8') : s && fs.existsSync(s) ? fs.readFileSync(s, 'utf8') : s || '';
+const words = s => String(s).toLowerCase().replace(/[^a-z0-9$%@' -]/g, ' ');
+
+// a feature's score for a piece of text: alias hits (multi-word aliases count double), the name counts triple
+export const score = (f, text) => { const t = ` ${words(text)} `; let n = 0;
+  for (const a of [f.name.toLowerCase(), ...(f.aliases || [])]) { const re = new RegExp(`\\b${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g');
+    const k = (t.match(re) || []).length; n += k * (a === f.name.toLowerCase() ? 3 : a.includes(' ') ? 2 : 1); } return n; };
+export const match = text => FE.map(f => ({ id: f.id, name: f.name, score: score(f, text) })).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+// ── script in, film out ───────────────────────────────────────────────────────────────────────────
+function film() {
+  const name = arg || die('usage: feature film <name> --feature <id> --script <file|"text">');
+  const D = `films/${name}`; if (fs.existsSync(`${D}/script.json`) && !o.force) die(`${D}/script.json exists (--force to overwrite)`);
+  const text = read(o.script).trim() || die('--script is empty: give the film\'s VO/script as a file, quoted text, or - for stdin');
+  const feats = (o.feature ? o.feature.split(',') : match(text).slice(0, 2).map(x => x.id)).map(get);
+  if (!feats.length) die('which feature is this film about? pass --feature (feature list)');
+  const platform = o.platform || (feats.every(f => f.platforms.includes('web')) ? 'web' : 'mobile');
+  const format = o.format || (platform === 'mobile' ? '9x16' : '16x9');
+  const main = feats[0], shots = plan(sentences(text), feats, platform);
+  const sc = { title: `${main.name}${feats.length > 1 ? ' + ' + feats.slice(1).map(f => f.name).join(' + ') : ''}`, format, markDevice: true, captions: true,
+    audio: { voice: '', music: 'audio/music.mp3', music_db: -16 },
+    feature: { ids: feats.map(f => f.id), platform, library: LIB.source }, shots };
+  fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(`${D}/script.json`, JSON.stringify(sc, null, 1) + '\n');
+  fs.writeFileSync(`${D}/BRIEF.md`, brief(feats, platform, text));
+  console.log(`${D}/script.json  ${shots.length} shots · ${feats.map(f => f.id).join(', ')} · ${platform} · ${format}`);
+  shots.forEach(s => console.log(`  ${(s.id || '').padEnd(8)} ${s.type.padEnd(8)} ${(s.vo || s.text || s.word || s.ask || s.screen || '').slice(0, 64)}`));
+  console.log(`next: review the shots, then compile ${name}`);
+}
+
+export function sentences(text) {
+  // one line = one beat; a paragraph longer than a VO line (140) splits into sentences, short fragments stay with the next
+  return text.replace(/\r/g, '').split(/\n+/).map(s => s.trim()).filter(s => s.length > 1).flatMap(p => { if (p.length <= 140) return [p];
+    const out = []; let cur = ''; for (const x of p.match(/[^.!?]+[.!?]*["”']?/g) || []) { cur = (cur + ' ' + x).trim(); if (cur.split(' ').length > 3) { out.push(cur); cur = ''; } }
+    if (cur) out.length ? out[out.length - 1] += ' ' + cur : out.push(cur); return out; });
+}
+const STOP = new Set('a an the and or but to of in on for with your you it its is are be that this our we i my me just one now all every from at by as so not no'.split(' '));
+const keyWord = s => (String(s).match(/[A-Za-z$%0-9']+/g) || []).filter(w => !STOP.has(w.toLowerCase())).sort((a, b) => b.length - a.length)[0];
+const clip = (s, n) => { s = String(s); if (s.length <= n) return s; const c = s.slice(0, n - 1); return c.slice(0, c.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…'; };
+const NUM = /([$€£])?(\d[\d,]*(?:\.\d+)?)\s*(%|k|x|\+)?/i;
+const ASK = /\b(ask|asks|type|types|tell|tells|say|says|prompt|one (sentence|line|message)|just write|request)\b/i;
+const WORK = /\b(plan|plans|sets? up|builds?|connects?|creates?|wires?|handles?|does|takes care|figures? out|works? out|thinks?)\b/i;
+
+// one shot per sentence: hook → the ask → Starty's plan → the feature's real UI → the result → bookend lockup
+export function plan(lines, feats, platform) {
+  const mob = platform === 'mobile', main = feats[0], used = new Set(), out = [];
+  const hero = f => { const h = (mob ? f.mobile?.shots : f.shots) || {}, k = Object.keys(h)[0];
+    return k ? { type: k, ...JSON.parse(JSON.stringify(h[k])) } : null; };
+  const vo = s => clip(s, 140);
+  const last = lines.length > 1 ? lines.pop() : null;
+  lines.forEach((s, i) => {
+    const f = feats.find(f => score(f, s) > 0 && !used.has('hero:' + f.id));
+    if (i === 0) { out.push({ id: 'hook', type: 'line', text: clip(s, 80), key: keyWord(s), pace: 'calm', size: 7, vo: vo(s) }); return; }
+    if (ASK.test(s) && !used.has('ask')) { used.add('ask');
+      out.push(mob ? { id: 'ask', type: 'phone', screen: 'chat', ask: main.ask, vo: vo(s), in: 'blur' }
+        : { id: 'ask', type: 'prompt', surface: 'home', greeting: 'What\'s next, Maya?', text: main.ask, vo: vo(s), in: 'blur' }, ...(mob ? [] : [{ id: 'press', type: 'macro' }])); return; }
+    const process = ['publish', 'setup'].includes(hero(main)?.type); // its own UI is the process: no separate plan
+    if (WORK.test(s) && process && !used.has('hero:' + main.id)) { used.add('hero:' + main.id); used.add('plan'); out.push({ id: main.id, ...hero(main), vo: vo(s), in: 'slide' }); return; }
+    if (WORK.test(s) && !used.has('plan') && main.steps?.length && !process) { used.add('plan');
+      out.push(mob ? { id: 'plan', type: 'phone', screen: 'plan', ask: main.ask, steps: main.steps.slice(0, 5), vo: vo(s) }
+        : { id: 'plan', type: 'plan', ask: main.ask, steps: main.steps.slice(0, 6), vo: vo(s), note: 'Slowest beat: the full thinking sequence.' }); return; }
+    if (f && hero(f)) { used.add('hero:' + f.id);
+      if (feats.length > 1) out.push({ id: 'ch-' + f.id, type: 'chapter', word: f.name.split(' ')[0] });
+      out.push({ id: f.id, ...hero(f), vo: vo(s), in: 'slide' }); return; }
+    const n = s.match(NUM);
+    if (n && !used.has('count')) { used.add('count'); const label = clip(s.replace(n[0], '').replace(/^[^A-Za-z]+/, '').replace(/[.!]+$/, ''), 40);
+      out.push({ id: 'num', type: 'count', value: +n[2].replace(/,/g, ''), ...(n[1] ? { prefix: n[1] } : {}), ...(n[3] ? { suffix: n[3] } : {}), label, vo: vo(s), in: 'mask' }); return; }
+    const w = s.replace(/[.!?]+$/, '').split(/\s+/);
+    if (w.length <= 6 && w.length > 1) { out.push({ id: 'p' + i, type: 'punch', words: w.slice(0, 6), vo: vo(s) }); return; }
+    out.push({ id: 'l' + i, type: 'line', text: clip(s, 80), key: keyWord(s), vo: vo(s) });
+  });
+  // the film must show the feature: its plan and its real UI go in even when no sentence names them
+  let at = Math.min(out.length, out.findIndex(s => s.type === 'macro' || s.id === 'ask') + 1 || 1);
+  if (!used.has('plan') && main.steps?.length && !['publish', 'setup'].includes(hero(main)?.type)) { out.splice(at, 0, mob ? { id: 'plan', type: 'phone', screen: 'plan', ask: main.ask, steps: main.steps.slice(0, 5) }
+    : { id: 'plan', type: 'plan', ask: main.ask, steps: main.steps.slice(0, 6) }); at++; }
+  for (const f of feats) if (!used.has('hero:' + f.id) && hero(f)) out.splice(at++, 0, { id: f.id, ...hero(f), in: 'slide' });
+  if (main.result && !used.has('count')) out.push({ id: 'num', type: 'count', ...main.result, in: 'mask' });
+  out.push({ id: 'end', type: 'lockup', cta: 'starty.ai', line: clip(last || out[0].text, 60), ...(last ? { vo: vo(last) } : {}) });
+  return out;
+}
+
+function brief(feats, platform, text) {
+  const f = feats[0], P = platform === 'mobile' ? f.mobile : f.web;
+  return `# ${feats.map(x => x.name).join(' + ')} (${platform})
+
+Written by \`bin/feature film\` from the feature library (${LIB.source?.[platform] || 'library'}). Check it against the product before the storyboard.
+
+- **What it is:** ${f.line}
+- **Where it lives:** ${(P?.paths || []).map(p => '`' + p + '`').join(', ') || '(not in this platform)'}${P?.route ? ` · route \`${P.route}\`` : ''}
+- **The ask:** "${f.ask}"
+- **Starty at work:** ${(f.steps || []).join(' → ')}
+- **The one result:** ${f.result ? `${f.result.prefix || ''}${f.result.value}${f.result.suffix || ''} ${f.result.label}` : '(none)'}
+- **Real UI copy:** ${(P?.copy || []).slice(0, 10).map(c => '"' + c + '"').join(', ')}
+- **States:** ${(P?.states || []).join(', ')}
+${feats.slice(1).map(x => `- **Also:** ${x.name}: ${x.line}`).join('\n')}
+
+## The script as given
+
+${text}
+`;
+}
+
+// ── build: the repo inventories (web.md, mobile.md: one "### " block per screen) + film material → features.json ──
+function build() {
+  const blocks = file => { const t = fs.readFileSync(path.join(LD, file), 'utf8'), out = {};
+    const src = (t.match(/\(source: ([^)]*)\)/) || [])[1] || '';
+    for (const b of t.split(/^### /m).slice(1)) {
+      const title = b.split('\n')[0].trim(), f = { title }, field = k => (b.match(new RegExp(`^- ${k}[^:]*: (.*)$`, 'm')) || [])[1]?.trim();
+      const id = field('id'); if (!id) continue;
+      const list = s => s ? s.split(/;\s*/).map(x => x.trim()).filter(Boolean) : [];
+      Object.assign(f, { route: field('route'), paths: list(field('paths')?.replace(/`/g, '').replace(/,\s*/g, '; ')), what: field('what it is'),
+        states: list(field('screens/states')), copy: (field('exact UI copy') || '').match(/[“"]([^”"]+)[”"]/g)?.map(x => x.slice(1, -1)) || [],
+        action: field('user action'), result: field('result to land'), icon: field('icon'), data: field('data shapes') });
+      out[id] = f; }
+    return { src, out }; };
+  const W = blocks('web.md'), Mo = blocks('mobile.md'), film = JSON.parse(fs.readFileSync(path.join(LD, 'film.json'), 'utf8'));
+  const seen = new Set(), miss = [];
+  const side = (ids, B) => { if (!ids?.length) return null; const bs = ids.map(i => { seen.add(B === W ? 'w:' + i : 'm:' + i); return B.out[i] || (miss.push(i), null); }).filter(Boolean);
+    return { screens: bs.map(b => b.title), route: bs.map(b => b.route).filter(Boolean).join(' · ') || undefined, paths: bs.flatMap(b => b.paths),
+      copy: [...new Set(bs.flatMap(b => b.copy))], states: bs.flatMap(b => b.states), action: bs[0].action, result: bs[0].result, data: bs.map(b => b.data).filter(Boolean) }; };
+  const features = film.features.map(({ web, mobile, mobile_shots, ...f }) => { const w = side(web, W), m = side(mobile, Mo);
+    return { ...f, platforms: [w && 'web', m && 'mobile'].filter(Boolean), web: w, mobile: m ? { ...m, shots: mobile_shots || {} } : null }; });
+  Object.keys(W.out).filter(i => !seen.has('w:' + i)).forEach(i => miss.push('web block not in any feature: ' + i));
+  Object.keys(Mo.out).filter(i => !seen.has('m:' + i)).forEach(i => miss.push('mobile block not in any feature: ' + i));
+  if (miss.length) die('library: ' + miss.join(', '));
+  fs.writeFileSync(LP, JSON.stringify({ _about: 'Generated by `feature build` from web.md, mobile.md and film.json. Edit those, then rebuild.',
+    source: { web: 'starty-web ' + (W.src.match(/[0-9a-f]{7,}.*$/)?.[0] || W.src), mobile: Mo.src }, features }, null, 1) + '\n');
+  console.log(`${features.length} features (${features.filter(f => f.web).length} web, ${features.filter(f => f.mobile).length} mobile) from ${Object.keys(W.out).length} web + ${Object.keys(Mo.out).length} mobile screens → ${LP}`);
+}
+
+if (cmd === 'list') {
+  for (const f of FE.filter(f => !o.platform || f.platforms.includes(o.platform)))
+    console.log(`${f.id.padEnd(16)} ${f.platforms.join('+').padEnd(11)} ${f.name.padEnd(22)} ${f.line}`);
+  console.log(`\n${FE.length} features · web ${LIB.source?.web || '?'} · mobile ${LIB.source?.mobile || '?'}`);
+} else if (cmd === 'show') console.log(JSON.stringify(get(arg), null, 1));
+else if (cmd === 'match') {
+  const m = match(read(arg)); if (!m.length) die('no feature named in that text; feature list shows them all');
+  m.forEach(x => console.log(`${String(x.score).padStart(3)}  ${x.id.padEnd(16)} ${x.name}`));
+} else if (cmd === 'film') film();
+else if (cmd === 'build') build();
+else if (cmd) die(`unknown command ${cmd}`);
+else console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 10).map(l => l.slice(3)).join('\n'));
+

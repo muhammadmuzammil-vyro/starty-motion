@@ -1,5 +1,7 @@
 # Starty features → film material
 
+**Superseded by the feature library:** `engine/library/` (`bin/feature list | show <id> | match | film`). It covers every web screen (52) and mobile screen (13), with real paths, copy, states and the hero shot per platform. The table below is the original summary, kept for history.
+
 The starting point for any feature film. For each feature: the real UI to rebuild (paths in `starty-web`, default `~/Desktop/Work/Vyro/hephaestus repos/starty-web`, `git pull` on `dev` first), the action Starty takes, and the one result to land. Icons are the Lucide ones in `assets/icons/` (from `workspace/constants/section-icons`).
 
 A feature not in this table: add a row after intake (`starty-feature-intake` skill) and log it with `bin/learn --team "Features" ...`.

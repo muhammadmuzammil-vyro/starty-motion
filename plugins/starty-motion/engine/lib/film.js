@@ -443,6 +443,64 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     },
     key: d => d - 0.3,
   };
+  T.publish = { // web Publish: the deployment view (real PublishProgressBar + PublishStepList); stages tick, the bar fills, then live
+    build(f, p) {
+      const st = p.stages || Timing.PUBLISH, host = p.host || 'northwind.starty.app', pw = NW ? 420 : 460;
+      const rows = st.map((x, i) => `<div data-i="${i}">${['pending', 'running', 'done'].map(m => `<div data-m="${m}">${Kit.html('publish-step-' + m, { label: x })}</div>`).join('')}</div>`).join('');
+      f.innerHTML = div('ctr', `<div class="ui win" style="width:${pw}px;padding:22px;box-sizing:border-box;zoom:${NW ? 0.9 * W / pw : uiZoom(460, 0.42)};display:flex;flex-direction:column;gap:14px">
+        <div class="hd" style="display:grid"><div data-m="run"><div style="font-size:16px;font-weight:500">Publishing ${esc(p.name || 'Northwind')}</div><div style="font-size:13px;color:var(--muted-foreground)">Live within a minute at ${esc(host)}</div></div>
+        <div data-m="live"><div style="font-size:16px;font-weight:500">Published · ${esc(host)}</div><div style="font-size:13px;color:var(--muted-foreground)">See your live site</div></div></div>
+        ${Kit.html('publish-bar', { label: st[0], step: `Step 1 of ${st.length}` })}<div class="sl" style="border-radius:10px;background:var(--muted);padding:12px"><ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">${rows}</ol></div></div>`);
+    },
+    render(f, lt, d, p, s) {
+      const st = p.stages || Timing.PUBLISH, k = Timing.publish(p), a = sp(lt, 0); S(f.querySelector('.ui'), { transform: `translateY(${(1 - a) * 40}px)`, opacity: clamp(a * 2) });
+      const done = k.at.filter(x => lt >= x).length, cur = Math.min(st.length - 1, done);
+      f.querySelectorAll('[data-i]').forEach(r => { const i = +r.dataset.i, go = i ? k.at[i - 1] : 0.4, m = lt >= k.at[i] ? 'done' : lt >= go ? 'running' : 'pending';
+        swap(r, m, m === 'done' ? 'running' : m === 'running' ? 'pending' : null, m === 'done' ? k.at[i] : go, lt); r.querySelectorAll('ol').forEach(o => S(o, { margin: 0 })); });
+      const bar = f.querySelector('[role=progressbar] > div'); S(bar, { width: `${lerp(done ? done - 1 : 0, done, tween(lt, k.at[Math.max(0, done - 1)] || 0, 0.5, ease.out)) / st.length * 100}%` });
+      const lab = f.querySelector('[role=progressbar]').parentElement.querySelectorAll('span'); if (lab[0]) lab[0].textContent = st[cur]; if (lab[1]) lab[1].textContent = `Step ${cur + 1} of ${st.length}`;
+      const live = lt >= k.live; swap(f.querySelector('.hd'), live ? 'live' : 'run', live ? 'run' : null, k.live, lt);
+      if (!s.focus) s.focus = [{ t: 0, el: f.querySelector('[role=progressbar]') }, ...k.at.map((t, i) => ({ t: t - 0.3, el: f.querySelector(`[data-i="${i}"]`) })), { t: k.live - 0.2, el: f.querySelector('.hd') }];
+    },
+    key: (d, p) => Timing.publish(p).live + 0.6,
+  };
+  T.phone = { // the mobile app (kits/starty/mobile, from starty-mobile's tokens and copy): a whole phone screen; the ask typed and
+    // tapped, steps tick (lime check), rows land, numbers count, the late element (sheet, preview card) arrives. Phone motion is
+    // the app's: rows land on the arrival curve, state changes crossfade (Timing.SWAP), the tap is a pressed ring, never a cursor.
+    build(f, p, s) {
+      const z = (V ? 0.66 : NW ? 0.78 : 0.86) * H / 868;
+      f.innerHTML = div('ctr', `<div class="pz" data-crop="1" style="zoom:${z}">${MKit.screen(p.screen, { ...p, dark: p.dark }, BASE)}</div>`);
+      const t = f.querySelector('[data-press]'); if (t) { t.dataset.pressTarget = '1'; t.insertAdjacentHTML('beforeend', '<i class="tap" style="position:absolute;inset:-8px;border-radius:50%;background:rgba(15,15,15,.14);opacity:0"></i>'); S(t, { position: 'relative' }); }
+    },
+    render(f, lt, d, p, s, t0) {
+      const k = Timing.phone(p), a = sp(lt, 0, 160); S(f.querySelector('.mph'), { transform: `translateY(${(1 - a) * 80}px)`, opacity: clamp(a * 2) });
+      const ty = f.querySelector('[data-type]');
+      if (ty) { ty.textContent = typed(p.ask, lt, k.ty); S(f.querySelector('[data-ph]'), { display: lt >= k.ty ? 'none' : '' }); if (lt >= k.tapAt + 0.3 && f.querySelector('[data-after]')) ty.textContent = ''; } // sent: it moves into the thread
+      const t = f.querySelector('[data-press]');
+      if (t && k.tapAt != null) { const q = lt >= k.tapAt - 0.1 && lt < k.tapAt + 0.25; S(t, { transform: `scale(${q ? 0.9 : 1})` });
+        S(t.querySelector('.tap'), { opacity: q ? 1 : 0 }); s.pressAt = k.tapAt; }
+      f.querySelectorAll('[data-after]').forEach((e, i) => { const q = tween(lt, (k.tapAt ?? 0) + 0.3 + i * 0.35, 0.35, M.bezier(0.2, 0, 0, 1));
+        S(e, { opacity: k.tapAt == null ? 1 : q, transform: `translateY(${(1 - (k.tapAt == null ? 1 : q)) * 16}px)` }); });
+      f.querySelectorAll('[data-step]').forEach(e => { const i = +e.dataset.step, go = i ? k.doneAt[i - 1] : k.go + 0.4, m = lt >= k.doneAt[i] ? 'done' : lt >= go ? 'running' : 'pending';
+        swap(e.querySelector('.ti'), m, m === 'done' ? 'running' : m === 'running' ? 'pending' : null, m === 'done' ? k.doneAt[i] : go, lt);
+        S(e, { opacity: clamp(tween(lt, k.go + i * 0.05, 0.3) * 1) }); });
+      const done = k.doneAt.filter(x => lt >= x).length;
+      f.querySelectorAll('[data-progress]').forEach(e => { const N = +e.dataset.progress; e.textContent = (e.dataset.fmt || '{n} of {N}').replace('{n}', Math.min(N, done + (e.dataset.fmt ? 1 : 0))).replace('{N}', N); });
+      f.querySelectorAll('[data-bar]').forEach(e => S(e, { width: (k.doneAt.length ? done / k.doneAt.length * 100 : 0) + '%' }));
+      f.querySelectorAll('[data-row]').forEach(w => land(w, lt, k.rowAt[+w.dataset.row] ?? k.go));
+      f.querySelectorAll('[data-count]').forEach(e => { const v = +e.dataset.count * ease.out(clamp((lt - k.go) / 1.4));
+        e.textContent = (e.dataset.prefix || '') + Math.round(v).toLocaleString('en-US'); });
+      f.querySelectorAll('[data-draw]').forEach(e => { const L = e.getTotalLength(); S(e, { strokeDasharray: L, strokeDashoffset: L * (1 - ease.out(clamp((lt - k.go - 0.6) / 1.2))) }); });
+      f.querySelectorAll('[data-late]').forEach(e => { const q = k.late == null ? 1 : tween(lt, k.late, 0.42, M.bezier(0.2, 0, 0, 1));
+        S(e, { opacity: q, transform: `translateY(${(1 - q) * 24}px)`, visibility: q > 0 ? 'visible' : 'hidden' }); });
+      // the camera punches in on what is happening (a phone shown whole reads too small): the tap, each step, each row, the late card
+      if (!s.focus) { const Z = V ? 1.22 : 1.55, q = (sel, at, z = Z) => [...f.querySelectorAll(sel)].map((el, i) => ({ t: at(i) - 0.25, el, z }));
+        s.focus = [{ t: 0, el: f.querySelector('.mph'), z: 1 }, ...(k.tapAt != null ? [{ t: k.ty, el: f.querySelector('.comp'), z: Z }] : []),
+          ...q('[data-step]', i => (i ? k.doneAt[i - 1] : k.go + 0.4)), ...q('[data-row]', i => k.rowAt[i] ?? k.go),
+          ...(k.late != null ? q('[data-late]', () => k.late, Z * 0.9) : [])].sort((a, b) => a.t - b.t); }
+    },
+    key: (d, p) => { const k = Timing.phone(p); return k.late != null ? k.late + 0.5 : d - 0.5; },
+  };
   T.lockup = { // ending: mark springs, wordmark wipes, CTA (url or a typed command)
     build(f, p) {
       const h = (V ? 130 : 150) * u;
@@ -457,7 +515,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     },
     key: d => d - 0.3,
   };
-  const HZ = { title: 34, prompt: 30, macro: 0, plan: 22, setup: 22, table: 22, page: 18, support: 24, count: 34, tabs: 30, app: 26, bento: 20, agent: 30, kinetic: 30, lockup: 62, line: 30, punch: 0, chapter: 34, focus: 20, marquee: 30 };
+  const HZ = { title: 34, prompt: 30, macro: 0, plan: 22, setup: 22, table: 22, page: 18, support: 24, count: 34, tabs: 30, app: 26, bento: 20, agent: 30, kinetic: 30, lockup: 62, line: 30, punch: 0, chapter: 34, focus: 20, marquee: 30, phone: 30, publish: 22 };
 
   // ── assemble ─────────────────────────────────────────────────────────────────────────
   document.body.innerHTML = `<div id="stage"><div id="hz"></div>${F.shots.map(() => '<div class="shot"><div class="f"></div></div>').join('')}<i class="mk" id="dev"></i><div id="cap"></div></div>`;
@@ -471,7 +529,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     built = true;
   };
   window.KEYFRAMES = F.shots.map((sh, i) => ({ i: i + 1, t: +(sh.start + Math.min(T[sh.type].key(sh.end - sh.start, sh.p), sh.end - sh.start - 0.05)).toFixed(2),
-    title: sh.p.title || sh.p.text || sh.p.label || sh.type, type: sh.type, range: `${sh.start.toFixed(1)}–${sh.end.toFixed(1)}`, notes: sh.p.note || '' }));
+    title: sh.p.title || sh.p.text || sh.p.label || (sh.p.screen ? 'phone · ' + sh.p.screen : sh.type), type: sh.type, range: `${sh.start.toFixed(1)}–${sh.end.toFixed(1)}`, notes: sh.p.note || '' }));
   window.SHOTS = F.shots;
 
   // Camera: a shot lists focus keys [{t, el, z}] (the element that matters from time t). The frame eases between them

@@ -1,0 +1,1109 @@
+{
+ "_about": "Film material per feature, merged with web.md + mobile.md into features.json by `feature build`. web/mobile list the ids of the blocks in those files. shots: the feature's hero shot per platform (first key wins), with params straight into script.json. Numbers a viewer could read as a Starty claim carry [confirm]. Names, emails and plans come from references/sample-data.json.",
+ "features": [
+  {
+   "id": "build",
+   "name": "Build",
+   "icon": "hammer",
+   "web": [
+    "home-start",
+    "starty-turn",
+    "build-plan",
+    "build-preview"
+   ],
+   "mobile": [
+    "home",
+    "chat-build",
+    "preview"
+   ],
+   "aliases": [
+    "build",
+    "builds",
+    "builder",
+    "app",
+    "make an app",
+    "idea",
+    "prompt",
+    "preview",
+    "one sentence",
+    "vibe cod",
+    "ship"
+   ],
+   "line": "Describe a business in a sentence; Starty builds the app and shows it live in preview.",
+   "ask": "Studio headshots from 10 selfies",
+   "steps": [
+    "Plan the pages and the flow",
+    "Set up the database",
+    "Add sign-in",
+    "Build the upload and gallery",
+    "Add the AI headshot model",
+    "Open your preview"
+   ],
+   "result": {
+    "value": 6,
+    "label": "steps, one preview"
+   },
+   "shots": {
+    "plan": {
+     "ask": "Studio headshots from 10 selfies",
+     "steps": [
+      "Plan the pages and the flow",
+      "Set up the database",
+      "Add sign-in",
+      "Build the upload and gallery",
+      "Add the AI headshot model"
+     ],
+     "first": true
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "plan",
+     "ask": "Studio headshots from 10 selfies",
+     "steps": [
+      "Plan the pages",
+      "Set up the database",
+      "Add sign-in",
+      "Build the gallery",
+      "Add the headshot model"
+     ]
+    }
+   }
+  },
+  {
+   "id": "publish",
+   "name": "Publish",
+   "icon": "rocket",
+   "web": [
+    "publish",
+    "site-address"
+   ],
+   "mobile": [
+    "publish"
+   ],
+   "aliases": [
+    "publish",
+    "go live",
+    "live",
+    "launch",
+    "deploy",
+    "address",
+    "url",
+    "domain",
+    "on the web"
+   ],
+   "line": "One tap puts the app on the web at its own address; Starty checks the build and the database first.",
+   "ask": "Publish Northwind",
+   "steps": [
+    "Building your app",
+    "Checking the build and database changes",
+    "Uploading",
+    "Checking the new version starts",
+    "Going live"
+   ],
+   "result": {
+    "value": 1,
+    "suffix": " min",
+    "label": "from Publish to live [confirm]"
+   },
+   "shots": {
+    "publish": {
+     "name": "Northwind",
+     "host": "northwind.starty.app"
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "publish",
+     "business": "Northwind",
+     "url": "northwind.starty.app"
+    }
+   }
+  },
+  {
+   "id": "versions",
+   "name": "Versions",
+   "icon": "history",
+   "web": [
+    "versions"
+   ],
+   "mobile": [
+    "versions"
+   ],
+   "aliases": [
+    "version",
+    "versions",
+    "restore",
+    "roll back",
+    "rollback",
+    "undo",
+    "history"
+   ],
+   "line": "Every change Starty makes is a version; restore any of them or roll the live site back.",
+   "ask": "Go back to yesterday's homepage",
+   "steps": [
+    "Find the version from yesterday",
+    "Restore it in preview",
+    "Keep today's data"
+   ],
+   "result": {
+    "value": 12,
+    "prefix": "v",
+    "label": "restored in seconds"
+   },
+   "shots": {
+    "focus": {
+     "part": "plan-step-done",
+     "slots": {
+      "title": "Restored “New homepage”"
+     },
+     "zoom": 3,
+     "caption": "Every change is a version."
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "versions",
+     "rows": [
+      {
+       "title": "New pricing section",
+       "v": 14,
+       "by": "Starty",
+       "time": "10:42"
+      },
+      {
+       "title": "Brighter hero",
+       "v": 13,
+       "by": "You",
+       "time": "09:58"
+      },
+      {
+       "title": "Add the booking page",
+       "v": 12,
+       "by": "Starty",
+       "time": "09:30"
+      }
+     ],
+     "current": 12
+    }
+   }
+  },
+  {
+   "id": "templates",
+   "name": "Templates",
+   "icon": "git-fork",
+   "web": [
+    "templates"
+   ],
+   "mobile": [],
+   "aliases": [
+    "template",
+    "templates",
+    "fork",
+    "start from",
+    "proven idea",
+    "remix"
+   ],
+   "line": "Fork a product another founder built and shared, then change it with Starty.",
+   "ask": "Fork the AI receptionist",
+   "steps": [
+    "Copy the product and its pages",
+    "Copy its AI features",
+    "Leave its data and customers behind",
+    "Open it in Your businesses"
+   ],
+   "result": {
+    "value": 1,
+    "label": "click to a working product"
+   },
+   "shots": {
+    "plan": {
+     "ask": "Fork the AI receptionist",
+     "steps": [
+      "Copy the product and its pages",
+      "Copy its AI features",
+      "Leave its data and customers behind",
+      "Open it in Your businesses"
+     ]
+    }
+   }
+  },
+  {
+   "id": "setup",
+   "name": "Setup",
+   "icon": "list-checks",
+   "web": [
+    "setup"
+   ],
+   "mobile": [],
+   "aliases": [
+    "setup",
+    "set up",
+    "checklist",
+    "ready to launch",
+    "launch ready",
+    "sign-in",
+    "legal pages",
+    "translation"
+   ],
+   "line": "The launch checklist: payments, email, live site and support, kept up to date by Starty.",
+   "ask": "Get my app ready to launch",
+   "steps": [
+    "Turn on test payments",
+    "Add email",
+    "Add sign-in",
+    "Publish"
+   ],
+   "result": {
+    "value": 4,
+    "suffix": "/4",
+    "label": "ready to launch"
+   },
+   "shots": {
+    "setup": {
+     "title": "Get ready to launch",
+     "rows": [
+      {
+       "name": "Turn on test payments",
+       "line": "Starty Payments"
+      },
+      {
+       "name": "Add email",
+       "line": "hello@northwind.studio"
+      },
+      {
+       "name": "Sign-in",
+       "line": "Google and an email link"
+      },
+      {
+       "name": "Publish Northwind",
+       "line": "northwind.starty.app"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "payments",
+   "name": "Payments",
+   "icon": "credit-card",
+   "web": [
+    "test-payments"
+   ],
+   "mobile": [
+    "test-payments"
+   ],
+   "aliases": [
+    "payment",
+    "payments",
+    "checkout",
+    "stripe",
+    "pay",
+    "paid",
+    "test card",
+    "charge"
+   ],
+   "line": "Starty adds checkout with Starty Payments; test it free in preview, then go live.",
+   "ask": "Let people pay for the Pro plan",
+   "steps": [
+    "Create the Pro plan at $19/month",
+    "Turn on test payments",
+    "Add a checkout page",
+    "Send receipts by email"
+   ],
+   "result": {
+    "value": 1240,
+    "prefix": "$",
+    "label": "in the first week [confirm]"
+   },
+   "shots": {
+    "table": {
+     "kind": "payments",
+     "title": "Payments",
+     "rows": [
+      {
+       "name": "Leo Park",
+       "email": "leo@parklabs.io",
+       "plan": "Pro",
+       "amount": "$19.00",
+       "day": "Dec 9"
+      },
+      {
+       "name": "Ana Silva",
+       "email": "ana@studio.design",
+       "plan": "Pro",
+       "amount": "$19.00",
+       "day": "Dec 8"
+      },
+      {
+       "name": "Priya Nair",
+       "email": "priya@bloomhq.com",
+       "plan": "Team",
+       "amount": "$49.00",
+       "day": "Dec 7"
+      }
+     ]
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "revenue",
+     "mrr": 2394,
+     "paying": 126,
+     "rows": [
+      {
+       "name": "Leo Park",
+       "plan": "Pro",
+       "amount": "$19.00",
+       "day": "Dec 9"
+      },
+      {
+       "name": "Ana Silva",
+       "plan": "Pro",
+       "amount": "$19.00",
+       "day": "Dec 8"
+      },
+      {
+       "name": "Priya Nair",
+       "plan": "Team",
+       "amount": "$49.00",
+       "day": "Dec 7"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "revenue",
+   "name": "Revenue",
+   "icon": "circle-dollar-sign",
+   "web": [
+    "revenue-overview",
+    "revenue-payments",
+    "revenue-packages",
+    "revenue-payouts"
+   ],
+   "mobile": [
+    "revenue"
+   ],
+   "aliases": [
+    "revenue",
+    "mrr",
+    "money",
+    "income",
+    "payout",
+    "payouts",
+    "package",
+    "packages",
+    "churn",
+    "earn"
+   ],
+   "line": "MRR, paying customers, packages and payouts from Starty Payments, in one place.",
+   "ask": "How much did we make this month?",
+   "steps": [
+    "Read payments",
+    "Work out MRR",
+    "Compare with last month"
+   ],
+   "result": {
+    "value": 2394,
+    "prefix": "$",
+    "label": "MRR [confirm]"
+   },
+   "shots": {
+    "page": {
+     "section": "revenue",
+     "title": "Payments",
+     "description": "Every payment through Starty Payments.",
+     "rows": [
+      {
+       "name": "Leo Park",
+       "email": "leo@parklabs.io",
+       "plan": "Pro",
+       "amount": "$19.00",
+       "day": "Dec 9"
+      },
+      {
+       "name": "Ana Silva",
+       "email": "ana@studio.design",
+       "plan": "Pro",
+       "amount": "$19.00",
+       "day": "Dec 8"
+      },
+      {
+       "name": "Priya Nair",
+       "email": "priya@bloomhq.com",
+       "plan": "Team",
+       "amount": "$49.00",
+       "day": "Dec 7"
+      }
+     ]
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "revenue",
+     "mrr": 2394,
+     "paying": 126,
+     "rows": [
+      {
+       "name": "Leo Park",
+       "plan": "Pro",
+       "amount": "$19.00",
+       "day": "Dec 9"
+      },
+      {
+       "name": "Chloe Martin",
+       "plan": "Pro",
+       "amount": "$19.00",
+       "day": "Dec 6"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "users",
+   "name": "Users",
+   "icon": "users",
+   "web": [
+    "users-people",
+    "users-person",
+    "users-cohorts",
+    "users-companies",
+    "users-actions"
+   ],
+   "mobile": [
+    "users"
+   ],
+   "aliases": [
+    "user",
+    "users",
+    "customer",
+    "customers",
+    "people",
+    "crm",
+    "signup",
+    "sign-up",
+    "signups",
+    "cohort",
+    "lead",
+    "leads",
+    "churn",
+    "trial"
+   ],
+   "line": "Everyone who signs up, with stage, plan and who needs your attention; Starty acts on them.",
+   "ask": "Who might churn this week?",
+   "steps": [
+    "Read who went quiet",
+    "Find failed payments",
+    "Draft a check-in for each"
+   ],
+   "result": {
+    "value": 126,
+    "label": "paying users [confirm]"
+   },
+   "shots": {
+    "page": {
+     "section": "users",
+     "title": "Users",
+     "description": "Everyone who signed up.",
+     "rows": [
+      {
+       "name": "Leo Park",
+       "email": "leo@parklabs.io",
+       "stage": "Paying",
+       "plan": "Pro",
+       "day": "Dec 9"
+      },
+      {
+       "name": "Sam Okafor",
+       "email": "sam@okafor.dev",
+       "stage": "Trial",
+       "plan": "Free",
+       "day": "Dec 8"
+      },
+      {
+       "name": "Priya Nair",
+       "email": "priya@bloomhq.com",
+       "stage": "Paying",
+       "plan": "Team",
+       "day": "Dec 7"
+      }
+     ]
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "users",
+     "rows": [
+      {
+       "name": "Leo Park",
+       "stage": "Paying",
+       "seen": "2 min ago"
+      },
+      {
+       "name": "Sam Okafor",
+       "stage": "Free",
+       "seen": "1 h ago"
+      },
+      {
+       "name": "Priya Nair",
+       "stage": "Paying",
+       "seen": "today"
+      },
+      {
+       "name": "Jonas Weber",
+       "stage": "Lead",
+       "seen": "yesterday"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "emails",
+   "name": "Emails",
+   "icon": "mail",
+   "web": [
+    "emails-home",
+    "emails-automation",
+    "emails-campaign",
+    "emails-library",
+    "emails-sending"
+   ],
+   "mobile": [],
+   "aliases": [
+    "email",
+    "emails",
+    "newsletter",
+    "campaign",
+    "automation",
+    "welcome email",
+    "drip",
+    "inbox",
+    "send",
+    "sender"
+   ],
+   "line": "Automations that send themselves and one-off campaigns, written by Starty, sent when you approve.",
+   "ask": "Email everyone who hasn't paid",
+   "steps": [
+    "Find people on a free plan",
+    "Write the email",
+    "Wait for your OK",
+    "Send it"
+   ],
+   "result": {
+    "value": 1288,
+    "label": "emails sent [confirm]"
+   },
+   "shots": {
+    "page": {
+     "section": "emails",
+     "title": "Your emails",
+     "description": "Send by themselves when people do something.",
+     "rows": [
+      {
+       "tone": "success",
+       "name": "Welcome",
+       "pill": "Live",
+       "line": "When someone signs up",
+       "figure": "412"
+      },
+      {
+       "tone": "draft",
+       "name": "Come back",
+       "pill": "Draft",
+       "line": "When someone goes quiet",
+       "figure": ""
+      },
+      {
+       "tone": "success",
+       "name": "Payment receipt",
+       "pill": "Live",
+       "line": "Sends after every payment",
+       "figure": "126"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "support",
+   "name": "Support",
+   "icon": "headset",
+   "web": [
+    "support-inbox",
+    "support-ticket",
+    "support-knowledge"
+   ],
+   "mobile": [],
+   "aliases": [
+    "support",
+    "ticket",
+    "tickets",
+    "help desk",
+    "customer support",
+    "reply",
+    "replies",
+    "refund",
+    "inbox"
+   ],
+   "line": "An AI support agent answers customers and hands you the rest with a drafted reply.",
+   "ask": "Add customer support to my app",
+   "steps": [
+    "Add the support agent",
+    "Teach it your FAQ",
+    "Route refunds to you"
+   ],
+   "result": {
+    "value": 92,
+    "suffix": "%",
+    "label": "answered by the agent [confirm]"
+   },
+   "shots": {
+    "support": {
+     "email": "tom@ridgeway.co",
+     "text": "Sorry you missed it, Tom. I've moved your class credit to next week, and you don't need to do anything."
+    }
+   }
+  },
+  {
+   "id": "analytics",
+   "name": "Analytics",
+   "icon": "chart-line",
+   "web": [
+    "analytics-overview",
+    "analytics-insights",
+    "analytics-people",
+    "analytics-cohorts",
+    "analytics-data",
+    "shared-dashboard"
+   ],
+   "mobile": [
+    "analytics"
+   ],
+   "aliases": [
+    "analytics",
+    "visits",
+    "visitors",
+    "traffic",
+    "insight",
+    "insights",
+    "funnel",
+    "dashboard",
+    "metrics",
+    "page views",
+    "sessions",
+    "conversion"
+   ],
+   "line": "Visits, sign-ups and what people do in your app; ask Starty a question and it saves the answer as a tile.",
+   "ask": "Show me visit to booking",
+   "steps": [
+    "Read your analytics",
+    "Build the funnel",
+    "Save it to App overview"
+   ],
+   "result": {
+    "value": 412,
+    "label": "sign-ups this week [confirm]"
+   },
+   "shots": {
+    "page": {
+     "section": "analytics",
+     "title": "Activity",
+     "description": "What people do in your app, live.",
+     "live": true,
+     "rows": [
+      {
+       "event": "Signed up",
+       "who": "Leo Park",
+       "path": "/signup"
+      },
+      {
+       "event": "Booked a class",
+       "who": "Ana Silva",
+       "path": "/book"
+      },
+      {
+       "event": "Visited Pricing",
+       "who": "Sam Okafor",
+       "path": "/pricing"
+      }
+     ]
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "analytics"
+    }
+   }
+  },
+  {
+   "id": "capabilities",
+   "name": "AI capabilities",
+   "icon": "layers",
+   "web": [
+    "capabilities"
+   ],
+   "mobile": [
+    "capabilities"
+   ],
+   "aliases": [
+    "capability",
+    "capabilities",
+    "ai feature",
+    "ai features",
+    "model",
+    "image",
+    "video",
+    "upscal",
+    "voice",
+    "vision",
+    "transcri"
+   ],
+   "line": "AI features your users use (image, video, audio, agents); Starty builds them in and runs them.",
+   "ask": "Add an image upscaler",
+   "steps": [
+    "Look for AI features: upscaler",
+    "Pick Image upscaler",
+    "Build it into the gallery",
+    "1 capability updated"
+   ],
+   "result": {
+    "value": 1,
+    "label": "capability added"
+   },
+   "shots": {
+    "plan": {
+     "ask": "Add an image upscaler",
+     "steps": [
+      "Look for AI features: upscaler",
+      "Pick Image upscaler",
+      "Build it into the gallery"
+     ]
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "capabilities",
+     "rows": [
+      {
+       "name": "Headshot generator",
+       "category": "Image"
+      },
+      {
+       "name": "Image upscaler",
+       "category": "Image",
+       "new": true
+      },
+      {
+       "name": "Background remover",
+       "category": "Vision"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ai-agents",
+   "name": "AI agents",
+   "icon": "bot",
+   "web": [
+    "ai-agents"
+   ],
+   "mobile": [],
+   "aliases": [
+    "agent",
+    "agents",
+    "assistant",
+    "chatbot",
+    "memory",
+    "knowledge",
+    "connector"
+   ],
+   "line": "In-app AI agents with their model, connectors, capabilities and memory, set up by Starty.",
+   "ask": "Add an assistant that books classes from Gmail",
+   "steps": [
+    "Create the booking assistant",
+    "Add the Gmail connector",
+    "Give it the calendar capability",
+    "Remember each person"
+   ],
+   "result": {
+    "value": 1,
+    "label": "agent live in your app"
+   },
+   "shots": {
+    "plan": {
+     "ask": "Add an assistant that books classes from Gmail",
+     "steps": [
+      "Create the booking assistant",
+      "Add the Gmail connector",
+      "Give it the calendar capability",
+      "Remember each person"
+     ]
+    }
+   }
+  },
+  {
+   "id": "connected-accounts",
+   "name": "Connected accounts",
+   "icon": "plug",
+   "web": [
+    "connected-accounts"
+   ],
+   "mobile": [],
+   "aliases": [
+    "integration",
+    "integrations",
+    "connected account",
+    "gmail",
+    "oauth",
+    "toolkit",
+    "connect"
+   ],
+   "line": "The third-party accounts your app's capabilities use, yours and your users'.",
+   "ask": "Let users connect their Gmail",
+   "steps": [
+    "Add the Gmail connector",
+    "Ask each user to connect",
+    "Show who is connected"
+   ],
+   "result": {
+    "value": 38,
+    "label": "users connected [confirm]"
+   },
+   "shots": {
+    "plan": {
+     "ask": "Let users connect their Gmail",
+     "steps": [
+      "Add the Gmail connector",
+      "Ask each user to connect",
+      "Show who is connected"
+     ]
+    }
+   }
+  },
+  {
+   "id": "clarify",
+   "name": "Clarify",
+   "icon": "message-circle-question",
+   "web": [
+    "clarify",
+    "starty-composer"
+   ],
+   "mobile": [
+    "chat-composer"
+   ],
+   "aliases": [
+    "clarify",
+    "asks you",
+    "question",
+    "steer",
+    "queue",
+    "mid-build",
+    "change it while"
+   ],
+   "line": "Starty asks before it guesses, and you can steer it mid-build.",
+   "ask": "Make it for dog groomers",
+   "steps": [
+    "Ask: one location or many?",
+    "Use your answer",
+    "Keep building"
+   ],
+   "result": null,
+   "shots": {
+    "plan": {
+     "ask": "Make it for dog groomers",
+     "steps": [
+      "Ask: one location or many?",
+      "Use your answer",
+      "Keep building"
+     ]
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "chat",
+     "ask": "Make it for dog groomers"
+    }
+   }
+  },
+  {
+   "id": "starty-mcp",
+   "name": "Starty in your agent",
+   "icon": "starty",
+   "web": [
+    "mcp-consent"
+   ],
+   "mobile": [],
+   "aliases": [
+    "mcp",
+    "claude",
+    "codex",
+    "chatgpt",
+    "cursor",
+    "@starty",
+    "your agent",
+    "inside claude"
+   ],
+   "line": "Use Starty from Claude, Codex and other agents with the @Starty mention; it builds and answers from your data.",
+   "ask": "Build me a booking app for my yoga studio",
+   "steps": [
+    "create_app",
+    "add_payments",
+    "publish"
+   ],
+   "result": null,
+   "shots": {
+    "agent": {
+     "ask": "Build me a booking app for my yoga studio",
+     "reply": "On it — building it with Starty.",
+     "tools": [
+      "create_app",
+      "add_payments",
+      "publish"
+     ]
+    }
+   }
+  },
+  {
+   "id": "notifications",
+   "name": "Notifications",
+   "icon": "bell",
+   "web": [
+    "notifications"
+   ],
+   "mobile": [],
+   "aliases": [
+    "notification",
+    "notifications",
+    "bell",
+    "alert",
+    "activity"
+   ],
+   "line": "What happened while you were away: payments, sign-ups and what Starty needs from you.",
+   "ask": "",
+   "steps": [],
+   "result": null,
+   "shots": {}
+  },
+  {
+   "id": "auth",
+   "name": "Sign in",
+   "icon": "log-in",
+   "web": [
+    "landing",
+    "auth"
+   ],
+   "mobile": [
+    "auth"
+   ],
+   "aliases": [
+    "sign in",
+    "login",
+    "log in",
+    "landing",
+    "homepage",
+    "welcome"
+   ],
+   "line": "Sign in with Google or an email code, carrying your idea over.",
+   "ask": "",
+   "steps": [],
+   "result": null,
+   "shots": {
+    "prompt": {
+     "surface": "home",
+     "greeting": "What do you want to open, Maya?",
+     "text": "A booking app for my yoga studio"
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "home",
+     "ask": "A booking app for my yoga studio"
+    }
+   }
+  },
+  {
+   "id": "businesses",
+   "name": "Your businesses",
+   "icon": "layout-grid",
+   "web": [
+    "your-businesses"
+   ],
+   "mobile": [
+    "business-drawer"
+   ],
+   "aliases": [
+    "businesses",
+    "projects",
+    "switch business",
+    "portfolio",
+    "many businesses"
+   ],
+   "line": "Every business you run with Starty, one tap apart.",
+   "ask": "",
+   "steps": [],
+   "result": null,
+   "shots": {},
+   "mobile_shots": {
+    "phone": {
+     "screen": "more"
+    }
+   }
+  },
+  {
+   "id": "billing",
+   "name": "Plans and credits",
+   "icon": "credit-card",
+   "web": [
+    "settings-billing",
+    "settings-credits",
+    "out-of-credits",
+    "pricing",
+    "checkout-success",
+    "plan-lock"
+   ],
+   "mobile": [],
+   "aliases": [
+    "pricing",
+    "plan",
+    "plans",
+    "credits",
+    "billing",
+    "upgrade",
+    "subscription"
+   ],
+   "line": "Starty's own plans and credits.",
+   "ask": "",
+   "steps": [],
+   "result": null,
+   "shots": {}
+  },
+  {
+   "id": "settings",
+   "name": "Settings",
+   "icon": "settings",
+   "web": [
+    "settings-account",
+    "settings-appearance",
+    "workspace-misc"
+   ],
+   "mobile": [],
+   "aliases": [
+    "settings",
+    "account",
+    "appearance",
+    "theme",
+    "dark mode"
+   ],
+   "line": "Account and appearance.",
+   "ask": "",
+   "steps": [],
+   "result": null,
+   "shots": {}
+  }
+ ]
+}

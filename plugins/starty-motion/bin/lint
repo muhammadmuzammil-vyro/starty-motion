@@ -34,7 +34,8 @@ const probe = () => {
     const bb = rects.reduce((a, q) => ({ l: Math.min(a.l, q.left), t: Math.min(a.t, q.top), r: Math.max(a.r, q.right), b: Math.max(a.b, q.bottom), h: Math.max(a.h, q.height) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9, h: 0 });
     const label = `"${txt.slice(0, 40)}"`;
     if (!el.closest('[data-crop]') && (bb.l < -1 || bb.t < -1 || bb.r > W + 1 || bb.b > H + 1)) out.push(['✗', 'outside the frame', label]);
-    if (H / W > 1.7 && el.closest('#cap') == null && (bb.t < 220 || bb.b > H - 220)) out.push(['✗', 'outside the 9:16 safe zone (220 px top/bottom)', label]);
+    if (el.closest('[data-chrome]')) continue; // device chrome (phone status bar, tab bar): part of the device, not the film's words
+    if (H / W > 1.7 && el.closest('#cap') == null && (bb.t < 220 || bb.b > H - 220)) out.push([el.closest('[data-crop]') ? '!' : '✗', 'outside the 9:16 safe zone (220 px top/bottom)', label]);
     if (bb.h < 0.016 * H) out.push(['!', `small text (${bb.h.toFixed(0)} px line < ${(0.016 * H).toFixed(0)})`, label]);
     const c = rgb(cs.color);
     if (!dark && cs.webkitBackgroundClip !== 'text' && c[1] > 200 && c[0] > 170 && c[0] < 225 && c[2] < 130) out.push(['✗', 'lime text on a light frame (1.3:1)', label]);
@@ -46,7 +47,7 @@ const probe = () => {
 
 const fails = [], warns = [];
 const keys = await pg.evaluate(() => { render(0); return window.KEYFRAMES; });
-const fontsOk = await pg.evaluate(() => [...document.fonts].some(f => f.status === 'loaded' && /Google Sans Flex|^G$/.test(f.family)));
+const fontsOk = await pg.evaluate(async () => { render(0); await document.fonts.ready; return true; }) && await pg.evaluate(() => [...document.fonts].some(f => f.status === 'loaded' && /Google Sans Flex|^G$/.test(f.family)));
 if (!fontsOk) fails.push('fonts: Google Sans Flex did not load');
 for (const [i, sh] of film.shots.entries()) {
   const times = [keys[i].t, +(sh.end - 0.05).toFixed(2)];

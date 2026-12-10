@@ -96,7 +96,17 @@ Older rules in `engine/references/brand-rules/` predate this file: where they co
 | Drift is at least 3.5 % per 4 s, so a long shot (a 10 s plan) never reads as frozen. | `check` caught a 1 s freeze in the plan idle hold (2026-12-10). |
 | 9:16: UI panels narrower and zoomed to ~90 % width, title wraps by word, tabs in a close crop that follows the pill; text stays out of the top/bottom 220 px. | First 9:16 compile, 2026-12-10: tabs and tables read too small at phone size. |
 
+## Feature library (2026-12-10)
+| Decision | Why |
+| --- | --- |
+| Every film starts from the user's script + the feature, fetched from `engine/library` (`bin/feature show/film`); ask only what the library can't answer (script, feature, web or mobile, length, where it's posted). | User, 2026-12-10: "asks for script, the feature it is shipping and then go to the library to fetch the necessary features". |
+| Mobile films show only what the shipped app has: tabs Chat · Preview · Analytics · Revenue · More; Setup, Emails, Support are not in the app (web only). The code wins over docs/mobile-design-handoff.md. | starty-mobile a557570: docs say Users is a tab; the code moved it under More. |
+| References always include a web search of how competitors (Lovable, Replit, Base44, Monid, context.dev, then Linear, Vercel, Stripe…) animate the same feature; borrow one move in Starty terms, never their look. Findings go to `references/competitors.md` so they compound. | User, 2026-12-10. |
+| The phone shot punches in on the active element (steps, rows, the late card); a whole phone at film size reads too small. Device chrome (status bar, tab bar) is exempt from the 9:16 safe zone. | t-pay-m / t-screens boards, 2026-12-10. |
+| 2026-12-10 | Mobile kit checked against the real iOS build in the Simulator: the tab bar is a floating glass capsule (not a flat Material bar), header buttons are 44pt round, Analytics/Revenue/More and their sub-pages sit on a grey canvas with white r24 cards and CAPS section labels, Users filters by an "All · n" menu (not chips), Preview has a reload · Home page bar. Rebuild a kit from code, then screenshot the running app before trusting it. | kits/starty/mobile |
+
 ## Backlog
 - Epidemic Sound music picks per film; ElevenLabs voice choice for the house voice.
 - "Introducing Starty" 60 s film, web capture kit, simulator capture.
-- Mobile screen kit (starty-mobile) like the web one.
+- Web real-UI parts still missing (fall back to plan/focus): capabilities list, AI agent view, connected accounts, versions sheet, templates grid, clarify and test-payments cards.
+- Mobile kit pixel check against the running iOS app (screenshots per screen).

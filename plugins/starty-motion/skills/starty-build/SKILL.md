@@ -1,6 +1,6 @@
 ---
 name: starty-build
-description: Build a Starty film - compile script.json into a scene with bin/compile using the shot library (title, kinetic, prompt, macro, plan, setup, table, page, support, count, tabs, app, bento, agent, lockup), the camera, shot transitions, word/beat sync, sound cues and the screen kit of real starty-web components; or hand-build / edit a custom scene. Use when turning an approved script into scene.html, adding a shot type, or editing a shot.
+description: Build a Starty film - compile script.json into a scene with bin/compile using the shot library (title, kinetic, prompt, macro, plan, setup, table, page, phone, support, count, tabs, app, bento, agent, lockup), the camera, shot transitions, word/beat sync, sound cues and the screen kit of real starty-web components; or hand-build / edit a custom scene. Use when turning an approved script into scene.html, adding a shot type, or editing a shot.
 ---
 
 # Build → films/<name>/scene.html
@@ -31,6 +31,7 @@ Every shot also takes: `id`, `note`, `dark`, `in` (transition), `camera`, `zoom`
 | `setup` | launch-steps bar fills (product segment transition) while real setup rows crossfade to done | `title`, `rows[{name,line}]` |
 | `table` | real Revenue payments / Users people rows land | `kind: payments\|people`, `title`, `rows[]` (`references/sample-data.json`) |
 | `page` | a whole workspace page: section tabs (wide frames), the real page header, rows opening in one by one; `live` puts the newest on top with the product's fresh-row flash | `section: emails\|analytics\|revenue\|users`, `title`, `description`, `rows[]`, `live` |
+| `phone` | the shipped mobile app (kits/starty/mobile, from starty-mobile's tokens, components and copy): a whole phone screen; the ask is typed and tapped, steps tick with the lime check, rows land, numbers count, the late card or sheet arrives; the camera punches in on each (crops are deliberate) | `screen: home\|chat\|plan\|preview\|publish\|analytics\|revenue\|users\|versions\|capabilities\|more`, `ask`, `steps[]`, `rows[]`, `stats[]`, `business`, `url`, `mrr`, `paying`, `current` |
 | `support` | Starty's drafted support reply (real draft card) writes itself, the cursor approves it (Send) | `email`, `text`≤220 |
 | `count` | giant count-up, optional question bubble first | `value`, `prefix`, `suffix`, `label`, `ask` |
 | `tabs` | real section tabs, pill slides (product 340 ms curve), labels blend colour with the pill | `from`, `to` (build setup users revenue emails support analytics) |

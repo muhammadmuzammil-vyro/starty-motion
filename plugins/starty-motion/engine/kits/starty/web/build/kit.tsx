@@ -40,6 +40,8 @@ import { StatusPill } from '@/modules/core/components/status-pill';
 import { ListRow as EmailListRow } from '@/modules/workspace/modules/emails/components/list-row';
 import { DraftCardHeader } from '@/modules/workspace/modules/support/components/draft-card-frame/components/draft-card-header';
 import { DraftCardActions } from '@/modules/workspace/modules/support/components/draft-card-frame/components/draft-card-actions';
+import { PublishProgressBar } from '@/modules/workspace/modules/build/modules/publish/components/deployment-view/components/progress-view/components/publish-progress-bar';
+import { PublishStepList } from '@/modules/workspace/modules/build/modules/publish/components/deployment-view/components/progress-view/components/publish-steps/components/publish-step-list';
 import { EventRow } from '@/modules/workspace/modules/analytics/components/event-row';
 import { APP_ARRIVAL_DURATION_MS } from '@/modules/workspace/constants/app-arrival';
 import draftSrc from '@/modules/workspace/modules/support/components/draft-card-frame/index.tsx?raw';
@@ -189,6 +191,11 @@ for (const fresh of [true, false])
   part(`event-row${fresh ? '-fresh' : ''}`, () => withRouter(
     <ul><EventRow isFresh={fresh} isPersonShown now={Date.parse('2026-01-01T12:00:30Z')} onOpen={noop}
       event={{ uuid: 'e', event: '{{event}}', timestamp: '2026-01-01T12:00:00Z', distinct_id: 'd', person_id: 'p', pathname: '{{path}}', properties: {}, person_properties: { email: '{{who}}' } } as never} /></ul>));
+
+// ── Publish: the deployment view's progress bar and step list (stages tick with the plan's own marks) ──
+part('publish-bar', () => <PublishProgressBar progress={{ currentLabel: '{{label}}', stepText: '{{step}}', stepCount: 7, stepNumber: 1, ariaValueText: '', widthStyle: { width: '0%' }, currentNote: null } as never} />);
+for (const mark of ['done', 'running', 'pending'] as const)
+  part(`publish-step-${mark}`, () => <PublishStepList steps={[{ stage: 's', label: '{{label}}', mark, isCurrent: mark === 'running', isStalled: false, srMarkLabel: '', note: null }] as never} />);
 
 // ── Marks ────────────────────────────────────────────────────────────────────────────
 part('starty-mark', () => <StartyMarkIcon />);

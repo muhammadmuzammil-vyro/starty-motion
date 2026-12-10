@@ -26,14 +26,14 @@ claude plugin install starty-motion@starty
 ```
 </details>
 
-Restart Claude Code, open any folder and ask: **"Make a Starty film for <feature>"**. The first run creates `./starty-films/` (your workspace) and installs its one dependency.
+Restart Claude Code, open any folder and ask: **"Make a Starty film for <feature>"**, or paste your script and name the feature. Starty Motion asks only what's missing (script, feature, web or mobile, length), fetches the feature from its library (real UI, copy and steps for every web and mobile screen), looks at how competitors animate the same feature, then cuts your script to the real UI. The first run creates `./starty-films/` (your workspace) and installs its one dependency.
 
 ## What you get
 
 | Skill | Does |
 | --- | --- |
 | `starty-film` | Entry point: runs the whole pipeline with its approval gates |
-| `starty-feature-intake` | Feature (PR, spec, one line) → brief: real UI, the ask, the steps, the one result, template |
+| `starty-feature-intake` | Your script + the feature → the feature fetched from the library (web + mobile) → `script.json` + brief |
 | `starty-references` | House storyboard, past finals, 117-film ADDX library, MCP launches, breakdown of any video |
 | `starty-script` | Beat table with hook and ending |
 | `starty-storyboard` | Real key frames → `sheet.png` for approval (no render without it) |
@@ -43,7 +43,8 @@ Restart Claude Code, open any folder and ask: **"Make a Starty film for <feature
 | `starty-archive` | `finals/<name>/` with mp4, PROMPT.md, sheets, scene |
 | `starty-learn` | Every note becomes a dated rule, locally and for the team |
 
-Tools (`plugins/starty-motion/bin/`): `doctor`, `init-workspace.sh`, `new-film`, `compile`, `lint`, `vo`, `render-film`, `mix`, `check`, `review`, `notes`, `export`, `shoot-board.mjs`, `archive`, `learn`.
+Tools (`plugins/starty-motion/bin/`): `feature` (the library: list, show, match, film, build), `doctor`, `init-workspace.sh`, `new-film`, `compile`, `lint`, `vo`, `render-film`, `mix`, `check`, `review`, `notes`, `export`, `shoot-board.mjs`, `archive`, `learn`.
+Feature library: `plugins/starty-motion/engine/library/` — 21 features from 52 starty-web screens and 13 starty-mobile screens (paths, real copy, states, the ask, the steps, the hero shot per platform); mobile films use the `phone` shot and the mobile kit.
 Templates: 7 compiled templates measured from the ADDX study (`teaser-15`, `feature-launch-30`, `product-tour-50`, `works-with-34`, `stats-recap-25`, `brand-film-60`, `vertical-25`), plus `feature-launch`, `starty-mcp` and `starty-mcp-v2`. Any archived final can be forked. See `plugins/starty-motion/engine/templates/README.md`.
 
 ## How it keeps learning

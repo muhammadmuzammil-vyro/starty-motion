@@ -29,7 +29,23 @@
   };
   const rowsAt = (p, first, gap) => (p.rows || []).map((_, i) => tick(p, i, first, gap));
   const support = p => { const arrive = 0.4, write = arrive + 0.5, press = write + len(p.text) / (TYPE * 2.2) + 0.6; return { arrive, write, press, end: press + 1.2 + HOLD }; };
+  // phone: the mobile app (kits/starty/mobile). The phone rises, the ask is typed and tapped, steps tick, rows land,
+  // numbers count, then the late element (a sheet, the preview card, a toast) arrives. Seconds from the shot start.
+  const phone = p => {
+    const ty = p.ask && /^(home|chat)$/.test(p.screen) ? 0.7 : null, tapAt = ty != null ? ty + len(p.ask) / TYPE + 0.35 : null;
+    const go = tapAt != null ? tapAt + 0.45 : 0.8, n = (p.steps || []).length || (p.screen === 'publish' ? 6 : 0);
+    const doneAt = Array.from({ length: n }, (_, i) => tick(p, i, go + 0.4 + STEP, p.screen === 'publish' ? 0.5 : STEP));
+    const rows = (p.rows || []).length || ({ analytics: 5, home: 2, preview: 3, more: 3 }[p.screen] || 0);
+    const rowAt = Array.from({ length: rows }, (_, i) => tick(p, i, go + (n ? 0 : 0.1), 0.42));
+    const busy = Math.max(go, ...doneAt, ...rowAt.map(t => t + 0.4), /^(analytics|revenue)$/.test(p.screen) ? go + 1.6 : 0);
+    const late = /^(plan|publish|capabilities)$/.test(p.screen) ? busy + 0.45 : null;
+    return { ty, tapAt, go, doneAt, rowAt, late, end: (late ?? busy) + 0.45 + HOLD };
+  };
+  const PUBLISH = ['Preparing', 'Building your app', 'Checking the build and database changes', 'Uploading', 'Updating the live database', 'Checking the new version starts', 'Going live'];
+  const publish = p => { const n = (p.stages || PUBLISH).length, at = Array.from({ length: n }, (_, i) => tick(p, i, 0.9, 0.5)); return { at, live: at[n - 1] + 0.45, end: at[n - 1] + 0.45 + 0.5 + HOLD + 0.4 }; };
   const NEED = {
+    publish: p => publish(p).end,
+    phone: p => phone(p).end,
     title: p => 0.6 + len(p.text) * 0.035 + readHold(p.text),          // letters in, then the ADDX line hold
     prompt: p => 0.4 + len(p.text) / TYPE + 1.65,                       // type, travel, press; cut on the click release (ADDX)
     line: p => 0.2 + (p.reveal === 'type' ? len(p.text) / TYPE : String(p.text || '').split(' ').length * (p.pace === 'punch' ? 0.15 : 0.45)) + ((p.chips || []).some(c => c.to != null) ? 0.8 : 0) + readHold(p.text),
@@ -78,6 +94,10 @@
     chapter: { word: S('str', 14, 1) },
     focus: { part: S('str', 0, 1), slots: S('obj'), zoom: S('num'), width: S('num'), dof: S('num'), lift: S('bool'), caption: S('str', 50), press: S('bool') },
     marquee: { words: S('list', 10, 1), key: S('str') },
+    publish: { name: S('str', 24), host: S('str', 40), stages: S('list', 7) },
+    phone: { screen: S('enum:home|chat|plan|preview|publish|analytics|revenue|users|versions|capabilities|more', 0, 1), ask: S('str', 70), steps: S('list', 6),
+      rows: S('list', 6), stats: S('list', 4), business: S('str', 24), url: S('str', 40), headline: S('str', 50), name: S('str', 20), mrr: S('num'), paying: S('num'),
+      change: S('str', 30), keep: S('str', 12), current: S('num'), since: S('str', 12), segment: S('num'), users: S('num'), caps: S('num'), env: S('str', 10) },
   };
   // → problems, e.g. 'shot s3: unknown param "step" (did you mean "steps"?)'
   const check = (shot, id) => {
@@ -116,10 +136,13 @@
     line: p => (p.reveal === 'type' ? [{ t: 0.2, sfx: 'type', dur: len(p.text) / TYPE }] : []),
     focus: p => (p.press ? [{ t: Math.max(0.6, NEED.focus(p) - 1.6) + 1.08, sfx: 'click' }] : []),
     lockup: () => [{ t: 0.1, sfx: 'stinger' }],
+    publish: p => [...publish(p).at.map(t => ({ t, sfx: 'tick' })), { t: publish(p).live, sfx: 'riser' }],
+    phone: p => { const k = phone(p); return [...(k.ty != null ? [{ t: k.ty, sfx: 'type', dur: len(p.ask) / TYPE }, { t: k.tapAt, sfx: 'click' }] : []),
+      ...k.doneAt.map(t => ({ t, sfx: 'tick' })), ...k.rowAt.map(t => ({ t, sfx: 'tick' }))]; },
   };
   // when a shot's first tick naturally lands (seconds from its start): word-synced VO is placed so its first word lands here
   const FIRST = { plan: p => plan({ ...p, at: null }).doneAt[0], setup: () => 0.6, table: () => 0.6, page: () => 0.9,
-    agent: p => 0.4 + len(p.ask) / TYPE + 1.8, kinetic: () => 0.3 };
+    agent: p => 0.4 + len(p.ask) / TYPE + 1.8, kinetic: () => 0.3, publish: () => 0.9, phone: p => { const k = phone({ ...p, at: null }); return k.doneAt[0] ?? k.rowAt[0] ?? null; } };
   const firstTick = shot => (FIRST[shot.type] ? FIRST[shot.type](shot) : null);
   const IN_CUE = { flood: 'whoosh', mask: 'whoosh' }; // reveals only; plain cuts and moves stay silent (ADDX)
   const cues = shot => [...(IN_CUE[shot.in] ? [{ t: 0, sfx: IN_CUE[shot.in] }] : []), ...((CUES[shot.type] || (() => []))(shot))];
@@ -129,6 +152,6 @@
     if (!f) throw new Error(`unknown shot type "${shot.type}". Types: ${Object.keys(NEED).join(', ')}`);
     return Math.round(f(shot) * 100) / 100;
   };
-  const api = { need, plan, firstTick, support, rowsAt, check, cues, SCHEMA, COMMON, types: Object.keys(NEED), TYPE, STEP, HOLD, SWAP };
+  const api = { need, plan, phone, publish, PUBLISH, firstTick, support, rowsAt, check, cues, SCHEMA, COMMON, types: Object.keys(NEED), TYPE, STEP, HOLD, SWAP };
   if (typeof module !== 'undefined') module.exports = api; else root.Timing = api;
 })(typeof window !== 'undefined' ? window : globalThis);
