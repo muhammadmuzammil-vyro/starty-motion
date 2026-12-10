@@ -26,8 +26,8 @@ echo "$ROOT" > "$W/.starty-motion"
 # dependencies
 miss=()
 command -v node >/dev/null || miss+=("node (v20+)")
-command -v ffmpeg >/dev/null || miss+=("ffmpeg (brew install ffmpeg)")
-[ -d "/Applications/Google Chrome.app" ] || command -v google-chrome >/dev/null || miss+=("Google Chrome")
+command -v ffmpeg >/dev/null || miss+=("ffmpeg (run install.sh from the repo)")
+[ -d "/Applications/Google Chrome.app" ] || [ -d "$HOME/Applications/Google Chrome.app" ] || command -v google-chrome >/dev/null || command -v google-chrome-stable >/dev/null || [ -f "${PROGRAMFILES:-/c/Program Files}/Google/Chrome/Application/chrome.exe" ] || miss+=("Google Chrome")
 [ -d "/Applications/Claude.app/Contents/Resources/fonts" ] || say "note: Claude desktop app not found; Claude UI scenes fall back to system fonts."
 if [ ${#miss[@]} -gt 0 ]; then echo "missing: ${miss[*]}" >&2; exit 1; fi
 if [ ! -d "$ROOT/node_modules/playwright" ]; then say "installing playwright (uses your system Chrome, no browser download)…"; (cd "$ROOT" && npm install --no-audit --no-fund --silent); fi
