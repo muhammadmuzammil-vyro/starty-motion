@@ -43,7 +43,13 @@
   };
   const PUBLISH = ['Preparing', 'Building your app', 'Checking the build and database changes', 'Uploading', 'Updating the live database', 'Checking the new version starts', 'Going live'];
   const publish = p => { const n = (p.stages || PUBLISH).length, at = Array.from({ length: n }, (_, i) => tick(p, i, 0.9, 0.5)); return { at, live: at[n - 1] + 0.45, end: at[n - 1] + 0.45 + 0.5 + HOLD + 0.4 }; };
+  // caps: the composer's Capabilities button is clicked, the backdrop dims and the dialog zooms in (the product's own), browse
+  // rows land, the cursor presses + on the one being added, Adding… → Added, then "In your app" counts up by one.
+  const caps = p => { const n = (p.sections || [0, 0, 0, 0].map(() => [0, 0, 0, 0])).flat().length, open = 1.5, land = i => open + 0.25 + i * 0.05;
+    const t0 = land(n - 1) + 0.4, press = t0 + 1.05, pending = t0 + 1.2, added = pending + 1.5, bump = added + 0.25;
+    return { c0: 0.3, open, land, t0, press, pending, added, bump, end: bump + 0.45 + HOLD }; };
   const NEED = {
+    caps: p => caps(p).end,
     publish: p => publish(p).end,
     phone: p => phone(p).end,
     title: p => 0.6 + len(p.text) * 0.035 + readHold(p.text),          // letters in, then the ADDX line hold
@@ -95,6 +101,7 @@
     focus: { part: S('str', 0, 1), slots: S('obj'), zoom: S('num'), width: S('num'), dof: S('num'), lift: S('bool'), caption: S('str', 50), press: S('bool') },
     marquee: { words: S('list', 10, 1), key: S('str') },
     publish: { name: S('str', 24), host: S('str', 40), stages: S('list', 7) },
+    caps: { add: S('str', 28), description: S('str', 60), category: S('enum:agents|image|video|audio|vision|text|documents|web'), sections: S('list', 3), counts: S('obj'), inApp: S('num') },
     phone: { screen: S('enum:home|chat|plan|preview|publish|analytics|revenue|users|versions|capabilities|more', 0, 1), ask: S('str', 70), steps: S('list', 6),
       rows: S('list', 6), stats: S('list', 4), business: S('str', 24), url: S('str', 40), headline: S('str', 50), name: S('str', 20), mrr: S('num'), paying: S('num'),
       change: S('str', 30), keep: S('str', 12), current: S('num'), since: S('str', 12), segment: S('num'), users: S('num'), caps: S('num'), env: S('str', 10) },
@@ -137,12 +144,13 @@
     focus: p => (p.press ? [{ t: Math.max(0.6, NEED.focus(p) - 1.6) + 1.08, sfx: 'click' }] : []),
     lockup: () => [{ t: 0.1, sfx: 'stinger' }],
     publish: p => [...publish(p).at.map(t => ({ t, sfx: 'tick' })), { t: publish(p).live, sfx: 'riser' }],
+    caps: p => { const k = caps(p); return [{ t: k.open - 0.15, sfx: 'click' }, { t: k.press, sfx: 'click' }, { t: k.added, sfx: 'tick' }]; },
     phone: p => { const k = phone(p); return [...(k.ty != null ? [{ t: k.ty, sfx: 'type', dur: len(p.ask) / TYPE }, { t: k.tapAt, sfx: 'click' }] : []),
       ...k.doneAt.map(t => ({ t, sfx: 'tick' })), ...k.rowAt.map(t => ({ t, sfx: 'tick' }))]; },
   };
   // when a shot's first tick naturally lands (seconds from its start): word-synced VO is placed so its first word lands here
   const FIRST = { plan: p => plan({ ...p, at: null }).doneAt[0], setup: () => 0.6, table: () => 0.6, page: () => 0.9,
-    agent: p => 0.4 + len(p.ask) / TYPE + 1.8, kinetic: () => 0.3, publish: () => 0.9, phone: p => { const k = phone({ ...p, at: null }); return k.doneAt[0] ?? k.rowAt[0] ?? null; } };
+    agent: p => 0.4 + len(p.ask) / TYPE + 1.8, kinetic: () => 0.3, publish: () => 0.9, caps: p => caps({ ...p, at: null }).added, phone: p => { const k = phone({ ...p, at: null }); return k.doneAt[0] ?? k.rowAt[0] ?? null; } };
   const firstTick = shot => (FIRST[shot.type] ? FIRST[shot.type](shot) : null);
   const IN_CUE = { flood: 'whoosh', mask: 'whoosh' }; // reveals only; plain cuts and moves stay silent (ADDX)
   const cues = shot => [...(IN_CUE[shot.in] ? [{ t: 0, sfx: IN_CUE[shot.in] }] : []), ...((CUES[shot.type] || (() => []))(shot))];
@@ -152,6 +160,6 @@
     if (!f) throw new Error(`unknown shot type "${shot.type}". Types: ${Object.keys(NEED).join(', ')}`);
     return Math.round(f(shot) * 100) / 100;
   };
-  const api = { need, plan, phone, publish, PUBLISH, firstTick, support, rowsAt, check, cues, SCHEMA, COMMON, types: Object.keys(NEED), TYPE, STEP, HOLD, SWAP };
+  const api = { need, plan, phone, publish, caps, PUBLISH, firstTick, support, rowsAt, check, cues, SCHEMA, COMMON, types: Object.keys(NEED), TYPE, STEP, HOLD, SWAP };
   if (typeof module !== 'undefined') module.exports = api; else root.Timing = api;
 })(typeof window !== 'undefined' ? window : globalThis);

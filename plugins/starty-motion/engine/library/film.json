@@ -757,17 +757,20 @@
     "model",
     "image",
     "video",
-    "upscal",
     "voice",
     "vision",
-    "transcri"
+    "transcri",
+    "restore",
+    "photo restore",
+    "capabilities dialog",
+    "add a capability"
    ],
    "line": "AI features your users use (image, video, audio, agents); Starty builds them in and runs them.",
-   "ask": "Add an image upscaler",
+   "ask": "Add photo restore to my app",
    "steps": [
-    "Look for AI features: upscaler",
-    "Pick Image upscaler",
+    "Pick Photo restore",
     "Build it into the gallery",
+    "Test it on an old photo",
     "1 capability updated"
    ],
    "result": {
@@ -775,13 +778,9 @@
     "label": "capability added"
    },
    "shots": {
-    "plan": {
-     "ask": "Add an image upscaler",
-     "steps": [
-      "Look for AI features: upscaler",
-      "Pick Image upscaler",
-      "Build it into the gallery"
-     ]
+    "caps": {
+     "category": "image",
+     "add": "Photo restore"
     }
    },
    "mobile_shots": {
@@ -789,17 +788,13 @@
      "screen": "capabilities",
      "rows": [
       {
-       "name": "Headshot generator",
-       "category": "Image"
+       "name": "Nutrition coach",
+       "category": "AI agent"
       },
       {
-       "name": "Image upscaler",
+       "name": "Photo restore",
        "category": "Image",
        "new": true
-      },
-      {
-       "name": "Background remover",
-       "category": "Vision"
       }
      ]
     }

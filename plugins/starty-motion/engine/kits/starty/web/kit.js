@@ -8,7 +8,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const html = (name, slots = {}) => {
     if (!(name in P)) throw new Error(`Kit: no part "${name}". Parts: ${Object.keys(P).join(', ')}`);
-    return P[name].replace(/\{\{(\w+)\}\}/g, (_, k) => k === 'children' ? (slots[k] ?? '') : esc(slots[k] ?? ''));
+    return P[name].replace(/\{\{(\w+)\}\}/g, (_, k) => k === 'children' || k === 'icon' ? (slots[k] ?? '') : esc(slots[k] ?? ''));
   };
   const el = (name, slots) => { const t = document.createElement('template'); t.innerHTML = html(name, slots).trim(); return t.content.firstElementChild; };
   // The product's own CSS animations (shimmer on running lines, spinners) are driven by scene time, never the clock:

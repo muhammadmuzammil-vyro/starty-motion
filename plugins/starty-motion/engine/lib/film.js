@@ -464,6 +464,61 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     },
     key: (d, p) => Timing.publish(p).live + 0.6,
   };
+  T.caps = { // web AI capabilities: the composer's Capabilities button → the "Add a capability" dialog (real kit parts: workspace
+    // composer, popup, nav, SectionHeader, CapabilityRow, CircleAddButton, StatusPill). The backdrop dims (bg-black/30, 100 ms) and
+    // the dialog zooms in (zoom-in-98, 180 ms), browse rows land, the cursor presses + on the one being added, Adding… → Added, then
+    // "In your app" counts up. Catalogue defaults are the live one (2026-12-10). The dialog is wider than the frame can read, so the
+    // camera punches in past the fill rule (no .ui class) and it is data-crop.
+    build(f, p, s) {
+      const CN = { agents: 5, image: 12, video: 14, audio: 6, vision: 4, text: 13, documents: 13, web: 8, ...(p.counts || {}) };
+      const DEF = [
+        ['agents', [['Conversational Agent', 'A professional conversational assistant that creates replies in your voice.'], ['Photo studio', 'Helps photographers and small shops get photos ready to sell.'],
+          ['Study buddy', 'A patient study partner: explains topics, quizzes you and tracks progress.'], ['Travel planner', 'Plans trips: itineraries, packing ideas and destination tips.']]],
+        ['image', [['Background remover', 'Removes the background from a photo and returns a clean cutout.'], ['Compress photos', 'Makes up to 20 photos smaller for upload or sharing.'],
+          ['Image converter', 'Converts a photo to WebP, JPEG, PNG, AVIF or HEIC.'], ['Photo restore', 'Restores an old or damaged photo: recovers detail, colour and faces.']]],
+        ['video', [['Compress video', 'Makes a video smaller, optionally to a target file size.'], ['Explainer Video', 'Turns a topic into a 28-second explainer video with voice-over.'],
+          ['Image to video', 'Brings the person’s photo to life as a short video clip.'], ['Lip sync', 'Makes the person in a video speak a given audio track.']]],
+        ['audio', [['Background music', 'Composes a music track from a description, e.g. calm piano.'], ['Even out loudness', 'Brings a recording to podcast loudness (-16 LUFS).'],
+          ['Extract audio', 'Saves the soundtrack of a video as an MP3.'], ['Read aloud', 'Reads a text aloud in a natural voice and returns an MP3.']]]];
+      const LAB = { agents: 'AI agents', image: 'Image', video: 'Video', audio: 'Voice and audio', vision: 'Vision', text: 'Text', documents: 'Documents', web: 'Web' };
+      const secs = p.sections ? p.sections.map(x => [x.category, x.rows.map(r => [r.name, r.description || ''])]) : DEF.map(([c, r]) => [c, r.map(x => x.slice())]);
+      const cat = p.category || 'image', sec = secs.find(x => x[0] === cat) || secs[0];
+      let ti = p.add ? sec[1].findIndex(r => r[0] === p.add) : 0;
+      if (ti < 0) { sec[1][0] = [p.add, p.description || '']; ti = 0; } else if (p.description) sec[1][ti][1] = p.description;
+      let i = 0;
+      const body = Kit.html('cap-browse', { children: secs.map(([c, rows]) => Kit.html('cap-section', { title: LAB[c] || c, count: CN[c] ?? rows.length,
+        children: rows.map(([name, description], j) => { const icon = Kit.html('cap-icon-' + c, {}), n = i++;
+          return c === sec[0] && j === ti ? `<div data-r="${n}" data-target style="display:grid;min-width:0">${['idle', 'pending', 'added'].map(m => `<div data-m="${m}" style="min-width:0">${Kit.html('cap-row-' + m, { name, description, icon })}</div>`).join('')}</div>`
+            : `<div data-r="${n}">${Kit.html('cap-row-idle', { name, description, icon })}</div>`; }).join('') })).join('') });
+      const all = Object.values(CN).reduce((a, b) => a + b, 0); s.inApp = p.inApp ?? 1;
+      const zc = NW ? 0.94 * W / 1000 : Math.min(0.62 * W / 1000, 0.84 * H / 760);
+      f.innerHTML = `<div class="ctr"><div class="cp" style="width:560px;zoom:${NW ? 0.9 * W / 560 : zc * 1.35};transform-origin:50% 100%">${Kit.html('workspace-composer', { text: '' })}</div></div>
+        <div class="dim" style="position:absolute;inset:0;background:rgba(0,0,0,.3)"></div>
+        <div class="ctr"><div class="cap" data-crop="1" style="width:1000px;height:760px;display:flex;zoom:${zc}">${Kit.html('cap-dialog-all', { n_in: s.inApp, n_all: all, ...Object.fromEntries(Object.entries(CN).map(([k, v]) => ['n_' + k, v])), children: body })}</div></div><div class="cur">${CURSOR}</div>`;
+      const ta = f.querySelector('.cp textarea'); if (ta) ta.placeholder = 'Ask Starty to build or change anything…';
+      S(f.querySelector('[data-slot=dialog-content]'), { height: '100%', maxHeight: 'none', width: '100%' });
+      s.btn = [...f.querySelectorAll('.cp button')].find(b => /Capabilities/.test(b.textContent)) || f.querySelector('.cp button');
+      s.target = f.querySelector('[data-target] [data-m=idle] button') || f.querySelector('[data-target]'); s.target.dataset.pressTarget = '1';
+      s.nav = f.querySelector('nav a'); s.count = s.nav && s.nav.lastElementChild;
+    },
+    render(f, lt, d, p, s) {
+      const k = Timing.caps(p), o = tween(lt, k.open, 0.18, M.bezier(0.16, 1, 0.3, 1)), cur = f.querySelector('.cur'); // DialogContent: zoom-in-98, 180 ms
+      S(f.querySelector('.dim'), { opacity: tween(lt, k.open, 0.1) }); S(f.querySelector('.cap'), { transform: `scale(${0.98 + 0.02 * o})`, opacity: o, visibility: lt >= k.open ? 'visible' : 'hidden' });
+      S(f.querySelector('.cp'), { visibility: lt < k.open + 0.2 ? 'visible' : 'hidden' }); // covered by the dialog once it is open
+      f.querySelectorAll('[data-r]').forEach(r => land(r, lt, k.land(+r.dataset.r)));
+      const m = lt >= k.added ? 'added' : lt >= k.pending ? 'pending' : 'idle';
+      swap(f.querySelector('[data-target]'), m, m === 'added' ? 'pending' : m === 'pending' ? 'idle' : null, m === 'added' ? k.added : k.pending, lt);
+      if (!s.tb) s.tb = rel(s.btn, f);
+      if (lt < k.t0) { const c = click(cur, s.tb, lt, k.c0, { x: W * 0.8, y: H * 0.95 }); S(s.btn, { transform: `scale(${c.press ? 0.94 : 1})` }); }
+      else { if (!s.tr) s.tr = rel(s.target, f); const c = click(cur, s.tr, lt, k.t0, { x: s.tb.x + s.tb.w * 0.55, y: s.tb.y + s.tb.h * 0.55 }); S(s.target, { transform: `scale(${c.press ? 0.94 : 1})` }); }
+      S(cur, { opacity: lt >= k.c0 && lt < k.pending + 0.6 ? 1 : 0 }); s.pressAt = k.press + 0.07;
+      if (s.count) { const b = tween(lt, k.bump, 0.3, ease.out); s.count.textContent = lt >= k.bump ? s.inApp + 1 : s.inApp;
+        S(s.count, { display: 'inline-block', transform: `scale(${1 + 0.35 * Math.sin(Math.PI * b)})`, color: lt >= k.bump && b < 1 ? 'var(--foreground)' : '' }); }
+      if (!s.focus) { const row = f.querySelector('[data-target]'); s.focus = [{ t: 0, el: s.btn, z: V ? 1.3 : 1.4 }, { t: k.open - 0.1, el: f.querySelector('.cap'), z: 1 },
+        { t: k.t0 - 0.3, el: row.closest('section') || row, z: V ? 1.4 : 1.45 }]; } // "In your app" stays in this frame for the count-up
+    },
+    key: (d, p) => Timing.caps(p).added + 0.2,
+  };
   T.phone = { // the mobile app (kits/starty/mobile, from starty-mobile's tokens and copy): a whole phone screen; the ask typed and
     // tapped, steps tick (lime check), rows land, numbers count, the late element (sheet, preview card) arrives. Phone motion is
     // the app's: rows land on the arrival curve, state changes crossfade (Timing.SWAP), the tap is a pressed ring, never a cursor.
@@ -515,7 +570,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     },
     key: d => d - 0.3,
   };
-  const HZ = { title: 34, prompt: 30, macro: 0, plan: 22, setup: 22, table: 22, page: 18, support: 24, count: 34, tabs: 30, app: 26, bento: 20, agent: 30, kinetic: 30, lockup: 62, line: 30, punch: 0, chapter: 34, focus: 20, marquee: 30, phone: 30, publish: 22 };
+  const HZ = { caps: 22, title: 34, prompt: 30, macro: 0, plan: 22, setup: 22, table: 22, page: 18, support: 24, count: 34, tabs: 30, app: 26, bento: 20, agent: 30, kinetic: 30, lockup: 62, line: 30, punch: 0, chapter: 34, focus: 20, marquee: 30, phone: 30, publish: 22 };
 
   // ── assemble ─────────────────────────────────────────────────────────────────────────
   document.body.innerHTML = `<div id="stage"><div id="hz"></div>${F.shots.map(() => '<div class="shot"><div class="f"></div></div>').join('')}<i class="mk" id="dev"></i><div id="cap"></div></div>`;

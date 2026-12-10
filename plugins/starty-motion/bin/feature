@@ -73,6 +73,7 @@ export function plan(lines, feats, platform) {
     const f = feats.find(f => score(f, s) > 0 && !used.has('hero:' + f.id));
     if (i === 0) { out.push({ id: 'hook', type: 'line', text: clip(s, 80), key: keyWord(s), pace: 'calm', size: 7, vo: vo(s) }); return; }
     if (ASK.test(s) && !used.has('ask')) { used.add('ask');
+      if (!mob && hero(main)?.type === 'caps' && !used.has('hero:' + main.id)) { used.add('hero:' + main.id); out.push({ id: main.id, ...hero(main), vo: vo(s), in: 'blur' }); return; } // the dialog is the ask
       out.push(mob ? { id: 'ask', type: 'phone', screen: 'chat', ask: main.ask, vo: vo(s), in: 'blur' }
         : { id: 'ask', type: 'prompt', surface: 'home', greeting: 'What\'s next, Maya?', text: main.ask, vo: vo(s), in: 'blur' }, ...(mob ? [] : [{ id: 'press', type: 'macro' }])); return; }
     const process = ['publish', 'setup'].includes(hero(main)?.type); // its own UI is the process: no separate plan
