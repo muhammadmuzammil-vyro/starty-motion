@@ -15,7 +15,7 @@
 .mph *{box-sizing:border-box}
 .mph .mi{display:inline-block;width:24px;height:24px;background:currentColor;flex:none}
 /* status bar + top bar (appBar 52 on iOS) */
-.mph .sb{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 34px 0 40px;font:600 17px/22px G,sans-serif}
+.mph .sb{position:relative;z-index:4;height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 34px 0 40px;font:600 17px/22px G,sans-serif}
 .mph .sb i{display:inline-block;width:26px;height:12px;border-radius:4px;border:1.5px solid currentColor;opacity:.9}
 .mph .isl{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:5}
 .mph .tb{height:60px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;position:relative}

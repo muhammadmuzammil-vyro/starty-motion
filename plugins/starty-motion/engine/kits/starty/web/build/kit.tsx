@@ -152,6 +152,68 @@ import { STICKY_CARD_FOOTER_TOUCH_CLASSES } from '@/modules/workspace/modules/st
 import { ClarifyAskingLine } from '@/modules/workspace/modules/starty/components/clarify-asking-line';
 import { ClarifyAnswerLine } from '@/modules/workspace/modules/starty/components/clarify-answer-line';
 import clrCardSrc from '@/modules/workspace/modules/starty/components/clarify-card/index.tsx?raw';
+import { UnreadBadge as NtfUnreadBadge } from '@/modules/core/components/notifications-bell/components/unread-badge';
+import { ActivityRow } from '@/modules/core/components/notifications-bell/components/activity-panel/components/activity-row';
+import { ActivityStatTiles } from '@/modules/core/components/notifications-bell/components/activity-panel/components/activity-stat-tiles';
+import { ActivityFeedSkeleton } from '@/modules/core/components/notifications-bell/components/activity-panel/components/activity-feed-skeleton';
+import { ACTIVITY_TABS, ACTIVITY_EMPTY_COPY } from '@/modules/core/components/notifications-bell/components/activity-panel/constants/activity-tabs';
+import { NotificationItem } from '@/modules/settings/layouts/settings-layout/components/app-nav/components/notifications-popover/components/notification-item';
+import { NotificationsEmpty } from '@/modules/settings/layouts/settings-layout/components/app-nav/components/notifications-popover/components/notifications-empty';
+import { NOTIFICATIONS_COPY } from '@/modules/settings/layouts/settings-layout/components/app-nav/components/notifications-popover/constants';
+import { Switch } from '@repo/ui/components/base/switch';
+import { ArrowRight, Bell } from 'lucide-react';
+import ntfBellSrc from '@/modules/core/components/notifications-bell/index.tsx?raw';
+import ntfPanelSrc from '@/modules/core/components/notifications-bell/components/activity-panel/index.tsx?raw';
+import ntfFeedSrc from '@/modules/core/components/notifications-bell/components/activity-panel/components/activity-feed/index.tsx?raw';
+import ntfFootSrc from '@/modules/core/components/notifications-bell/components/activity-panel/components/activity-footer/index.tsx?raw';
+import ntfInboxSrc from '@/modules/settings/layouts/settings-layout/components/app-nav/components/notifications-popover/index.tsx?raw';
+import ntfPopoverSrc from '../../../../packages/ui/src/components/base/popover/index.tsx?raw';
+import { buttonVariants } from '@repo/ui/components/base/button';
+import { BusinessState } from '@/modules/home/components/operator-home/components/your-businesses/components/business-state';
+import { SpotlightSiteLine } from '@/modules/home/components/operator-home/components/your-businesses/components/business-spotlight/components/spotlight-site-line';
+import { SpotlightLaunchSteps } from '@/modules/home/components/operator-home/components/your-businesses/components/business-spotlight/components/spotlight-launch-steps';
+import { SpotlightSignalList } from '@/modules/home/components/operator-home/components/your-businesses/components/business-spotlight/components/spotlight-signal-list';
+import { SpotlightFooter } from '@/modules/home/components/operator-home/components/your-businesses/components/business-spotlight/components/spotlight-footer';
+import { LIVE_STATE_SENTENCES } from '@/modules/home/components/operator-home/components/your-businesses/constants/live-state-sentences';
+import { formatRelativeTime } from '@/modules/core/utils/format-relative-time';
+import bizMenuSrc from '@/modules/home/components/operator-home/components/your-businesses/components/business-actions-menu/index.tsx?raw';
+import { OutOfCreditsPlans } from '@/modules/core/components/out-of-credits-plans';
+import { OutOfCreditsPlanRow } from '@/modules/core/components/out-of-credits-plans/components/out-of-credits-plan-row';
+import { OUT_OF_CREDITS_COPY } from '@/modules/core/constants/payment/out-of-credits-copy';
+import { PURCHASE_BUTTON_TOUCH_CLASSES } from '@/modules/core/constants/payment/purchase-button-touch-classes';
+import { CreditsIcon } from '@/modules/core/icons/credits-icon';
+import { IconTile } from '@/modules/workspace/components/icon-tile';
+import { HELD_MESSAGE_SENT_TOAST } from '@/modules/workspace/layouts/workspace-layout/components/held-starty-message-sender/hooks/use-send-held-starty-message/constants';
+import { ActivatingBody } from '@/modules/checkout-success/components/activating-body';
+import { ActiveBody } from '@/modules/checkout-success/components/active-body';
+import { CircleCheckIcon } from 'lucide-react';
+import bilCardSrc from '@/modules/workspace/modules/starty/components/out-of-credits-card/index.tsx?raw';
+import bilToastSrc from '../../../../packages/ui/src/components/base/toast/index.tsx?raw';
+import { RadioGroup as SetRadioGroup, RadioGroupItem as SetRadioItem } from '@repo/ui/components/base/radio-group';
+import { Field as SetField, FieldDescription as SetFieldDesc, FieldGroup as SetFieldGroup, FieldLabel as SetFieldLabel } from '@repo/ui/components/base/field';
+import { StartyLogo as SetStartyLogo } from '@/modules/core/components/starty-logo';
+import { UserAvatar as SetUserAvatar } from '@/modules/core/components/user-avatar';
+import { THEME_OPTIONS as SET_THEME_OPTIONS } from '@/modules/core/constants/theme';
+import { SettingsPageHeader as SetPageHeader } from '@/modules/settings/components/settings-page-header';
+import { SettingsSection as SetSection } from '@/modules/settings/components/settings-section';
+import { SETTINGS_COPY as SET_COPY, TOUCH_FIELD_CLASS as SET_TOUCH_FIELD, TOUCH_SUBMIT_CLASS as SET_TOUCH_SUBMIT, TOUCH_BUTTON_CLASS as SET_TOUCH_BUTTON } from '@/modules/settings/constants';
+import { SETTINGS_NAV_ITEMS as SET_NAV_ITEMS, SETTINGS_NAV_LABEL as SET_NAV_LABEL } from '@/modules/settings/layouts/settings-layout/components/settings-nav/constants';
+import { APP_CONTAINER_CLASS as SET_APP_CONTAINER } from '@/modules/settings/layouts/settings-layout/components/app-nav/constants';
+import { APPEARANCE_PAGE_COPY as SET_APPEARANCE_COPY } from '@/modules/settings/usecases/appearance-page/constants';
+import { ThemePreview as SetThemePreview } from '@/modules/settings/usecases/appearance-page/components/theme-options/components/theme-preview';
+import { ACCOUNT_PAGE_COPY as SET_ACCOUNT_COPY } from '@/modules/settings/usecases/account-page/constants';
+import { PROFILE_COPY as SET_PROFILE_COPY } from '@/modules/settings/usecases/account-page/components/profile-section/constants';
+import { ArrowLeftIcon as SetArrowLeft, BellIcon as SetBell, CircleCheckIcon as SetCircleCheck, XIcon as SetX } from 'lucide-react';
+import setLayoutSrc from '@/modules/settings/layouts/settings-layout/index.tsx?raw';
+import setNavSrc from '@/modules/settings/layouts/settings-layout/components/settings-nav/index.tsx?raw';
+import setBackSrc from '@/modules/settings/layouts/settings-layout/components/settings-back-link/index.tsx?raw';
+import setAppNavSrc from '@/modules/settings/layouts/settings-layout/components/app-nav/index.tsx?raw';
+import setBellSrc from '@/modules/settings/layouts/settings-layout/components/app-nav/components/notifications-popover/index.tsx?raw';
+import setUserMenuSrc from '@/modules/core/components/user-menu/index.tsx?raw';
+import setOptionsSrc from '@/modules/settings/usecases/appearance-page/components/theme-options/index.tsx?raw';
+import setProfileSrc from '@/modules/settings/usecases/account-page/components/profile-section/index.tsx?raw';
+import setPhotoSrc from '@/modules/settings/usecases/account-page/components/profile-section/components/profile-photo/index.tsx?raw';
+import setToastSrc from '../../../../packages/ui/src/components/base/toast/index.tsx?raw';
 const konst = (src: string, name: string) => (src.match(new RegExp(`const ${name}\\s*=\\s*'([^']*)'`)) || [])[1] ?? '';
 const TRACK = konst(segSrc, 'TRACK_CLASSES');
 const noop = () => {};
@@ -881,6 +943,409 @@ out['clr-option-check-off-hover'] = clrHover(out['clr-option-check-off']);
 // trace lines: "Asking you a question" while the card is up; the answered question (collapsed) once sent
 part('clr-asking-line', () => <ClarifyAskingLine />);
 part('clr-answer-line', () => <ClarifyAnswerLine questions={[{ id: 'q', question: '{{question}}', options: ['a'], multiple: false }]} answers={{ '{{question}}': ['a'] }} />);
+
+// ── notifications (parts written from starty-web source, see LEARNINGS) ──
+// ── notifications (parts written from starty-web source, see LEARNINGS) ──
+// ── Notifications: the workspace top bar's bell (NotificationsBell, workspace variant) and its Activity popover.
+// The bell/popover/footer are base-ui + query bound, so they are rebuilt from the class strings in their sources; UnreadBadge,
+// UnderlineTabs, ActivityRow, ActivityStatTiles, the skeleton, Switch and the settings inbox's item/empty are the real components. ──
+const N = (src: string, re: RegExp) => { const v = q1(src, re); if (!v) errors['ntf-classes'] = `${errors['ntf-classes'] ?? ''} ${re}`; return v; };
+const NTF_BTN = cn(N(ntfBellSrc, /cn\(\s*'(relative flex flex-none[^']+)'/), N(ntfBellSrc, /'(size-8 phone:size-10)': variant === 'workspace'/));
+// badge = the real UnreadBadge (key={count} remounts it: zoom-in-60 + fade-in, 200ms ease-out). open = data-popup-open (bg-muted) + ring-muted
+for (const [sfx, badge, open] of [['', true, false], ['-open', true, true], ['-clear', false, false], ['-clear-open', false, true]] as const)
+  part(`ntf-bell${sfx}`, () => (
+    <button type="button" aria-label={badge ? 'Notifications, {{n}} unread' : 'Notifications'} data-popup-open={open ? '' : undefined} className={NTF_BTN}>
+      <Bell aria-hidden className="size-5" strokeWidth={1.75} />
+      {badge && <NtfUnreadBadge count={'{{n}}' as never} variant="workspace" isOpen={open} />}
+    </button>
+  ));
+
+// Popover: PopoverContent's own surface + the bell's className; positioning and the data-open/closed animation classes are
+// stripped (the film places it and plays the open motion: duration-100, fade-in-0 + zoom-in-95 + slide-in-from-top-2, from the top-right)
+const NTF_POP = cn(N(ntfPopoverSrc, /data-slot="popover-content"[\s\S]*?cn\(\s*'([^']+)'/), N(ntfBellSrc, /showCloseButton\s*className="([^"]+)"/))
+  .split(/\s+/).filter(c => !/^(z-50|data-(open|closed):.*|data-\[side=(?!bottom).*|duration-100)$/.test(c)).join(' ');
+const NTF_TITLE = cn(N(ntfPopoverSrc, /data-slot="popover-title"[\s\S]*?cn\('([^']+)'/), N(ntfPanelSrc, /<ResponsivePopoverTitle className="([^"]+)"/));
+const NTF_TABS_CLS = N(ntfPanelSrc, /items=\{ACTIVITY_TABS\}\s*className="([^"]+)"/);
+const NTF_FEED = N(ntfFeedSrc, /cn\(\s*'(flex flex-col gap-3\.5[^']+)'/);
+const NTF_UL = N(ntfFeedSrc, /cn\(\s*'(-mt-1 flex flex-col[^']+)'/);
+const NTF_EMPTY = N(ntfFeedSrc, /<p className="([^"]+)">/);
+// {{children}} = ntf-stats (optional) + ntf-feed / ntf-empty-* / ntf-skeleton, then ntf-footer. One part per selected tab.
+for (const { value: sel } of ACTIVITY_TABS)
+  part(`ntf-panel-${sel}`, () => (
+    <div role="dialog" data-slot="popover-content" data-side="bottom" data-align="end" className={NTF_POP}>
+      <h2 data-slot="popover-title" className={NTF_TITLE}>Activity</h2>
+      <UnderlineTabs aria-label="Show" size="sm" value={sel} onValueChange={noop} items={ACTIVITY_TABS} className={NTF_TABS_CLS} />
+      {'{{children}}'}
+    </div>
+  ));
+// feed body: {{children}} = ntf-row-* items. stale = opacity-60 while a newly picked tab's results load (useDeferredValue)
+for (const stale of [false, true])
+  part(`ntf-feed${stale ? '-stale' : ''}`, () => <div className={cn(NTF_FEED, stale && 'opacity-60')}><ul aria-label="Latest activity" className={NTF_UL}>{'{{children}}'}</ul></div>);
+for (const { value } of ACTIVITY_TABS)
+  part(`ntf-empty-${value}`, () => <div className={NTF_FEED}><p className={NTF_EMPTY}>{ACTIVITY_EMPTY_COPY[value]}</p></div>);
+part('ntf-skeleton', () => <ActivityFeedSkeleton />);
+// stat tiles above the feed (sales today / sign-ups today / using it now); numbers as sentinels swapped for slots
+tplSub('ntf-stats', () => <ActivityStatTiles summary={{ salesToday: 987651, signupsToday: 987652, usingNow: 987653 }} />,
+  [['987,651', '{{sales}}'], ['987,652', '{{signups}}'], ['987,653', '{{using}}']]);
+
+// Rows: the real ActivityRow (Link shimmed to <a>); sale = brand tile + amount column, the rest muted tile + time only.
+// time renders via formatRelativeTime compact (now / 4m / 2h / 3d); a fixed old date's "Jan 1" is swapped for {{time}}
+const ntfEvent = (type: 'sale' | 'signup' | 'signups' | 'lead') => ({ id: 'e', type, businessId: 'b', projectId: 'p', businessName: '', personId: 'x', count: null,
+  title: '{{title}}', subtitle: '{{subtitle}}', amount: type === 'sale' ? { value: 987654, currency: 'USD' } : null, occurredAt: '2001-01-01T12:00:00' }) as never;
+for (const type of ['sale', 'signup', 'signups', 'lead'] as const)
+  tplSub(`ntf-row-${type}`, () => withRouter(<ActivityRow event={ntfEvent(type)} onNavigate={noop} />), [['$987,654', '{{amount}}'], ['>Jan 1<', '>{{time}}<']]);
+for (const type of ['sale', 'signup', 'signups', 'lead'] as const) {
+  // hover = the link's own hover:bg-muted applied (the cursor resting on a row)
+  out[`ntf-row-${type}-hover`] = (out[`ntf-row-${type}`] ?? '').replace('hover:bg-muted', 'hover:bg-muted bg-muted');
+}
+
+// Footer: "See all activity →" (shown while more pages exist) + "Sale sound · {name}" switch (real Switch)
+const NTF_FOOT = N(ntfFootSrc, /<div className="(flex flex-wrap items-center justify-between[^"]+)"/);
+const NTF_MORE = N(ntfFootSrc, /className="(flex items-center gap-1\.5 rounded-sm[^"]+)"/);
+const NTF_SOUND = N(ntfFootSrc, /<div className="(ml-auto flex items-center gap-2\.5)"/);
+const NTF_SOUND_LBL = N(ntfFootSrc, /className="(text-\[13px\]\/normal text-foreground\/70)"/);
+const NTF_SWITCH = N(ntfFootSrc, /onCheckedChange=\{handleSaleSoundChange\}\s*className="([^"]+)"/);
+for (const [sfx, more] of [['', true], ['-end', false]] as const)
+  part(`ntf-footer${sfx}`, () => (
+    <div className={NTF_FOOT}>
+      {more && <button type="button" className={NTF_MORE}>See all activity<ArrowRight aria-hidden className="size-3.5" strokeWidth={1.75} /></button>}
+      <div className={NTF_SOUND}><span className={NTF_SOUND_LBL}>Sale sound · {'{{sound}}'}</span>
+        <Switch aria-label="Sale sound" checked onCheckedChange={noop} className={NTF_SWITCH} /></div>
+    </div>
+  ));
+
+// Settings app-nav inbox (NotificationsPopover): the only place with "Mark all as read". Its feed is stubbed empty in the product.
+const NTF_INBOX_POP = cn(N(ntfPopoverSrc, /data-slot="popover-content"[\s\S]*?cn\(\s*'([^']+)'/), N(ntfInboxSrc, /showCloseButton\s*className="([^"]+)"/))
+  .split(/\s+/).filter(c => !/^(z-50|data-(open|closed):.*|data-\[side=(?!bottom).*|duration-100)$/.test(c)).join(' ');
+const NTF_INBOX_HEAD = N(ntfInboxSrc, /<div className="(flex items-center justify-between gap-3 px-2[^"]+)"/);
+const NTF_INBOX_TITLE = cn(N(ntfPopoverSrc, /data-slot="popover-title"[\s\S]*?cn\('([^']+)'/), N(ntfInboxSrc, /<ResponsivePopoverTitle className="([^"]+)"/));
+const NTF_INBOX_MARK = N(ntfInboxSrc, /size="sm"\s*className="(-mr-1[^"]+)"/);
+const NTF_INBOX_UL = N(ntfInboxSrc, /<ul className="([^"]+)"/);
+for (const [sfx, unread] of [['', true], ['-read', false]] as const)
+  part(`ntf-inbox${sfx}`, () => (
+    <div role="dialog" data-slot="popover-content" data-side="bottom" data-align="end" className={NTF_INBOX_POP}>
+      <div className={NTF_INBOX_HEAD}><h2 data-slot="popover-title" className={NTF_INBOX_TITLE}>{NOTIFICATIONS_COPY.title}</h2>
+        {unread && <Button variant="ghost" size="sm" className={NTF_INBOX_MARK}>{NOTIFICATIONS_COPY.markAllRead}</Button>}</div>
+      {'{{children}}'}
+    </div>
+  ));
+part('ntf-inbox-list', () => <ul className={NTF_INBOX_UL}>{'{{children}}'}</ul>);
+for (const unread of [true, false])
+  tplSub(`ntf-inbox-item${unread ? '' : '-read'}`, () => <NotificationItem notification={{ id: 'n', title: '{{title}}', body: '{{body}}', createdAt: '2001-01-01T12:00:00' }} isUnread={unread} onSelect={noop} />, [['>Jan 1<', '>{{time}}<']]);
+part('ntf-inbox-empty', () => <NotificationsEmpty />);
+
+// ── businesses (parts written from starty-web source, see LEARNINGS) ──
+// ── businesses (parts written from starty-web source, see LEARNINGS) ──
+// ── Home "Your businesses": section (title + count, {{children}} = biz-spotlight-* then biz-grid), tiles in every row state
+// (real BusinessThumbnail + BusinessState), the spotlight (real SpotlightPreview / BusinessFavicon / SpotlightSiteLine /
+// SpotlightLaunchSteps / SpotlightSignalList / SpotlightFooter). Section, tile shell, spotlight shell and the ⋯ menu trigger
+// are hook/base-ui bound, so they are rebuilt from the class strings in their source files (tplBizSrc/tplTileSrc/tplSpotSrc).
+const BIZ_REL_AT = new Date(Date.now() - 3 * 60_000).toISOString(); // sentinel time; its rendered phrase becomes a slot
+const BIZ_REL = formatRelativeTime(BIZ_REL_AT, { capitalize: false });
+const bizOf = (status: 'draft' | 'live' | 'suspended') => ({ id: 'b', slug: 'b', name: '{{name}}', icon: { kind: 'letter', letter: '{{letter}}' },
+  status, domain: '{{host}}', updatedAt: BIZ_REL_AT }) as never;
+const bizMore = (
+  <Button variant="ghost" size="icon" aria-label="More for {{name}}" className={q1(bizMenuSrc, /className="(relative flex-none[^"]+)"/)}>
+    <Ellipsis />
+  </Button>
+);
+const BIZ_SECTION = tplCls(tplBizSrc);
+part('biz-section', () => (
+  <section id="your-businesses" aria-labelledby="home-businesses" className={BIZ_SECTION[0]}>
+    <div className={BIZ_SECTION[1]}><h2 id="home-businesses" className={BIZ_SECTION[2]}>Your businesses</h2><span className={BIZ_SECTION[3]}>{'{{count}}'}</span></div>
+    {'{{children}}'}
+  </section>
+));
+part('biz-grid', () => <ul aria-label="More businesses" className={BIZ_SECTION[4]}>{'{{children}}'}</ul>);
+part('biz-show-all', () => <Button variant="outline" aria-expanded={false} className={q1(tplBizSrc, /className="(self-center[^"]+)"/)}>{'Show all {{count}} businesses'}</Button>);
+
+// Tile: <li> + thumbnail (letter tile) + name link + BusinessState sentence + ⋯ trigger. Slots: name, letter, plus per state below.
+type BizTileStatus = Parameters<typeof BusinessState>[0]['state']['status'];
+const BIZ_TILES: [string, BizTileStatus, number, number][] = [
+  ['draft', { kind: 'draft', editedAt: BIZ_REL_AT, forkedFrom: null }, 0, 0], // "Not published yet · edited {{edited}}"
+  ['forked', { kind: 'draft', editedAt: BIZ_REL_AT, forkedFrom: '{{source}}' }, 0, 0],
+  ['building', { kind: 'working', isLive: false }, 0, 0], // "Starty is building it" (Starty mark instead of the dot)
+  ['working', { kind: 'working', isLive: true }, 0, 0], // "Starty is working on it"
+  ...Object.keys(LIVE_STATE_SENTENCES).map(id => [`live-${id}`, { kind: 'live', sentenceId: id }, 0, 0] as [string, BizTileStatus, number, number]),
+  ['needs-you', { kind: 'needs-you' }, 9797, 9898], // "{{tickets}} support tickets and {{people}} people need you"
+  ['suspended', { kind: 'suspended', isStartyWorking: false }, 0, 0],
+  ['suspended-working', { kind: 'suspended', isStartyWorking: true }, 0, 0],
+];
+const TILE = tplCls(tplTileSrc);
+for (const [id, status, tickets, people] of BIZ_TILES)
+  tplSub(`biz-tile-${id}`, () => (
+    <li className={cn(q1(tplTileSrc, /'(relative flex min-w-0 flex-col[^']+)'/), q1(tplTileSrc, /'(has-\[a:hover\][^']+)'/))}>
+      <div className={TILE[0]}>
+        <BusinessThumbnail business={bizOf('draft')} thumbnailUrl={null} />
+        <span className={TILE[1]}>
+          <a className={TILE.find(c => c.includes('after:absolute'))}>{'{{name}}'}</a>
+          <BusinessState projectId="b" state={{ status, tickets, people }} />
+        </span>
+        {bizMore}
+      </div>
+    </li>
+  ), [[BIZ_REL, '{{edited}}'], ['9797', '{{tickets}}'], ['9898', '{{people}}']]);
+
+// Spotlight shell per site status: preview (letter screen, address bar = {{host}}), favicon + name + Open + ⋯, site line
+// (draft: "Not published · {{host}}" + Preview badge; live: "Live · {{host}} ↗"; suspended), then {{children}} =
+// biz-launch-steps (only while not launched) + biz-signals + biz-footer-*.
+const SPOT = tplCls(tplSpotSrc);
+for (const status of ['draft', 'live', 'suspended'] as const)
+  part(`biz-spotlight-${status}`, () => {
+    const biz = bizOf(status);
+    const siteLink = status === 'draft' ? { kind: 'preview', href: 'https://{{host}}', hostname: '{{host}}' } as const : { kind: 'live', href: 'https://{{host}}', hostname: '{{host}}' } as const;
+    return withRouter(
+      <article className={SPOT[0]}>
+        <SpotlightPreview business={biz} thumbnailUrl={null} faviconUrl={null} siteLink={siteLink} forkState={null} />
+        <div className={SPOT[1]}>
+          <div className={SPOT[2]}>
+            <div className={SPOT[3]}>
+              <div className={SPOT[4]}><BusinessFavicon business={biz} faviconUrl={null} size="md" /><h3 className={SPOT[5]}>{'{{name}}'}</h3></div>
+              <div className={SPOT[6]}>
+                <a aria-label="Open {{name}}" className={buttonVariants({ className: q1(tplSpotSrc, /className:\s*'([^']+)'/) })}>Open</a>
+                {bizMore}
+              </div>
+            </div>
+            <SpotlightSiteLine status={status} siteLink={siteLink} isLoading={false} />
+          </div>
+          {'{{children}}'}
+        </div>
+      </article>
+    );
+  });
+
+// Launch steps: "Launch steps · {{done}} of {{total}} ›" + {{children}} = biz-step-done / biz-step-todo chips (label slot).
+// Product steps in order: Payments, Emails, Live site. The block disappears once all are done and the site is live.
+const bizSteps = (steps: { id: string; label: string; status: string }[]) =>
+  r(<SpotlightLaunchSteps projectId="b" steps={steps as never} doneCount={'{{done}}' as never} totalCount={'{{total}}' as never} isAnswered />);
+const BIZ_CHIPS = '<span class="flex flex-wrap gap-2">';
+try {
+  out['biz-launch-steps'] = bizSteps([]).replace(`${BIZ_CHIPS}</span>`, `${BIZ_CHIPS}{{children}}</span>`);
+  for (const s of ['done', 'todo']) out[`biz-step-${s}`] = bizSteps([{ id: 'site', label: '{{label}}', status: s }]).split(BIZ_CHIPS)[1].replace(/<\/span><\/a>$/, '');
+} catch (e) { errors['biz-launch-steps'] = String((e as Error).message).slice(0, 300); }
+
+// Signal list ("what's next" rows under the spotlight header): shell + one row per signal kind, product copy baked in.
+// Product order: suspended, working, tickets, people, revenue | live sentence, publish, fork; max 4, last = "Ask Starty for the next change".
+const BIZ_SIGNALS: [string, string, boolean, string | null, string, string, string][] = [
+  ['suspended', 'suspended', true, null, 'Site suspended. Open it to see why.', 'Build', 'build'],
+  ['working', 'starty', false, null, '{{text}}', 'Build', 'build'], // Starty is building it | Starty is working on it
+  ['tickets', 'support', true, '{{lead}}', '{{text}}', 'Support', 'support'], // lead "2 support tickets", text "need you"
+  ['people', 'users', true, '{{lead}}', '{{text}}', 'Users', 'users'], // lead "3 people", text "need a follow-up"
+  ['revenue', 'revenue', false, '{{lead}}', 'in the last 30 days', 'Revenue', 'revenue'], // lead "$2,394"
+  ['live', 'live', false, null, '{{text}}', 'Revenue', 'revenue'], // a LIVE_STATE_SENTENCES value
+  ['publish', 'publish', false, null, 'Publish it so people can sign up', 'Publish', 'publish'],
+  ['fork', 'fork', false, null, 'Forked from {{source}}', 'Build', 'build'],
+  ['next', 'starty', false, null, 'Ask Starty for the next change', 'Build', 'build'],
+];
+try {
+  out['biz-signals'] = r(<SpotlightSignalList projectId="b" signals={[]} />).replace(/><\/ul>$/, '>{{children}}</ul>');
+  for (const [id, icon, isWarning, lead, text, destination, target] of BIZ_SIGNALS)
+    out[`biz-signal-${id}`] = r(<SpotlightSignalList projectId="b" signals={[{ id, icon, isWarning, lead, text, destination, target } as never]} />).replace(/^<ul[^>]*>|<\/ul>$/g, '');
+} catch (e) { errors['biz-signals'] = String((e as Error).message).slice(0, 300); }
+
+// Footer: "Last change · {{change}} · {{when}}" (history icon) or, with no version yet, "Edited {{when}}"
+tplSub('biz-footer-change', () => <SpotlightFooter projectId="b" lastChange={{ title: '{{change}}', isFork: false, createdAt: BIZ_REL_AT }} editedAt={BIZ_REL_AT} />, [[BIZ_REL, '{{when}}']]);
+tplSub('biz-footer-edited', () => <SpotlightFooter projectId="b" lastChange={null} editedAt={BIZ_REL_AT} />, [[BIZ_REL, '{{when}}']]);
+
+// ── billing (parts written from starty-web source, see LEARNINGS) ──
+// ── billing (parts written from starty-web source, see LEARNINGS) ──
+// ── Billing: Starty's "You're out of credits" card in the chat (OutOfCreditsCard is hook/store-bound, so its shell is rebuilt
+// from the classes in its source; the plan picker (OutOfCreditsPlans: credits Select + plan radio rows), IconTile, CreditsIcon
+// and the buttons are the real components). PlanPurchaseButton is query/router-bound: rebuilt as its own Button + Spinner.
+// Then the held message sends with the success toast (base-ui Toast, rebuilt from the toast source's classes), and the
+// checkout-success page bodies (real ActivatingBody / ActiveBody). ──
+const BIL_SHELL = q1(bilCardSrc, /data-starty-out-of-credits-card[\s\S]*?className="([^"]+)"/);
+const BIL_HEAD = q1(bilCardSrc, /<div className="(flex items-center gap-2\.5)">/);
+const BIL_TITLE = q1(bilCardSrc, /<h2 id=\{card\.titleId\} className="([^"]+)"/);
+const BIL_DESC = q1(bilCardSrc, /<p className="([^"]+)">\{card\.description\}/);
+const BIL_ACTS = q1(bilCardSrc, /<div className="(flex flex-wrap items-center justify-end gap-2)">/);
+// plan picker: the real OutOfCreditsPlans with an empty row list; the rows go in {{children}} (bil-plan-row-*)
+const bilPlans = () => r(<OutOfCreditsPlans offer={{ isLoading: false, creditsLabelId: 'bil-credits', radioName: 'bil-plan', creditsValue: 'c',
+  creditsItems: [{ value: 'c', label: '{{credits}}' }], rows: [], selectCredits: noop } as never} />).replace('</fieldset>', '{{children}}</fieldset>');
+// Upgrade: idle = brand, enabled; pending = checkout redirecting (Spinner inline-start, disabled)
+const bilUpgrade = (pending: boolean) => (
+  <Button variant="brand" size="lg" disabled={pending} className={PURCHASE_BUTTON_TOUCH_CLASSES}>{pending && <Spinner data-icon="inline-start" />}{OUT_OF_CREDITS_COPY.upgrade}</Button>
+);
+// free user: Not now + Upgrade (Buy credits only shows for paid plans)
+for (const state of ['idle', 'pending'] as const)
+  part(`bil-card-${state}`, () => (
+    <section tabIndex={-1} data-starty-out-of-credits-card className={BIL_SHELL}>
+      <div className={BIL_HEAD}><IconTile icon={CreditsIcon} tone="warning" /><h2 className={BIL_TITLE}>{OUT_OF_CREDITS_COPY.title}</h2></div>
+      <p className={BIL_DESC}>{'{{description}}'}</p>
+      {'@@BIL_PLANS@@'}
+      <div className={BIL_ACTS}>
+        <Button type="button" variant="ghost" size="lg" className={PURCHASE_BUTTON_TOUCH_CLASSES}>{OUT_OF_CREDITS_COPY.notNow}</Button>
+        {bilUpgrade(state === 'pending')}
+      </div>
+    </section>
+  ));
+for (const state of ['idle', 'pending'] as const) if (out[`bil-card-${state}`]) out[`bil-card-${state}`] = out[`bil-card-${state}`].replace('@@BIL_PLANS@@', bilPlans());
+for (const state of ['idle', 'pending'] as const) part(`bil-upgrade-${state}`, () => bilUpgrade(state === 'pending'));
+// plan rows: idle (selectable, not picked), selected (brand border + fill, radio on), current (disabled, " · Current plan")
+const bilRow = (isSelected: boolean, isSelectable = true, current = false) => (
+  <OutOfCreditsPlanRow radioName="bil-plan" row={{ tier: 'pro', name: '{{name}}', description: '{{description}}', price: '{{price}}', option: null,
+    currentPlanSuffix: current ? OUT_OF_CREDITS_COPY.currentPlanSuffix : null, isSelectable, isSelected, isHoverable: isSelectable && !isSelected, select: noop } as never} />
+);
+part('bil-plan-row-idle', () => bilRow(false));
+part('bil-plan-row-selected', () => bilRow(true));
+part('bil-plan-row-current', () => bilRow(false, false, true));
+out['bil-plan-row-hover'] = (out['bil-plan-row-idle'] ?? '').replace(/class="([^"]*)"/, (_m, c: string) =>
+  `class="${[c.replace(' border-border', ''), ...c.split(' ').filter(x => x.startsWith('hover:')).map(x => x.slice(6))].join(' ')}"`);
+
+// "Credits added. Sending your message." success toast (ToastList's markup with the Toast root's surface classes,
+// minus its absolute stacking/position vars; the viewport puts it top-16, centred, max-w-sm)
+const BIL_TOAST = q1(bilToastSrc, /'(group\/toast[^']+)'/).split(' ').filter(c => !/^(absolute|top-0|right-0|z-\[|will-change)/.test(c)).join(' ');
+const BIL_TOAST_CONTENT = q1(bilToastSrc, /data-slot="toast-content"[\s\S]*?'([^']+)'/);
+const BIL_TOAST_TITLE = q1(bilToastSrc, /data-slot="toast-title"[\s\S]*?cn\('([^']+)'/);
+const BIL_TOAST_ICON = q1(bilToastSrc, /data-slot="toast-icon"\s*className="([^"]+)"/);
+const BIL_TOAST_ROW = q1(bilToastSrc, /<div className="(flex min-w-0 flex-1 flex-wrap[^"]+)"/);
+const BIL_TOAST_COL = q1(bilToastSrc, /<div className="(flex min-w-0 flex-auto flex-col[^"]+)"/);
+const BIL_TOAST_CLOSE = q1(bilToastSrc, /data-slot="toast-close"[\s\S]*?"(relative shrink-0[^"]+)"/);
+part('bil-toast-sent', () => (
+  <div data-slot="toast" className={BIL_TOAST}>
+    <div data-slot="toast-content" className={BIL_TOAST_CONTENT}>
+      <span data-slot="toast-icon" className={BIL_TOAST_ICON}><CircleCheckIcon aria-hidden="true" /></span>
+      <div className={BIL_TOAST_ROW}><div className={BIL_TOAST_COL}><div data-slot="toast-title" className={BIL_TOAST_TITLE}>{HELD_MESSAGE_SENT_TOAST}</div></div></div>
+      <Button variant="ghost" size="icon-sm" aria-label="Close toast" className={BIL_TOAST_CLOSE}><XIcon aria-hidden="true" /></Button>
+    </div>
+  </div>
+));
+
+// Checkout success page bodies: activating (mark builds layer by layer, loops) and active ("You're on Business", credits
+// count-up, Emails/Support/Analytics chips light up, return button). Credits number is a slot (product counts up from 0).
+part('bil-activating', () => <ActivatingBody />);
+for (const n of [1, 2, 3]) part(`bil-activating-mark-${n}`, () => <BuildUpMark progress={{ builtCount: n, isIdling: false }} surface="background" size={44} />);
+part('bil-activating-mark-idle', () => <BuildUpMark progress={{ builtCount: 3, isIdling: true }} surface="background" size={44} />);
+try { out['bil-active'] = r(<ActiveBody returnLabel="{{back}}" onReturn={noop} view={{ title: '{{title}}', summary: '{{summary}}', credits: 987654,
+  openedSections: [{ key: 'emails', label: 'Emails' }, { key: 'support', label: 'Support' }, { key: 'analytics', label: 'Analytics' }], isOpenedShown: true } as never} />)
+  .replace(/(<span aria-hidden="true" class="[^"]*tabular-nums[^"]*">)[^<]*</, '$1{{credits}}<').replace('987654', '{{credits}}'); } catch (e) { errors['bil-active'] = String((e as Error).message).slice(0, 300); }
+
+// ── settings (parts written from starty-web source, see LEARNINGS) ──
+// ── settings (parts written from starty-web source, see LEARNINGS) ──
+// ── Settings: SettingsLayout (AppNav header, Back link, SettingsNav with the active item, <main> for the page), the Appearance
+// page (real SettingsPageHeader/SettingsSection/ThemePreview + base-ui RadioGroup, one variant per checked theme), the Account
+// page's Profile section (real Field/Input/Button/Spinner/UserAvatar) in its three save states, and the "Profile saved" toast.
+// Router/hook-bound pieces (layout, nav links, back link, header triggers, toast root) are rebuilt from their source classes.
+// Dark mode: the product puts class "dark" (and style color-scheme:dark) on <html>; starty.css defines the tokens on
+// `.dark` and the dark: variant as `.dark *`, so wrapping a part in an element with class="dark" flips it. ──
+const setStrs = (s: string) => [...s.matchAll(/'([^']*)'|"([^"]*)"/g)].map(m => m[1] ?? m[2]);
+const SET_ROOT = q1(setLayoutSrc, /<div className="(min-h-svh[^"]+)"/);
+const SET_BODY = q1(setLayoutSrc, /<div className="(mx-auto flex w-full max-w-5xl[^"]+)"/);
+const SET_ASIDE = q1(setLayoutSrc, /<div className="(flex shrink-0 flex-col gap-3[^"]+)"/);
+const SET_MAIN = q1(setLayoutSrc, /<main className="([^"]+)"/);
+const SET_HEADER = q1(setAppNavSrc, /<header className="([^"]+)"/);
+const SET_HEADER_ROW = q1(setAppNavSrc, /APP_CONTAINER_CLASS,\s*'([^']+)'/);
+const SET_HEADER_ACTIONS = q1(setAppNavSrc, /<div className="(flex items-center gap-2[^"]+)"/);
+const SET_BELL = q1(setBellSrc, /<Button\s+variant="ghost"\s+size="icon"\s+className="([^"]+)"/);
+const SET_AVATAR_BTN = q1(setUserMenuSrc, /<Button\s+variant="ghost"\s+size="icon"\s+className="([^"]+)"/);
+const SET_BACK = q1(setBackSrc, /className="([^"]+)"/);
+const SET_NAV = q1(setNavSrc, /className=\{cn\(\s*'([^']+)'/);
+const SET_NAV_TITLE = q1(setNavSrc, /<p className="([^"]+)"/);
+const SET_NAV_LINK = q1(setNavSrc, /<Link[\s\S]*?className="([^"]+)"/);
+const SET_SECTIONS = ['account', 'billing', 'credits', 'appearance'] as const;
+const setLayout = (active: (typeof SET_SECTIONS)[number]) => (
+  <div className={SET_ROOT}>
+    <header className={SET_HEADER}><div className={cn(SET_APP_CONTAINER, SET_HEADER_ROW)}>
+      <a aria-label="Starty home"><SetStartyLogo /></a>
+      <div className={SET_HEADER_ACTIONS}>
+        <Button variant="ghost" size="icon" className={SET_BELL} aria-label="Notifications"><SetBell className="size-5" /></Button>
+        <Button variant="ghost" size="icon" className={SET_AVATAR_BTN} aria-label="Account menu"><SetUserAvatar src={null} initials="{{initials}}" /></Button>
+      </div>
+    </div></header>
+    <div className={SET_BODY}>
+      <div className={SET_ASIDE}>
+        <a aria-label={SET_COPY.backLabel} className={SET_BACK}><SetArrowLeft className="size-4" />{SET_COPY.back}</a>
+        <nav aria-label={SET_NAV_LABEL} className={SET_NAV}>
+          <p className={SET_NAV_TITLE}>{SET_COPY.title}</p>
+          {SET_NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+            const on = label.toLowerCase() === active;
+            return <a key={to} className={SET_NAV_LINK} data-status={on ? 'active' : undefined} aria-current={on ? 'page' : undefined}><Icon className="size-4" />{label}</a>;
+          })}
+        </nav>
+      </div>
+      <main className={SET_MAIN}>{'{{children}}'}</main>
+    </div>
+  </div>
+);
+for (const s of SET_SECTIONS) part(`set-layout-${s}`, () => setLayout(s));
+
+// Appearance page: the checked option's preview gets ring-2 ring-foreground (group-has-data-checked), its radio fills primary
+const SET_OPTIONS = q1(setOptionsSrc, /className="(grid grid-cols-3[^"]+)"/);
+const SET_OPTION = q1(setOptionsSrc, /<label key=\{value\} className="([^"]+)"/);
+const SET_OPTION_LABEL = q1(setOptionsSrc, /<span className="([^"]+)"/);
+const SET_OPTION_ICON = q1(setOptionsSrc, /<Icon className="([^"]+)"/);
+for (const t of ['light', 'dark', 'system'] as const)
+  part(`set-appearance-${t}`, () => (
+    <>
+      <SetPageHeader title={SET_APPEARANCE_COPY.title} description={SET_APPEARANCE_COPY.description} />
+      <SetSection title={SET_APPEARANCE_COPY.themeTitle} description={SET_APPEARANCE_COPY.themeDescription}>
+        <SetRadioGroup value={t} onValueChange={noop} className={SET_OPTIONS}>
+          {SET_THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
+            <label key={value} className={SET_OPTION}>
+              <SetThemePreview theme={value} />
+              <span className={SET_OPTION_LABEL}><SetRadioItem value={value} aria-label={label} /><Icon className={SET_OPTION_ICON} />{label}</span>
+            </label>
+          ))}
+        </SetRadioGroup>
+      </SetSection>
+    </>
+  ));
+
+// Account page (header + Profile section). Save: disabled until the name changes → ready → pending (spinner) → toast
+const SET_PHOTO_ROW = q1(setPhotoSrc, /<div className="(flex items-center gap-4)"/);
+const SET_PHOTO_COL = q1(setPhotoSrc, /<div className="(flex min-w-0 flex-col[^"]+)"/);
+const SET_PHOTO_HINT = q1(setPhotoSrc, /<p className="([^"]+)"/);
+const SET_FORM = q1(setProfileSrc, /<form className="([^"]+)"/);
+const SET_FIELDS = q1(setProfileSrc, /<FieldGroup className="([^"]+)"/);
+const SET_SUBMIT_ROW = q1(setProfileSrc, /<div className="(flex justify-end)"/);
+for (const state of ['disabled', 'ready', 'pending'] as const)
+  part(`set-account-${state}`, () => (
+    <>
+      <SetPageHeader title={SET_ACCOUNT_COPY.title} description={SET_ACCOUNT_COPY.description} />
+      <SetSection title={SET_PROFILE_COPY.title} description={SET_PROFILE_COPY.description}>
+        <div className={SET_PHOTO_ROW}>
+          <SetUserAvatar src={null} initials="{{initials}}" className="size-16" fallbackClassName="text-lg" />
+          <div className={SET_PHOTO_COL}>
+            <Button variant="outline" size="sm" className={SET_TOUCH_BUTTON}>{SET_PROFILE_COPY.changePhoto}</Button>
+            <p className={SET_PHOTO_HINT}>{SET_PROFILE_COPY.photoHint}</p>
+          </div>
+        </div>
+        <form className={SET_FORM}>
+          <SetFieldGroup className={SET_FIELDS}>
+            <SetField><SetFieldLabel htmlFor="profile-name">{SET_PROFILE_COPY.name}</SetFieldLabel><Input id="profile-name" value="{{name}}" readOnly autoComplete="name" className={SET_TOUCH_FIELD} /></SetField>
+            <SetField><SetFieldLabel htmlFor="profile-username">{SET_PROFILE_COPY.username}</SetFieldLabel><Input id="profile-username" value="{{username}}" readOnly className={SET_TOUCH_FIELD} /></SetField>
+            <SetField><SetFieldLabel htmlFor="profile-email">{SET_PROFILE_COPY.email}</SetFieldLabel><Input id="profile-email" value="{{email}}" disabled readOnly className={SET_TOUCH_FIELD} /><SetFieldDesc>{SET_PROFILE_COPY.emailHint}</SetFieldDesc></SetField>
+          </SetFieldGroup>
+          <div className={SET_SUBMIT_ROW}>
+            <Button type="submit" disabled={state !== 'ready'} className={SET_TOUCH_SUBMIT}>{state === 'pending' && <Spinner data-icon="inline-start" />}{SET_PROFILE_COPY.save}</Button>
+          </div>
+        </form>
+      </SetSection>
+    </>
+  ));
+
+// "Profile saved": the success toast (Toaster's viewport + toast + content, classes read from packages/ui toast). It enters
+// from data-starting-style translateY(-150%) over the root's own transition (transform 200ms cubic-bezier(0.22,1,0.36,1)).
+const setCnOf = (fn: string) => cn(...setStrs(q1(setToastSrc, new RegExp(`function ${fn}\\([\\s\\S]*?cn\\(([\\s\\S]*?)className\\s*\\)`))));
+const SET_TOAST_VIEWPORT = setCnOf('ToastViewport');
+const SET_TOAST = setCnOf('Toast');
+const SET_TOAST_CONTENT = setCnOf('ToastContent');
+const SET_TOAST_TITLE = setCnOf('ToastTitle');
+const SET_TOAST_CLOSE = setCnOf('ToastClose');
+const SET_TOAST_ICON = q1(setToastSrc, /data-slot="toast-icon"\s*className="([^"]+)"/);
+const SET_TOAST_TEXT = q1(setToastSrc, /<div className="(flex min-w-0 flex-1 flex-wrap[^"]+)"/);
+const SET_TOAST_TEXT_COL = q1(setToastSrc, /<div className="(flex min-w-0 flex-auto flex-col[^"]+)"/);
+part('set-toast', () => (
+  <div data-slot="toast-viewport" className={SET_TOAST_VIEWPORT}>
+    <div data-slot="toast" data-type="success" className={SET_TOAST}>
+      <div data-slot="toast-content" className={SET_TOAST_CONTENT}>
+        <span data-slot="toast-icon" className={SET_TOAST_ICON}><SetCircleCheck aria-hidden="true" /></span>
+        <div className={SET_TOAST_TEXT}><div className={SET_TOAST_TEXT_COL}><div data-slot="toast-title" className={SET_TOAST_TITLE}>{SET_PROFILE_COPY.saved}</div></div></div>
+        <Button variant="ghost" size="icon-sm" data-slot="toast-close" aria-label="Close toast" className={SET_TOAST_CLOSE}><SetX aria-hidden="true" /></Button>
+      </div>
+    </div>
+  </div>
+));
 
 // ── Marks ────────────────────────────────────────────────────────────────────────────
 part('starty-mark', () => <StartyMarkIcon />);

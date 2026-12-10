@@ -38,7 +38,7 @@
     const rows = (p.rows || []).length || ({ analytics: 5, home: 2, preview: 3, more: 3 }[p.screen] || 0);
     const rowAt = Array.from({ length: rows }, (_, i) => tick(p, i, go + (n ? 0 : 0.1), 0.42));
     const busy = Math.max(go, ...doneAt, ...rowAt.map(t => t + 0.4), /^(analytics|revenue)$/.test(p.screen) ? go + 1.6 : 0);
-    const late = /^(plan|publish|capabilities)$/.test(p.screen) ? busy + 0.45 : null;
+    const late = /^(plan|publish|capabilities|account)$/.test(p.screen) ? busy + 0.45 : null;
     return { ty, tapAt, go, doneAt, rowAt, late, end: (late ?? busy) + 0.45 + HOLD };
   };
   const PUBLISH = ['Preparing', 'Building your app', 'Checking the build and database changes', 'Uploading', 'Updating the live database', 'Checking the new version starts', 'Going live'];
@@ -59,6 +59,10 @@
     accounts: [{ c: 'connect', set: { gm: 'busy' }, cam: 'org', z: 1.5 }, { w: 1.4, set: { gm: 'on', tabs: 'org', badge: 'off' } }, { c: 'users', set: { tabs: 'users', body: 'users' }, cam: 'dlg', z: 1.15 }],
     agents: [{ c: 'tab', set: { hd: 'connectors', body: 'conn' }, cam: 'dlg', z: 1 }, { c: 'add', set: { body: 'pick' }, cam: 'body', z: 1.25 }, { c: 'app', set: { body: 'tools' } },
       { c: 'go', set: { body: 'saving', save: 'saving' } }, { w: 1.1, set: { body: 'done', save: 'saved', gm: 'on' }, cam: 'dlg', z: 1.15 }],
+    notifications: [{ c: 'bell', set: { bell: 'open', pnl: 'all' }, cam: 'bell', z: 2.4 }, { w: 0.5, cam: 'pnl', z: 1.35 }, { c: 'sales', set: { pnl: 'sale' } }, { w: 1 }],
+    businesses: [{ w: 0.5, set: { steps: '2' }, cam: 'spot', z: 1.9 }, { w: 0.6, set: { steps: '3' } }, { w: 0.7, set: { spot: 'live' } }, { w: 0.4 }],
+    billing: [{ c: 'up', set: { card: 'pending' }, cam: 'card', z: 1.35 }, { w: 1.1, set: { card: 'off', toast: 'on', after: 'on' }, cam: 'all', z: 1.1 }, { w: 0.6 }],
+    settings: [{ c: 'dark', set: { ap: 'dark', theme: 'dark' }, cam: 'page', z: 1.3 }, { w: 1.2, cam: 'all', z: 1 }],
     clarify: [{ c: 'opt', hover: { opt: 'hi' }, set: { card: 'off', line: 'answer', after: 'on' }, cam: 'card', z: 1.4 }, { w: 1, cam: 'all', z: 1.2 }],
   };
   const ui = p => { let t = 0.9; const beats = (UIB[p.screen] || []).map(b => { const c0 = t; if (b.c) { t += 1.2; const r = { ...b, c0, arrive: c0 + 0.8, press: c0 + 1.05, t }; t += b.hold ?? 0.35; return r; } t += b.w; return { ...b, c0, t }; });
@@ -117,9 +121,9 @@
     focus: { part: S('str', 0, 1), slots: S('obj'), zoom: S('num'), width: S('num'), dof: S('num'), lift: S('bool'), caption: S('str', 50), press: S('bool') },
     marquee: { words: S('list', 10, 1), key: S('str') },
     publish: { name: S('str', 24), host: S('str', 40), stages: S('list', 7) },
-    ui: { screen: S('enum:versions|templates|accounts|agents|clarify', 0, true), name: S('str', 32), rows: S('list', 5), question: S('str', 48), options: S('list', 4), agent: S('str', 24), app: S('str', 20) },
+    ui: { n: S('num'), ask: S('str', 70), screen: S('enum:versions|templates|accounts|agents|clarify|notifications|businesses|billing|settings', 0, true), name: S('str', 32), rows: S('list', 5), question: S('str', 48), options: S('list', 4), agent: S('str', 24), app: S('str', 20) },
     caps: { add: S('str', 28), description: S('str', 60), category: S('enum:agents|image|video|audio|vision|text|documents|web'), sections: S('list', 3), counts: S('obj'), inApp: S('num') },
-    phone: { screen: S('enum:home|chat|plan|preview|publish|analytics|revenue|users|versions|capabilities|more', 0, 1), ask: S('str', 70), steps: S('list', 6),
+    phone: { screen: S('enum:home|chat|plan|preview|publish|analytics|revenue|users|versions|capabilities|more|drawer|account', 0, 1), ask: S('str', 70), steps: S('list', 6),
       rows: S('list', 6), stats: S('list', 4), business: S('str', 24), url: S('str', 40), headline: S('str', 50), name: S('str', 20), mrr: S('num'), paying: S('num'),
       change: S('str', 30), keep: S('str', 12), current: S('num'), since: S('str', 12), segment: S('num'), users: S('num'), caps: S('num'), env: S('str', 10) },
   };

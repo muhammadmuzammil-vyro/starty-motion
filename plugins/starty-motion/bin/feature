@@ -51,7 +51,8 @@ function film() {
 
 export function sentences(text) {
   // one line = one beat; a paragraph longer than a VO line (140) splits into sentences, short fragments stay with the next
-  return text.replace(/\r/g, '').split(/\n+/).map(s => s.trim()).filter(s => s.length > 1).flatMap(p => { if (p.length <= 140) return [p];
+  const ps = text.replace(/\r/g, '').split(/\n+/).map(s => s.trim()).filter(s => s.length > 1); // one pasted paragraph: always by sentence
+  return ps.flatMap(p => { if (p.length <= 140 && ps.length > 1) return [p];
     const out = []; let cur = ''; for (const x of p.match(/[^.!?]+[.!?]*["”']?/g) || []) { cur = (cur + ' ' + x).trim(); if (cur.split(' ').length > 3) { out.push(cur); cur = ''; } }
     if (cur) out.length ? out[out.length - 1] += ' ' + cur : out.push(cur); return out; });
 }
@@ -68,7 +69,7 @@ export function plan(lines, feats, platform) {
   const hero = f => { const h = (mob ? f.mobile?.shots : f.shots) || {}, k = Object.keys(h)[0];
     return k ? { type: k, ...JSON.parse(JSON.stringify(h[k])) } : null; };
   const vo = s => clip(s, 140);
-  const own = h => ['publish', 'setup'].includes(h?.type) || (h?.type === 'ui' && h.screen !== 'clarify'); // the user does it in the product: no plan
+  const own = h => ['publish', 'setup'].includes(h?.type) || (h?.type === 'ui' && h.screen !== 'clarify') || (h?.type === 'phone' && /^(drawer|account)$/.test(h.screen)); // the user does it in the product: no plan
   const last = lines.length > 1 ? lines.pop() : null;
   lines.forEach((s, i) => {
     const f = feats.find(f => score(f, s) > 0 && !used.has('hero:' + f.id));
@@ -98,6 +99,7 @@ export function plan(lines, feats, platform) {
     : { id: 'plan', type: 'plan', ask: main.ask, steps: main.steps.slice(0, 6) }); at++; }
   for (const f of feats) if (!used.has('hero:' + f.id) && hero(f)) out.splice(at++, 0, { id: f.id, ...hero(f), in: 'slide' });
   if (main.result && !used.has('count')) out.push({ id: 'num', type: 'count', ...main.result, in: 'mask' });
+  if (!mob && !feats.some(f => f.id === 'businesses')) out.push({ id: 'payoff', type: 'ui', screen: 'businesses', in: 'slide', note: 'Payoff: the business, live.' }); // end on the result, not a line
   out.push({ id: 'end', type: 'lockup', cta: 'starty.ai', line: clip(last || out[0].text, 60), ...(last ? { vo: vo(last) } : {}) });
   return out;
 }

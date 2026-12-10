@@ -51,7 +51,7 @@ Read from source (Kotlin Multiplatform: `shared/`, Android Compose `androidApp/`
 - id: business-drawer
 - paths: ui/shell/BusinessShell.kt, ui/chat/ChatDrawer.kt
 - what it is: side drawer listing your businesses.
-- screens/states: list, skeleton, failed, Account sheet
+- screens/states: list, skeleton, failed, Account sheet (checked in the iOS Simulator 2026-12-10: drawer = logo, "+ New business", "Businesses" with a status dot per row, the account row "Settings" at the bottom; Account = sheet with name, email, "Sign out". "Explore business ideas" on Home only shows "This is coming soon. Starty can't do this in the app just yet.")
 - exact UI copy: "New business"; "Businesses"; "Building"; "Draft"; "Settings"; "Account"; "Sign out"
 - user action → Starty action: tap a business → its chat
 - result to land: switching businesses

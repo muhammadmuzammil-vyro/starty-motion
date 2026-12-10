@@ -2275,10 +2275,18 @@
     "activity"
    ],
    "line": "What happened while you were away: payments, sign-ups and what Starty needs from you.",
-   "ask": "",
-   "steps": [],
+   "ask": "Tell me when someone buys",
+   "steps": [
+    "Watch for sales, sign-ups and leads",
+    "Ring the bell",
+    "Show it in Activity"
+   ],
    "result": null,
-   "shots": {},
+   "shots": {
+    "ui": {
+     "screen": "notifications"
+    }
+   },
    "platforms": [
     "web"
    ],
@@ -2461,10 +2469,18 @@
     "many businesses"
    ],
    "line": "Every business you run with Starty, one tap apart.",
-   "ask": "",
-   "steps": [],
+   "ask": "Publish Northwind Studio",
+   "steps": [
+    "Set up payments",
+    "Set up emails",
+    "Publish the live site"
+   ],
    "result": null,
-   "shots": {},
+   "shots": {
+    "ui": {
+     "screen": "businesses"
+    }
+   },
    "platforms": [
     "web",
     "mobile"
@@ -2526,7 +2542,8 @@
      "Sign out"
     ],
     "states": [
-     "list, skeleton, failed, Account sheet"
+     "list, skeleton, failed, Account sheet (checked in the iOS Simulator 2026-12-10: drawer = logo, \"+ New business\", \"Businesses\" with a status dot per row, the account row \"Settings\" at the bottom",
+     "Account = sheet with name, email, \"Sign out\". \"Explore business ideas\" on Home only shows \"This is coming soon. Starty can't do this in the app just yet.\")"
     ],
     "action": "tap a business → its chat",
     "result": "switching businesses",
@@ -2535,7 +2552,7 @@
     ],
     "shots": {
      "phone": {
-      "screen": "more"
+      "screen": "drawer"
      }
     }
    }
@@ -2554,10 +2571,14 @@
     "subscription"
    ],
    "line": "Starty's own plans and credits.",
-   "ask": "",
+   "ask": "Add a referral program",
    "steps": [],
    "result": null,
-   "shots": {},
+   "shots": {
+    "ui": {
+     "screen": "billing"
+    }
+   },
    "platforms": [
     "web"
    ],
@@ -2693,12 +2714,17 @@
     "dark mode"
    ],
    "line": "Account and appearance.",
-   "ask": "",
+   "ask": "Switch Starty to dark",
    "steps": [],
    "result": null,
-   "shots": {},
+   "shots": {
+    "ui": {
+     "screen": "settings"
+    }
+   },
    "platforms": [
-    "web"
+    "web",
+    "mobile"
    ],
    "web": {
     "screens": [
@@ -2755,7 +2781,38 @@
      "n/a"
     ]
    },
-   "mobile": null
+   "mobile": {
+    "screens": [
+     "Business drawer"
+    ],
+    "paths": [
+     "ui/shell/BusinessShell.kt",
+     "ui/chat/ChatDrawer.kt"
+    ],
+    "copy": [
+     "New business",
+     "Businesses",
+     "Building",
+     "Draft",
+     "Settings",
+     "Account",
+     "Sign out"
+    ],
+    "states": [
+     "list, skeleton, failed, Account sheet (checked in the iOS Simulator 2026-12-10: drawer = logo, \"+ New business\", \"Businesses\" with a status dot per row, the account row \"Settings\" at the bottom",
+     "Account = sheet with name, email, \"Sign out\". \"Explore business ideas\" on Home only shows \"This is coming soon. Starty can't do this in the app just yet.\")"
+    ],
+    "action": "tap a business → its chat",
+    "result": "switching businesses",
+    "data": [
+     "Project(name, status)"
+    ],
+    "shots": {
+     "phone": {
+      "screen": "account"
+     }
+    }
+   }
   }
  ]
 }

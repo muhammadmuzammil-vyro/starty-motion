@@ -522,6 +522,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
   // ── ui: five real starty-web screens played as beats (Timing.ui holds the beats; parts from bin/kit-refresh). Every
   // [data-st] element is named state: its [data-m] children crossfade (swap), 'off' collapses its height (or, with data-ov,
   // fades an overlay: menus, dialogs). [data-k] is what a click beat presses, [data-cam] what the camera holds.
+  const SD = F.sample || {}, PEO = SD.people || [], ini = n => n.split(' ').map(w => w[0]).join('');
   const CAPN = { agents: 5, image: 12, video: 14, audio: 6, vision: 4, text: 13, documents: 13, web: 8 }; // the live catalogue (2026-12-10)
   const st = (name, modes, init, ov) => `<div data-st="${name}" data-init="${init}"${ov ? ' data-ov style="position:absolute;inset:0;z-index:20;grid-template:1fr/1fr"' : ''}>${Object.entries(modes).map(([m, h]) => `<div data-m="${m}"${ov ? ' style="height:100%"' : ''}>${h}</div>`).join('')}</div>`;
   const kp = (k, h, cam) => `<div data-k="${k}"${cam ? ` data-cam="${cam}"` : ''}>${h}</div>`;
@@ -543,8 +544,8 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
         keys: { more: f => f.querySelector('[data-k=more] button') || f.querySelector('[data-k=more]'), confirm: f => [...f.querySelectorAll('[data-st=dlg] button')].find(b => /Restore/.test(b.textContent)) } }; },
     templates(p) { const TP = p.rows || [['Calorie Snap', 'Health', 'Snap a meal and get its calories and macros.'], ['Resume Tailor', 'Business', 'Rewrites your résumé for each job you apply to.'], ['Homework Helper', 'Education', 'Explains homework step by step, never just the answer.'],
         ['Pro Headshots', 'Media', 'Studio headshots from a few selfies.'], ['Meeting Notetaker', 'Productivity', 'Notes, decisions and to-dos from every call.'], ['Product Photo Studio', 'Commerce', 'Clean, on-brand product shots for your store.']];
-      const AU = [['Maya Ortiz', 'MO'], ['Sam Lee', 'SL'], ['Priya Nair', 'PN'], ['Jon Bell', 'JB'], ['Ana Ruiz', 'AR'], ['Tom Kerr', 'TK']], FK = [128, 96, 74, 61, 45, 39];
-      const ti = Math.max(0, TP.findIndex(t => t[0] === p.name)), slots = i => ({ letter: TP[i][0][0], title: TP[i][0], category: TP[i][1], description: TP[i][2], author: AU[i % 6][0], author_initials: AU[i % 6][1], forks: FK[i % 6] });
+      const AU = (PEO.length ? PEO : [{ name: 'Leo Park' }]).map(x => [x.name, ini(x.name)]), FK = [128, 96, 74, 61, 45, 39];
+      const ti = Math.max(0, TP.findIndex(t => t[0] === p.name)), slots = i => ({ letter: TP[i][0][0], title: TP[i][0], category: TP[i][1], description: TP[i][2], author: AU[i % AU.length][0], author_initials: AU[i % AU.length][1], forks: FK[i % 6] });
       const cards = TP.map((t, i) => `<div data-r="${i}">${Kit.html('tpl-grid-item', { children: i === ti ? kp('card', Kit.html('tpl-card-blank', slots(i))) : Kit.html('tpl-card-blank', slots(i)) })}</div>`).join('');
       const T0 = TP[ti][0], fk = { letter: T0[0], name: T0, source: `the ${T0} template`, step: 2, steps: 5 }, biz = h => `<div data-cam="biz">${Kit.html('tpl-businesses', { count: 1, children: Kit.html('tpl-business-grid', { children: h }) })}</div>`;
       return { w: 1040, html: st('biz', { off: '', wait: biz(Kit.html('tpl-fork-tile-waiting', fk)), start: biz(Kit.html('tpl-fork-tile-starting', fk)), step: biz(Kit.html('tpl-fork-tile', fk)) }, 'off')
@@ -552,8 +553,9 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
         + st('dlg', { off: '', on: modal(Kit.html('tpl-dialog-blank', slots(ti)), 760), busy: modal(Kit.html('tpl-dialog-blank-pending', slots(ti)), 760) }, 'off', 1),
         keys: { card: f => f.querySelector('[data-k=card] button') || f.querySelector('[data-k=card]'), fork: f => [...f.querySelectorAll('[data-st=dlg] > [data-m=on] button')].find(b => /Fork/.test(b.textContent)) } }; },
     accounts(p) { const org = (part, name, used_by) => Kit.html(part, { name, logo: logo(name), used_by });
-      const U = [['maya@acme.co', 'Gmail', 'Dec 3', '2 h ago'], ['sam@northwind.io', 'Google Calendar', 'Dec 4', 'Yesterday'], ['priya@lumen.app', 'Gmail', 'Dec 6', '5 min ago'], ['jon@bellco.com', 'Slack', 'Nov 28', 'Dec 2', 'expired'], ['ana@ruiz.studio', 'Gmail', 'Dec 8', '1 h ago']];
-      const users = Kit.html('acc-tab-body', { children: Kit.html('acc-intro-users', { business: p.business || 'Salon Luxe' }) + Kit.html('acc-users-section', { children: Kit.html('acc-users-filters', {})
+      const CN = ['Gmail', 'Google Calendar', 'Gmail', 'Slack', 'Gmail'], LU = ['2 h ago', 'Yesterday', '5 min ago', 'Dec 2', '1 h ago'];
+      const U = PEO.slice(0, 5).map((x, i) => [x.email, CN[i], x.day, LU[i], i === 3 ? 'expired' : '']);
+      const users = Kit.html('acc-tab-body', { children: Kit.html('acc-intro-users', { business: p.business || SD.founder?.app || 'Northwind Studio' }) + Kit.html('acc-users-section', { children: Kit.html('acc-users-filters', {})
         + Kit.html('acc-users-table', { children: U.map(([person, name, connected, last_used, x], i) => `<div data-r="${i}">${Kit.html(x ? 'acc-user-row-expired' : 'acc-user-row-active', { person, name, logo: logo(name), connected, last_used })}</div>`).join('') }) }) });
       const orgb = Kit.html('acc-tab-body', { children: Kit.html('acc-intro-org', {}) + `<div data-cam="org">${Kit.html('acc-org-list', { children: st('gm', { off: org('acc-org-row-not-connected', p.name || 'Gmail', p.agent || 'Email agent'), busy: org('acc-org-row-connecting', p.name || 'Gmail', p.agent || 'Email agent'), on: org('acc-org-row-connected', p.name || 'Gmail', p.agent || 'Email agent') }, 'off')
         + org('acc-org-row-connected', 'Google Calendar', 'Booking agent') + org('acc-org-row-expired', 'Slack', 'Team alerts') })}</div>` });
@@ -583,6 +585,31 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
         + `<div data-cam="card">${st('card', { on: `<div style="padding-top:12px">${Kit.html('clr-card-single', { question: q, hint: 'Tap an answer', children: opts })}</div>`, off: '' }, 'on')}</div>`
         + st('after', { off: '', on: `<div style="padding-top:10px">${Kit.html('plan-step-running', { title: p.name || `Building it for ${O[pick].toLowerCase()}` })}</div>` }, 'off'),
         keys: { opt: f => f.querySelector('[data-st=opt]') } }; },
+    notifications(p) { const fd = rows => Kit.html('ntf-feed', { children: rows.map(([k, title, subtitle, time, amount]) => Kit.html('ntf-row-' + k, { title, subtitle, time, amount })).join('') });
+      const biz = SD.founder?.app || 'Northwind Studio', P = PEO.length ? PEO : [{ name: 'Leo Park', email: 'leo@parklabs.io' }];
+      const S0 = ['sale', `${P[0].name} bought Pro`, biz, '4m', '$19'], ALL = [S0, ['signup', `${(P[4] || P[0]).name} signed up`, (P[4] || P[0]).email, '12m'], ['lead', `${(P[2] || P[0]).name} booked a call`, biz, '1h'], ['sale', `${(P[1] || P[0]).name} bought Pro`, biz, '2h', '$19'], ['signups', '3 new sign-ups', biz, '3h']];
+      const SALE = [S0, ALL[3], ['sale', `${(P[3] || P[0]).name} bought Team`, biz, '1d', '$49']], stats = Kit.html('ntf-stats', { sales: 4, signups: 12, using: 7 }), foot = Kit.html('ntf-footer', { sound: 'Cha-ching' });
+      return { w: 520, h: 700, html: `<div style="display:flex;justify-content:flex-end;padding:12px 40px 0">${st('bell', { n: kp('bell', Kit.html('ntf-bell', { n: p.n || 3 })), open: Kit.html('ntf-bell-clear-open', {}) }, 'n')}</div>
+        <div data-st="pnl" data-init="off" data-ov style="position:absolute;top:64px;right:0;width:420px;z-index:5;transform-origin:top right">${[['off', ''], ['all', Kit.html('ntf-panel-all', { children: stats + fd(ALL) + foot })], ['sale', Kit.html('ntf-panel-sale', { children: stats + fd(SALE) + foot })]].map(([m, h]) => `<div data-m="${m}" data-cam="${m === 'all' ? 'pnl' : ''}">${h}</div>`).join('')}</div>`,
+        keys: { sales: f => [...f.querySelectorAll('[data-st=pnl] > [data-m=all] button, [data-st=pnl] > [data-m=all] [role=tab]')].find(b => /^\s*Sales\s*$/.test(b.textContent)) } }; },
+    businesses(p) { const F0 = SD.founder || {}, name = p.name || F0.app || 'Northwind Studio', host = F0.url || 'northwind.starty.app', L = name[0];
+      const chips = n => ['Payments', 'Emails', 'Live site'].map((label, i) => Kit.html(i < n ? 'biz-step-done' : 'biz-step-todo', { label })).join('');
+      const foot = Kit.html('biz-footer-change', { change: 'Added Pro plan checkout', when: '2 minutes ago' });
+      const draft = Kit.html('biz-spotlight-draft', { host, letter: L, name, children: st('steps', Object.fromEntries([1, 2, 3].map(n => [String(n), Kit.html('biz-launch-steps', { done: n, total: 3, children: chips(n) })])), '1') + Kit.html('biz-signals', { children: Kit.html('biz-signal-publish', {}) + Kit.html('biz-signal-next', {}) }) + foot });
+      const live = Kit.html('biz-spotlight-live', { host, letter: L, name, children: Kit.html('biz-signals', { children: Kit.html('biz-signal-live', { text: 'Live and taking real payments' }) + Kit.html('biz-signal-next', {}) }) + foot });
+      const T = [['biz-tile-live-test-mode', 'Lotus Yoga'], ['biz-tile-live-no-payments', 'Ledgerly'], ['biz-tile-draft', 'Bean Club']];
+      return { w: 1040, html: Kit.html('biz-section', { count: 4, children: `<div data-cam="spot">${st('spot', { draft, live }, 'draft')}</div>` + Kit.html('biz-grid', { children: T.map(([k, n], i) => `<div data-r="${i}">${Kit.html(k, { name: n, letter: n[0], edited: '3 minutes ago' })}</div>`).join('') }) }) }; },
+    billing(p) { const ask = p.ask || 'Add a referral program', CR = '100 credits';
+      const plans = sel => [['Pro', 'Build, Setup, Users and Revenue', '$25'], ['Business', 'Everything in Pro, plus Emails, Support and Analytics', '$50']].map(([name, description, price]) => Kit.html(name === sel ? 'bil-plan-row-selected' : 'bil-plan-row-idle', { name, description, price })).join('');
+      const card = k => Kit.html('bil-card-' + k, { description: 'Starty needs credits to answer. Your message sends once you upgrade.', credits: CR, children: plans('Business') });
+      return { w: 640, h: 560, html: `<div style="height:80px"></div><div style="display:flex;justify-content:flex-end;margin-bottom:18px">${Kit.html('request-bubble', { text: ask })}</div>`
+        + `<div data-cam="card">${st('card', { idle: card('idle'), pending: card('pending'), off: '' }, 'idle')}</div>`
+        + st('after', { off: '', on: Kit.html('plan-step-running', { title: 'Working on it' }) }, 'off')
+        + `<div data-st="toast" data-init="off" data-ov style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;z-index:9">${['off', 'on'].map(m => `<div data-m="${m}" style="width:380px">${m === 'on' ? Kit.html('bil-toast-sent', {}) : ''}</div>`).join('')}</div>`,
+        keys: { up: f => [...f.querySelectorAll('[data-st=card] > [data-m=idle] button')].find(b => /Upgrade/.test(b.textContent)) } }; },
+    settings(p) { const lay = h => Kit.html('set-layout-appearance', { initials: ini(SD.founder?.name || 'Maya Ross'), children: h });
+      return { w: 1100, h: 720, html: `<div data-cls="theme" data-cam="page" style="height:100%;background:var(--background);color:var(--foreground);border-radius:16px;overflow:hidden">${lay(st('ap', { light: Kit.html('set-appearance-light', {}), dark: Kit.html('set-appearance-dark', {}) }, 'light'))}</div>`,
+        keys: { dark: f => [...f.querySelectorAll('[data-st=ap] > [data-m=light] label, [data-st=ap] > [data-m=light] [role=radio], [data-st=ap] > [data-m=light] button')].find(b => /^\s*Dark\s*$/.test(b.textContent)) || [...f.querySelectorAll('[data-st=ap] > [data-m=light] *')].find(e => e.children.length === 0 && e.textContent.trim() === 'Dark') } }; },
   };
   const stv = (el, m, from, since, lt) => { // one named state element at lt: crossfade, overlay fade+zoom, or height open/close
     const q = from == null ? 1 : tween(lt, since, el.hasAttribute('data-ov') ? 0.16 : Timing.SWAP, ease.inOut);
@@ -615,6 +642,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
       const k = Timing.ui(p), w = f.querySelector('.uiw'), a = tween(lt, 0, 0.3, M.bezier(0.16, 1, 0.3, 1)), cur = f.querySelector('.cur');
       S(w, { opacity: a, transform: `scale(${0.98 + 0.02 * a})` });
       f.querySelectorAll('[data-r]').forEach(r => land(r, lt, 0.2 + r.dataset.r * 0.05));
+      f.querySelectorAll('[data-cls]').forEach(e => { const L = s.tl[e.dataset.cls] || [{ m: 'off' }]; let i = L.length - 1; while (i > 0 && L[i].t > lt) i--; e.classList.toggle('dark', L[i].m === 'dark'); }); // instant, as the product swaps its theme class
       f.querySelectorAll('[data-st]').forEach(e => { const L = s.tl[e.dataset.st]; let i = L.length - 1; while (i > 0 && L[i].t > lt) i--; stv(e, L[i].m, i ? L[i - 1].m : null, L[i].t, lt); });
       const cb = k.beats.filter(b => b.c), el = b => b && s.keys[b.c] && s.keys[b.c](f), ctr = e => { const r = e && rel(e, f); return r && (r.w || r.h) ? r : null; };
       if (cb.length) { let j = cb.length - 1; while (j > 0 && cb[j].c0 > lt) j--; const b = cb[j], tg = el(b), r = ctr(tg), pr = j ? ctr(el(cb[j - 1])) : null;

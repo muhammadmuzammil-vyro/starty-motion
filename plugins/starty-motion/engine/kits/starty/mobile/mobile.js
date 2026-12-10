@@ -94,6 +94,27 @@
       <div class="cap">Run ${esc(p.business || 'Northwind')}</div><div class="lc g"><div class="row" data-row="0">${ic('tab-users', 24)}<div class="tx"><div class="t-lab">Users</div><div class="t-sm mut">${esc(p.users || 412)} people</div></div>${chev}</div></div>
       <div class="cap" style="margin-top:12px">Build</div><div class="lc g"><div class="row" data-row="1">${ic('magic-star', 24)}<div class="tx"><div class="t-lab">AI capabilities</div><div class="t-sm mut">${esc(p.caps || 3)} in your app</div></div>${chev}</div>
       <div class="row" data-row="2">${ic('layer', 24)}<div class="tx"><div class="t-lab">Versions</div><div class="t-sm mut">v${esc(p.current || 12)}</div></div>${chev}</div></div></div>${tabs('more')}`, p, 'grp'),
+    // Drawer (checked in the Simulator 2026-12-10): the logo, "+ New business", "Businesses" with a status dot per business
+    // (Live / Draft), the account row (name, "Settings", chevron) pinned at the bottom; Home slides right behind it, greyed
+    drawer: p => { const R = p.rows || [{ name: p.business || 'Northwind Studio', status: 'Live' }, { name: 'A booking app for my yoga studio', status: 'Draft' }, { name: 'Invoices that chase themselves', status: 'Draft' }, { name: 'A waitlist for my coffee subscription', status: 'Draft' }];
+      return phone(`<div style="position:absolute;inset:0;display:flex">
+      <div style="width:72%;display:flex;flex-direction:column;padding:64px 0 0">
+        <div style="display:flex;align-items:center;gap:8px;padding:0 24px;height:60px">${mark(26)}${word(24)}</div>
+        <div style="display:flex;align-items:center;gap:14px;padding:18px 26px"><span style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center">${ic('add', 16)}</span><span class="t-blg">New business</span></div>
+        <div class="t-sm mut" style="padding:26px 26px 6px;font-weight:500">Businesses</div>
+        <div style="flex:1;overflow:hidden">${(R).map((r, i) => `<div data-row="${i}" style="padding:12px 26px"><div class="t-blg" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</div><div class="t-sm mut" style="display:flex;align-items:center;gap:6px"><span class="sdot" style="${/live/i.test(r.status) ? '' : 'background:var(--border)'}"></span>${esc(r.status)}</div></div>`).join('')}</div>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 26px 40px;border-top:1px solid var(--border)"><span class="av" style="width:40px;height:40px">${esc(ini(p.name || 'Maya Ross'))}</span><div style="flex:1"><div class="t-blg">${esc(p.name || 'Maya Ross')}</div><div class="t-sm mut">Settings</div></div>${chev}</div>
+      </div>
+      <div style="flex:1;background:var(--muted);border-radius:44px 0 0 44px;box-shadow:-12px 0 32px rgba(0,0,0,.06);padding:64px 0 0 18px;overflow:hidden"><span class="mb">${ic('chat-menu', 22)}</span></div></div>`, p); },
+    // Account (drawer › your name): a sheet over Home: grabber, round close, "Account", your name and email, Sign out
+    account: p => phone(`<div class="tb">${btn('chat-menu')}<span style="position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px">${mark(24)}${word(22)}</span></div>
+      <div class="body" style="padding-top:30px"><div class="t-blg mut">Hi ${esc((p.name || 'Maya Ross').split(' ')[0])}</div><div class="t-page" style="margin-top:8px">What business do you want to start?</div></div>
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.18)" data-late></div>
+      <div data-late style="position:absolute;left:8px;right:8px;bottom:8px;height:58%;border-radius:44px;background:var(--muted);padding:10px 20px 0">
+        <div style="width:56px;height:5px;border-radius:9px;background:var(--border);margin:0 auto 10px"></div>
+        <div style="display:flex;align-items:center;height:52px;position:relative"><span class="mb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><div class="t-card" style="position:absolute;left:0;right:0;text-align:center;font-weight:600">Account</div></div>
+        <div class="wc" style="flex-direction:row;align-items:center;gap:14px;padding:16px 18px;margin-top:28px;background:var(--background)"><span class="av" style="width:44px;height:44px;background:var(--muted)">${esc(ini(p.name || 'Maya Ross')[0])}</span><div><div class="t-lab">${esc(p.name || 'Maya Ross')}</div><div class="t-sm mut">${esc(p.email || 'maya@northwind.studio')}</div></div></div>
+        <div class="wc" style="padding:18px 20px;margin-top:16px;background:var(--background)"><span class="t-blg">Sign out</span></div></div>`, p),
   };
   root.MKit = { screen: (n, p = {}, base) => { if (base) B = base; if (!S[n]) throw new Error(`MKit: no screen "${n}". Screens: ${Object.keys(S).join(', ')}`); return S[n](p); }, names: () => Object.keys(S) };
 })(window);

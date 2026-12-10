@@ -964,10 +964,18 @@
     "activity"
    ],
    "line": "What happened while you were away: payments, sign-ups and what Starty needs from you.",
-   "ask": "",
-   "steps": [],
+   "ask": "Tell me when someone buys",
+   "steps": [
+    "Watch for sales, sign-ups and leads",
+    "Ring the bell",
+    "Show it in Activity"
+   ],
    "result": null,
-   "shots": {}
+   "shots": {
+    "ui": {
+     "screen": "notifications"
+    }
+   }
   },
   {
    "id": "auth",
@@ -1024,13 +1032,21 @@
     "many businesses"
    ],
    "line": "Every business you run with Starty, one tap apart.",
-   "ask": "",
-   "steps": [],
+   "ask": "Publish Northwind Studio",
+   "steps": [
+    "Set up payments",
+    "Set up emails",
+    "Publish the live site"
+   ],
    "result": null,
-   "shots": {},
+   "shots": {
+    "ui": {
+     "screen": "businesses"
+    }
+   },
    "mobile_shots": {
     "phone": {
-     "screen": "more"
+     "screen": "drawer"
     }
    }
   },
@@ -1057,10 +1073,14 @@
     "subscription"
    ],
    "line": "Starty's own plans and credits.",
-   "ask": "",
+   "ask": "Add a referral program",
    "steps": [],
    "result": null,
-   "shots": {}
+   "shots": {
+    "ui": {
+     "screen": "billing"
+    }
+   }
   },
   {
    "id": "settings",
@@ -1071,7 +1091,9 @@
     "settings-appearance",
     "workspace-misc"
    ],
-   "mobile": [],
+   "mobile": [
+    "business-drawer"
+   ],
    "aliases": [
     "settings",
     "account",
@@ -1080,10 +1102,19 @@
     "dark mode"
    ],
    "line": "Account and appearance.",
-   "ask": "",
+   "ask": "Switch Starty to dark",
    "steps": [],
    "result": null,
-   "shots": {}
+   "shots": {
+    "ui": {
+     "screen": "settings"
+    }
+   },
+   "mobile_shots": {
+    "phone": {
+     "screen": "account"
+    }
+   }
   }
  ]
 }
