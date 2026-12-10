@@ -2,7 +2,8 @@
 // Mix a film's audio from out/timeline.json.  Run from the workspace root.
 //   mix <name> [--mux video.mp4]
 // Writes films/<name>/out/mix.wav: VO at its starts, music looped to length (1 s in, 2 s out, at gain_db,
-// ducked under VO), two-pass loudnorm to -14 LUFS / -1 dBTP. --mux adds it (AAC 192k) to out/<name>-final.mp4.
+// ducked under VO), UI sound cues from the timeline (engine/assets/sfx, bin/sfx-make) at fixed low gains,
+// two-pass loudnorm to -14 LUFS / -1 dBTP. --mux adds it (AAC 192k) to out/<name>-final.mp4.
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
@@ -11,7 +12,9 @@ const { values: o, positionals: [name] } = parseArgs({ allowPositionals: true, o
 if (!name) { console.error('usage: mix <name> [--mux video.mp4]'); process.exit(1); }
 const F = `films/${name}`, T = JSON.parse(fs.readFileSync(`${F}/out/timeline.json`, 'utf8'));
 const D = T.duration, vo = T.vo || [], mu = T.music?.file && `${F}/${T.music.file}`;
-if (!vo.length && !mu) { console.error('nothing to mix: timeline has no vo and no music'); process.exit(1); }
+const SFX = new URL('../engine/assets/sfx/', import.meta.url).pathname, cues = (T.cues || []).filter(c => fs.existsSync(`${SFX}${c.sfx}.wav`));
+const GAIN = { click: -13, tick: -15, pop: -17, swish: -19, whoosh: -15, type: -22, riser: -19, stinger: -11 }; // under the VO, felt not heard
+if (!vo.length && !mu && !cues.length) { console.error('nothing to mix: timeline has no vo, music or cues'); process.exit(1); }
 for (const p of [mu, ...vo.map(c => `${F}/${c.file}`)]) if (p && !fs.existsSync(p)) { console.error(`missing audio: ${p}`); process.exit(1); }
 
 const fmt = 'aformat=sample_rates=48000:channel_layouts=stereo';
@@ -22,8 +25,15 @@ if (mu) {
   ins.push('-stream_loop', '-1', '-i', mu);
   f.push(`[${vo.length}:a]${fmt},atrim=0:${D},asetpts=N/SR/TB,volume=${T.music.gain_db ?? -16}dB,afade=t=in:d=1,afade=t=out:st=${Math.max(0, D - 2)}:d=2[mu]`);
 }
-if (vo.length && mu) f.push('[vo]asplit[vo1][sc]', '[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350[duck]', '[duck][vo1]amix=inputs=2:normalize=0[mx]');
-else f.push(`[${vo.length ? 'vo' : 'mu'}]anull[mx]`);
+const n0 = vo.length + (mu ? 1 : 0);
+cues.forEach((c, i) => { ins.push('-i', `${SFX}${c.sfx}.wav`);
+  f.push(`[${n0 + i}:a]${fmt},${c.dur ? `atrim=0:${c.dur},afade=t=out:st=${Math.max(0, c.dur - 0.08)}:d=0.08,` : ''}volume=${GAIN[c.sfx] ?? -18}dB,adelay=${Math.round(c.t * 1000)}:all=1[c${i}]`); });
+if (cues.length) f.push(`${cues.map((_, i) => `[c${i}]`).join('')}amix=inputs=${cues.length}:normalize=0,apad,atrim=0:${D}[fx]`);
+const beds = [];
+if (vo.length && mu) { f.push('[vo]asplit[vo1][sc]', '[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350[duck]'); beds.push('[duck]', '[vo1]'); }
+else if (vo.length || mu) beds.push(`[${vo.length ? 'vo' : 'mu'}]`);
+if (cues.length) beds.push('[fx]');
+f.push(beds.length > 1 ? `${beds.join('')}amix=inputs=${beds.length}:normalize=0[mx]` : `${beds[0]}anull[mx]`);
 f.push(`[mx]apad,atrim=0:${D}[pre]`);
 
 function ff(args) {
@@ -36,7 +46,7 @@ const ln = 'loudnorm=I=-14:TP=-1:LRA=11';
 const m = JSON.parse(ff([...ins, ...graph(`${ln}:print_format=json`), '-f', 'null', '-']).match(/\{[^{}]*"input_i"[^{}]*\}/)[0]);
 const out = `${F}/out/mix.wav`;
 ff([...ins, ...graph(`${ln}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`), '-t', String(D), out]);
-console.log(`mix: ${out} (${D}s, ${vo.length} vo clip(s)${mu ? ', music' : ''})`);
+console.log(`mix: ${out} (${D}s, ${vo.length} vo clip(s)${mu ? ', music' : ''}, ${cues.length} sound cues)`);
 if (o.mux) {
   const fin = `${F}/out/${name}-final.mp4`;
   ff(['-i', o.mux, '-i', out, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', fin]);

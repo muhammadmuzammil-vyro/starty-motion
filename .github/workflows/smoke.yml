@@ -1,0 +1,16 @@
+# Smoke test on a clean machine: the plugin installs, compiles, lints and renders a 2-shot film.
+name: smoke
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  smoke:
+    strategy: { matrix: { os: [macos-latest, ubuntu-latest, windows-latest] }, fail-fast: false }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash, working-directory: plugins/starty-motion } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: FedericoCarboni/setup-ffmpeg@v3
+      - run: npm ci || npm install
+      - run: npx playwright install chrome
+      - run: bin/doctor --smoke

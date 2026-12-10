@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# QA a rendered mp4: frozen stretches (must be 0), a 1-fps contact sheet, and frames at given times.
+# QA a rendered mp4: frozen stretches (must be 0), one-frame jumps inside a shot (must be 0: a state change inside a
+# panel crossfades), a 1-fps contact sheet, and frames at given times.
 #   check films/<name>/out/draft.mp4 [t1 t2 ...]
 # Writes <mp4 dir>/qa/sheet.png and qa/t-<time>.png; prints duration and freeze report.
 set -euo pipefail
@@ -9,6 +10,27 @@ dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V")
 echo "duration: ${dur}s"
 fz=$(ffmpeg -hide_banner -i "$V" -vf "freezedetect=n=-60dB:d=1" -f null - 2>&1 | grep -c freeze_start || true)
 echo "frozen stretches (>1 s): $fz"; [ "$fz" = "0" ] || ffmpeg -hide_banner -i "$V" -vf "freezedetect=n=-60dB:d=1" -f null - 2>&1 | grep freeze_ || true
+# jumps: a frame that changes far more than the frames around it, away from a cut and a transition (timeline beside the mp4)
+TL="$(dirname "$V")/timeline$(basename "$V" .mp4 | sed -E 's/^[^.]*//; s/-(final|draft)$//').json"
+ffmpeg -hide_banner -loglevel error -i "$V" -vf "scdet=threshold=100,metadata=print:key=lavfi.scd.score:file=$D/scd.txt" -f null - || true
+python3 -I - "$D/scd.txt" "$TL" <<'PY'
+import json, os, re, statistics, sys
+sc = [float(x) for x in re.findall(r'lavfi\.scd\.score=([\d.]+)', open(sys.argv[1]).read())]
+cuts, whoosh = [], []
+if os.path.exists(sys.argv[2]):
+    tl = json.load(open(sys.argv[2]))
+    cuts = [(s['start'], s['id'], s['type']) for s in tl['shots']]
+    cuts += [(c, s['id'], s['type']) for s in tl['shots'] for c in s.get('cuts', [])]  # hard cuts inside a shot (punch cards)
+    cuts.sort()
+    whoosh = [c['t'] for c in tl.get('cues', []) if c['sfx'] == 'whoosh']  # a deliberate fast move (flood, whip)
+near = lambda t: any(c - 1 / 30 <= t <= c + 0.55 for c, _, _ in cuts) or any(w - 1 / 30 <= t <= w + 0.2 for w in whoosh)
+jumps = []
+for i in range(3, len(sc) - 3):
+    t, ctx = i / 30, sc[i - 3:i] + sc[i + 1:i + 4]
+    if sc[i] > 4 and sc[i] > 5 * max(0.4, statistics.median(ctx)) and not near(t): jumps.append(t)
+where = lambda t: next((f'{i} {ty}' for c, i, ty in reversed(cuts) if t >= c), '')
+print(f'one-frame jumps inside a shot: {len(jumps)}' + ''.join(f'\n  {t:.2f}s  shot {where(t)}' for t in jumps))
+PY
 ffmpeg -y -hide_banner -loglevel error -i "$V" -vf "fps=1,scale=480:-1,tile=8x6:padding=4:color=white" -frames:v 1 "$D/sheet.png"
 echo "contact sheet: $D/sheet.png (tile n = second n, row-major from 0)"
 for t in "$@"; do ffmpeg -y -hide_banner -loglevel error -ss "$t" -i "$V" -frames:v 1 "$D/t-$t.png"; echo "frame: $D/t-$t.png"; done

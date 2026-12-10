@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Build the house UI sound set (engine/assets/sfx/*.wav, 48 kHz mono) from ffmpeg synthesis: no downloads, no licences.
+# Soft, short and low in the mix on purpose: they confirm what the eye sees (a press, a row landing), never decorate.
+#   click  press of a button          tick  a step/row done          pop   something lands
+#   swish  panel handover, tab slide  whoosh a transition / flood    type  keys (looped, trimmed to the typing)
+#   riser  a count-up                 stinger the lockup
+set -euo pipefail
+O="$(cd "$(dirname "$0")/.." && pwd)/engine/assets/sfx"; mkdir -p "$O"
+a() { ffmpeg -v error -y -f lavfi -i "aevalsrc=$2:s=48000:d=$3" -af "${4:-anull},aformat=sample_fmts=s16:channel_layouts=mono" "$O/$1.wav"; }
+a click   "0.5*(random(0)*2-1)*exp(-t*260)+0.35*sin(2*PI*1900*t)*exp(-t*120)" 0.08 "highpass=f=900"
+a tick    "0.30*sin(2*PI*2350*t)*exp(-t*70)+0.12*sin(2*PI*4700*t)*exp(-t*90)" 0.12
+a pop     "0.45*sin(2*PI*(380*t+2600*t*t))*exp(-t*38)" 0.16
+a swish   "0.5*(random(0)*2-1)*sin(PI*t/0.3)" 0.3 "bandpass=f=2600:w=1800,volume=0.8"
+a whoosh  "0.6*(random(0)*2-1)*sin(PI*t/0.55)^2" 0.55 "lowpass=f=1800,highpass=f=180,volume=1.4"
+a type    "0.5*(random(0)*2-1)*exp(-mod(t\\,0.083)*320)*(0.6+0.4*sin(t*17))" 4 "highpass=f=1400,lowpass=f=7000,volume=0.55"
+a riser   "(0.25*(random(0)*2-1)+0.3*sin(2*PI*(220*t+160*t*t)))*(t/1.6)^2" 1.6 "highpass=f=200"
+a stinger "(0.30*sin(2*PI*523.25*t)+0.24*sin(2*PI*659.25*t)+0.20*sin(2*PI*783.99*t)+0.5*sin(2*PI*62*t)*exp(-t*9))*exp(-t*1.6)*min(1\\,t*80)" 2.2
+ls "$O"

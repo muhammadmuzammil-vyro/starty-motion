@@ -4,8 +4,13 @@
 // (audio/vo/<id>.json from bin/vo), writes films/<name>/scene[.<format>].html and out/timeline[.<format>].json,
 // then captions (if there is VO) embedded in the scene. --final refuses any "[confirm]" left in the script.
 // script.json: { "title", "format":"16x9", "markDevice":true, "captions":true,
-//   "audio": { "voice":"<elevenlabs voice id>", "music":"audio/music.mp3", "music_db":-16, "bpm":null },
-//   "shots": [ { "type":"title", "text":"Introducing Payments", "vo":"Meet Payments.", "dur":null, "in":"cut|blur", "dark":false, "note":"..." }, ... ] }
+//   "audio": { "voice":"<elevenlabs voice id>", "music":"audio/music.mp3", "music_db":-16, "bpm":null, "sfx":true },
+//   "shots": [ { "type":"title", "text":"Introducing Payments", "vo":"Meet Payments.", "on":["word"], "dur":null,
+//                "in":"cut|blur|zoom|whip|match|flood", "camera":"auto|wide", "dark":false, "note":"..." }, ... ] }
+// Checks every shot's params against Timing.SCHEMA (unknown or mistyped params stop the build; long copy warns).
+// Word sync: `on` lists words from the shot's VO; the shot's ticks (steps, rows, tools) land on them.
+// Beat: with music, cuts snap to the beat grid (bpm given or detected by bin/beat) when within 0.25 s.
+// Sound: every shot's cues (Timing.cues) go to the timeline for bin/mix (engine/assets/sfx), unless audio.sfx is false.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -28,8 +33,9 @@ const sfx = fmt === (sc.format || '16x9') ? '' : '.' + fmt;
 const problems = [];
 if (o.final) JSON.stringify(sc).replace(/\[confirm[^\]]*\]/gi, m => problems.push(`unconfirmed claim: ${m}`));
 if (!sc.shots?.length) problems.push('script has no shots');
-if (sc.shots?.[0] && !['title', 'macro', 'prompt', 'count', 'agent'].includes(sc.shots[0].type)) problems.push('first shot should be a hook (title, prompt, macro, count or agent)');
+if (sc.shots?.[0] && !['title', 'line', 'punch', 'kinetic', 'marquee', 'macro', 'prompt', 'count', 'agent'].includes(sc.shots[0].type)) problems.push('first shot should be a hook (title, line, punch, kinetic, marquee, prompt, macro, count or agent)');
 if (sc.shots?.length && sc.shots.at(-1).type !== 'lockup') problems.push('last shot must be a lockup (mark + wordmark + CTA)');
+sc.shots?.forEach((s, i) => Timing.check(s, s.id || `s${i + 1}`).forEach(m => problems.push(/keep it under/.test(m) ? m : 'script: ' + m)));
 if (problems.length && (o.final || problems.some(p => p.startsWith('script')))) { console.error(problems.join('\n')); process.exit(1); }
 problems.forEach(p => console.warn('warning: ' + p));
 
@@ -38,25 +44,56 @@ const libHash = crypto.createHash('sha1');
 for (const f of ['lib/motion.js', 'lib/timing.js', 'lib/film.js', 'kits/starty/web/parts.js', 'kits/starty/web/kit.js', 'kits/starty/web/starty.css', 'kits/starty/web/modules.css']) libHash.update(fs.readFileSync(path.join(E, f)));
 const LIB = libHash.digest('hex');
 
+let beats = null;
+if (sc.audio?.music && fs.existsSync(`${F}/${sc.audio.music}`)) {
+  const { beat } = await import(path.join(ROOT, 'bin/beat'));
+  const g = sc.audio.bpm ? { bpm: sc.audio.bpm, offset: sc.audio.beat_offset ?? beat(`${F}/${sc.audio.music}`).offset } : beat(`${F}/${sc.audio.music}`);
+  beats = { ...g, period: 60 / g.bpm }; console.log(`music: ${g.bpm} BPM, first beat ${g.offset}s${g.confidence != null ? ` (confidence ${g.confidence})` : ''}`);
+}
 let t = 0; const shots = [], vo = [];
 sc.shots.forEach((s, i) => {
   const id = s.id || `s${i + 1}`, { type, dur, vo: voText, ...p } = s;
-  if (!Timing.types.includes(type)) { console.error(`shot ${id}: unknown type "${type}". Types: ${Timing.types.join(', ')}`); process.exit(1); }
   let d = dur || Timing.need(s);
   const vj = `${F}/audio/vo/${id}.json`;
   if (voText && fs.existsSync(vj)) {
     const a = JSON.parse(fs.readFileSync(vj, 'utf8'));
     if (a.text !== voText) console.warn(`warning: ${id} VO text changed since bin/vo ran; re-run vo ${name}`);
-    const lead = s.vo_at ?? 0.3; d = Math.max(d, lead + a.duration + 0.5);
+    let lead = s.vo_at ?? 0.3;
+    if (s.on && s.vo_at == null) { // word sync: start the line late enough that its first synced word lands on the first tick
+      const norm = w => w.toLowerCase().replace(/[^a-z0-9$%]/g, ''), w0 = a.words.find(w => norm(w.w) === norm(s.on[0])), ft = Timing.firstTick(s);
+      if (w0 && ft != null) lead = Math.max(0.3, +(ft - w0.start).toFixed(3));
+    }
+    d = Math.max(d, lead + a.duration + 0.5);
     vo.push({ id, file: `audio/vo/${id}.mp3`, start: +(t + lead).toFixed(3), duration: a.duration, words: a.words });
+    if (s.on) { // word sync: each listed word, in order, gives the time its tick lands
+      const norm = w => w.toLowerCase().replace(/[^a-z0-9$%]/g, ''); let j = 0;
+      p.at = s.on.map(w => { while (j < a.words.length && norm(a.words[j].w) !== norm(w)) j++;
+        if (j >= a.words.length) { console.warn(`warning: ${id} on: "${w}" is not in its VO`); return null; } return +(lead + a.words[j++].start).toFixed(3); });
+      d = Math.max(d, Timing.need({ ...s, at: p.at }));
+    }
   } else if (voText) console.warn(`warning: ${id} has a vo line but no audio yet (run: vo ${name})`);
+  if (beats && !dur && !(voText && fs.existsSync(vj))) { // cut on the beat (ADDX: music-only films 41 % on the beat; VO films cut on phrase ends)
+    const end = t + d, b = beats.offset + Math.round((end - beats.offset) / beats.period) * beats.period;
+    if (Math.abs(b - end) <= 0.25 && b - t >= d - 0.12) d = b - t;
+  }
   d = Math.round(d * 30) / 30; // whole frames
   const shot = { id, type, start: +t.toFixed(3), end: +(t + d).toFixed(3), p };
   shots.push(shot); t += d;
 });
 const duration = +t.toFixed(3);
-const music = sc.audio?.music ? { file: sc.audio.music, gain_db: sc.audio.music_db ?? -16, bpm: sc.audio.bpm ?? null } : null;
-const tl = () => ({ name, format: fmt, fps: 30, w, h, duration, shots: shots.map(({ p, ...s }) => ({ ...s, notes: p.note || '' })), vo, music });
+const music = sc.audio?.music ? { file: sc.audio.music, gain_db: sc.audio.music_db ?? -16, bpm: beats?.bpm ?? null, offset: beats?.offset ?? null } : null;
+const cues = sc.audio?.sfx === false ? [] : shots.flatMap(s => Timing.cues({ type: s.type, ...s.p }).filter(c => c.t < s.end - s.start)
+  .map(c => ({ t: +(s.start + c.t).toFixed(3), sfx: c.sfx, ...(c.dur ? { dur: +c.dur.toFixed(2) } : {}), shot: s.id })));
+const onBeat = beats ? shots.slice(0, -1).filter(s => { const x = (s.end - beats.offset) / beats.period; return Math.abs(x - Math.round(x)) * beats.period <= 1 / 15; }).length : null;
+if (beats) console.log(`cuts on the beat: ${onBeat} of ${shots.length - 1}`);
+// pacing (ADDX STUDY §1, 27 films): warnings, not errors — a film can break a rule on purpose
+const pace = [], lockup = shots.at(-1);
+if (shots[0] && !['title', 'line', 'kinetic', 'punch', 'marquee', 'prompt', 'agent', 'count'].includes(shots[0].type)) pace.push('no words on screen in the first 0.4 s (ADDX: first text by 0.4 s)');
+if (lockup?.type === 'lockup' && lockup.end - lockup.start > 5.5) pace.push(`lockup holds ${(lockup.end - lockup.start).toFixed(1)} s (ADDX: starts ~4.2 s before the end, at most 5.5)`);
+const body = shots.slice(1, -1).map(s => s.end - s.start).sort((a, b) => a - b), med = body[Math.floor(body.length / 2)];
+if (med > 5) pace.push(`median shot ${med.toFixed(1)} s: break long shots up (ADDX: a move or cut every ~1.5 s; camera focus moves count)`);
+pace.forEach(p => console.warn('pacing: ' + p));
+const tl = () => ({ name, format: fmt, fps: 30, w, h, duration, shots: shots.map(({ p, ...s }) => ({ ...s, notes: p.note || '', ...(s.type === 'punch' ? { cuts: (p.words || []).map((_, i) => +(s.start + 0.05 + i * (p.beat || 0.5)).toFixed(3)) } : {}) })), vo, music, cues });
 fs.mkdirSync(`${F}/out`, { recursive: true });
 const tlPath = `${F}/out/timeline${sfx}.json`;
 fs.writeFileSync(tlPath, JSON.stringify(tl(), null, 1)); // bin/captions reads it

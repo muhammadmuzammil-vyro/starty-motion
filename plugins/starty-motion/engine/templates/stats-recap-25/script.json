@@ -1,0 +1,87 @@
+{
+ "title": "November on Starty",
+ "format": "16x9",
+ "markDevice": true,
+ "captions": true,
+ "audio": {
+  "voice": "",
+  "music": "audio/music.mp3",
+  "music_db": -16
+ },
+ "template": {
+  "about": "25 s monthly numbers, music only, beat-snapped. Every figure needs [confirm] cleared.",
+  "modelled_on": "Qa8XphNPRcI, 9Dgdb9WfPl4, GvBfjaegnxc, CArb2l0VocQ"
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "type": "line",
+   "text": "Founders shipped startups in November.",
+   "chips": [
+    {
+     "word": "shipped",
+     "value": 0,
+     "to": 1240
+    }
+   ],
+   "key": "November.",
+   "pace": "punch",
+   "size": 6,
+   "note": "The chip counts up inline [confirm]."
+  },
+  {
+   "id": "bento",
+   "type": "bento",
+   "tiles": [
+    {
+     "hero": true,
+     "label": "Startups shipped",
+     "value": 1240
+    },
+    {
+     "section": "users",
+     "label": "Users",
+     "value": 38200
+    },
+    {
+     "section": "revenue",
+     "label": "Payments",
+     "value": 96400,
+     "prefix": "$"
+    },
+    {
+     "section": "emails",
+     "label": "Emails sent",
+     "value": 212000
+    }
+   ],
+   "in": "mask",
+   "note": "[confirm] every figure."
+  },
+  {
+   "id": "milestone",
+   "type": "count",
+   "value": 100000,
+   "label": "founders on Starty [confirm]",
+   "in": "blur"
+  },
+  {
+   "id": "words",
+   "type": "kinetic",
+   "words": [
+    "Built.",
+    "Launched.",
+    "Paid."
+   ],
+   "key": "Paid.",
+   "dark": true,
+   "in": "flash"
+  },
+  {
+   "id": "end",
+   "type": "lockup",
+   "cta": "See what you'd ship: starty.ai",
+   "in": "slide"
+  }
+ ]
+}

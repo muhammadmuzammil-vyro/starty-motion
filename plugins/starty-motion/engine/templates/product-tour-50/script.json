@@ -1,0 +1,178 @@
+{
+ "title": "Meet Starty",
+ "format": "16x9",
+ "markDevice": true,
+ "captions": true,
+ "audio": {
+  "voice": "",
+  "music": "audio/music.mp3",
+  "music_db": -16
+ },
+ "template": {
+  "about": "50 s landing-page tour, VO-led: one message becomes a running company.",
+  "modelled_on": "6VYRDunZxyk (Goosework), a7jIKTE7H4s (Highlander), h9SkN-0lOTI (Elyxir)"
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "type": "line",
+   "lead": "From your co-founder:",
+   "text": "We need payments live before Friday.",
+   "key": "Friday.",
+   "pace": "calm",
+   "size": 6,
+   "vo": "Friday's demo needs payments."
+  },
+  {
+   "id": "jobs",
+   "type": "punch",
+   "words": [
+    "One founder.",
+    "Six jobs."
+   ],
+   "flip": true,
+   "beat": 0.6,
+   "in": "flash"
+  },
+  {
+   "id": "meet",
+   "type": "title",
+   "text": "Meet Starty",
+   "key": "Starty",
+   "in": "blur",
+   "vo": "Meet Starty."
+  },
+  {
+   "id": "ask",
+   "type": "prompt",
+   "surface": "workspace",
+   "text": "Let people pay for the Pro plan",
+   "in": "zoom"
+  },
+  {
+   "id": "plan",
+   "type": "plan",
+   "ask": "Let people pay for the Pro plan",
+   "steps": [
+    "Create the Pro plan at $19/month",
+    "Connect Stripe",
+    "Add a checkout page",
+    "Send receipts by email"
+   ],
+   "on": [
+    "products",
+    "Stripe",
+    "checkout",
+    "receipts"
+   ],
+   "vo": "It plans the work: products, Stripe, checkout, receipts."
+  },
+  {
+   "id": "ch",
+   "type": "chapter",
+   "word": "Setup"
+  },
+  {
+   "id": "setup",
+   "type": "setup",
+   "title": "Get ready to launch",
+   "rows": [
+    {
+     "name": "Payments",
+     "line": "Stripe connected"
+    },
+    {
+     "name": "Domain",
+     "line": "pay.northwind.co"
+    },
+    {
+     "name": "Emails",
+     "line": "Receipts on"
+    }
+   ],
+   "in": "slide",
+   "vo": "Sets everything up."
+  },
+  {
+   "id": "emails",
+   "type": "page",
+   "section": "emails",
+   "title": "Emails",
+   "description": "Emails Starty sends for you",
+   "rows": [
+    {
+     "tone": "success",
+     "name": "Payment receipt",
+     "pill": "Live",
+     "line": "Sends after every payment",
+     "figure": "126"
+    },
+    {
+     "tone": "success",
+     "name": "Welcome to Pro",
+     "pill": "Live",
+     "line": "Sends when someone upgrades",
+     "figure": "41"
+    },
+    {
+     "tone": "draft",
+     "name": "Failed payment",
+     "pill": "Draft",
+     "line": "Sends when a card is declined",
+     "figure": "\u2014"
+    }
+   ],
+   "in": "whip",
+   "vo": "Writes the emails."
+  },
+  {
+   "id": "support",
+   "type": "support",
+   "email": "ana@studio.design",
+   "text": "Hi Ana, I've refunded your second charge for December. You'll see it in 5 to 10 days.",
+   "in": "slide",
+   "vo": "Answers your customers."
+  },
+  {
+   "id": "live",
+   "type": "page",
+   "section": "analytics",
+   "title": "Analytics",
+   "description": "What people do in your app, live",
+   "live": true,
+   "rows": [
+    {
+     "event": "signed_up",
+     "who": "leo@parklabs.io",
+     "path": "/pricing"
+    },
+    {
+     "event": "started_checkout",
+     "who": "ana@studio.design",
+     "path": "/checkout"
+    },
+    {
+     "event": "paid",
+     "who": "priya@bloomhq.com",
+     "path": "/checkout"
+    }
+   ],
+   "in": "mask",
+   "vo": "And shows you what's working."
+  },
+  {
+   "id": "num",
+   "type": "count",
+   "value": 1240,
+   "prefix": "$",
+   "label": "in the first week [confirm]",
+   "in": "mask"
+  },
+  {
+   "id": "end",
+   "type": "lockup",
+   "cta": "Start free at starty.ai",
+   "vo": "Starty. Your whole startup."
+  }
+ ]
+}

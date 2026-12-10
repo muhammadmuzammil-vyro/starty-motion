@@ -41,10 +41,10 @@ fs.writeFileSync(list, todo.map(x => `file '${path.resolve(x.file)}'`).join('\n'
 const out = `${F}/out/${name}${sfx}${o.draft ? '-draft' : ''}.mp4`;
 await run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', out]);
 console.log(`${out}  in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-if ((T.vo?.length || T.music) && !sfx) {
+if ((T.vo?.length || T.music || T.cues?.length) && !sfx) {
   const m = spawnSync(path.join(ROOT, 'bin/mix'), [name, '--mux', out], { stdio: 'inherit' });
   if (m.status !== 0) console.warn('mix failed; the silent cut is at ' + out);
-} else if ((T.vo?.length || T.music) && fs.existsSync(`${F}/out/mix.wav`)) { // other formats share the main mix
+} else if ((T.vo?.length || T.music || T.cues?.length) && fs.existsSync(`${F}/out/mix.wav`)) { // other formats share the main mix
   const fin = out.replace(/\.mp4$/, '-final.mp4');
   await run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', out, '-i', `${F}/out/mix.wav`, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', fin]);
   console.log('final: ' + fin);

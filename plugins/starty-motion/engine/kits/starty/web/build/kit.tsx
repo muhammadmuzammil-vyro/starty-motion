@@ -33,6 +33,21 @@ import { MutedBadge } from '@/modules/workspace/components/muted-badge';
 import { PersonAvatar } from '@/modules/workspace/components/person-avatar';
 import { PersonStage } from '@/modules/workspace/modules/users/components/people-list/components/people-list-row/components/person-stage';
 import segSrc from '@/modules/workspace/components/segmented-control/index.tsx?raw';
+import { Textarea } from '@repo/ui/components/base/textarea';
+import { Activity, Zap } from 'lucide-react';
+import { PageHeader } from '@/modules/workspace/components/page-header';
+import { StatusPill } from '@/modules/core/components/status-pill';
+import { ListRow as EmailListRow } from '@/modules/workspace/modules/emails/components/list-row';
+import { DraftCardHeader } from '@/modules/workspace/modules/support/components/draft-card-frame/components/draft-card-header';
+import { DraftCardActions } from '@/modules/workspace/modules/support/components/draft-card-frame/components/draft-card-actions';
+import { EventRow } from '@/modules/workspace/modules/analytics/components/event-row';
+import { APP_ARRIVAL_DURATION_MS } from '@/modules/workspace/constants/app-arrival';
+import draftSrc from '@/modules/workspace/modules/support/components/draft-card-frame/index.tsx?raw';
+import arrivalSrc from '@/modules/workspace/constants/app-arrival/index.ts?raw';
+import segmentSrc from '@/modules/workspace/modules/setup/usecases/setup-page/components/setup-head/components/launch-steps-bar/components/launch-step-segment/index.tsx?raw';
+import tabsSrc from '@/modules/workspace/layouts/workspace-layout/components/workspace-top-bar/components/section-nav/components/section-tabs/index.tsx?raw';
+import tabLabelCss from '@/modules/workspace/layouts/workspace-layout/components/workspace-top-bar/components/section-nav/components/section-tab-content/index.module.css?raw';
+import freshCss from '@/modules/workspace/modules/analytics/components/event-row/index.module.css?raw';
 
 const konst = (src: string, name: string) => (src.match(new RegExp(`const ${name}\\s*=\\s*'([^']*)'`)) || [])[1] ?? '';
 const TRACK = konst(segSrc, 'TRACK_CLASSES');
@@ -67,7 +82,17 @@ part('turn-header', () => (
 for (const n of [1, 2, 3]) part(`turn-mark-${n}`, () => <BuildUpMark progress={{ builtCount: n, isIdling: false }} surface="background" size={STARTY_HEADER_MARK_SIZE_PX} />);
 part('turn-mark-idle', () => <BuildUpMark progress={{ builtCount: 3, isIdling: true }} surface="background" size={STARTY_HEADER_MARK_SIZE_PX} />);
 part('turn-mark-settled', () => <StartyMarkIcon size={STARTY_HEADER_MARK_SIZE_PX} />);
-const meta = { turnStart: { labels: TURN_START_STAGE_LABELS, layers: BUILD_UP_STAGE_LAYER_COUNTS, landMs: BUILD_UP_LAND_MS, stepMs: BUILD_UP_STEP_MS, idleMs: BUILD_UP_IDLE_CYCLE_MS } };
+const num = (src: string, re: RegExp) => +((src.match(re) || [])[1] ?? NaN);
+const bez = (src: string) => (src.match(/cubic-bezier\(([\d.,\s]+)\)/) || [])[1]?.split(',').map(Number);
+const motion = {
+  appArrival: { ms: APP_ARRIVAL_DURATION_MS, ease: bez(arrivalSrc) },
+  launchSegment: { ms: num(segmentSrc, /duration-(\d+)/) },
+  tabPill: { ms: num(tabsSrc, /data-\[motion=select\]:duration-(\d+)/), ease: bez(tabsSrc) },
+  tabLabel: { ms: num(tabLabelCss, /label-enter (\d+)ms/), delayMs: num(tabLabelCss, /label-enter \d+ms [^;]*?(\d+)ms both/), ease: bez(tabLabelCss) },
+  freshRow: { ms: num(freshCss, /fresh-row-highlight ([\d.]+)s/) * 1000 },
+  planSpin: { ms: 1000 }, // Tailwind animate-spin on the running step's LoaderCircle (runs live via Kit.sync)
+};
+const meta = { motion, turnStart: { labels: TURN_START_STAGE_LABELS, layers: BUILD_UP_STAGE_LAYER_COUNTS, landMs: BUILD_UP_LAND_MS, stepMs: BUILD_UP_STEP_MS, idleMs: BUILD_UP_IDLE_CYCLE_MS } };
 part('plan-head-running', () => <TraceStepLine icon={<ListChecks strokeWidth={1.75} />} title="{{title}}" status="running" description="{{progress}}" />);
 part('plan-head-done', () => <TraceStepLine icon={<ListChecks strokeWidth={1.75} />} title="{{title}}" description="{{progress}}" />);
 for (const mark of ['done', 'running', 'pending'] as const)
@@ -136,6 +161,34 @@ part('person-row', () => (
     <GridTableCell className="text-[13px]/normal text-muted-foreground">{'{{day}}'}</GridTableCell>
   </GridTableRow>
 ));
+
+// ── Page frame: the workspace page around a section (real PageHeader) ─────────────────────
+part('page-header', () => <PageHeader title="{{title}}" description="{{description}}" />);
+
+// Rows built on <Link>/route params: run.mjs swaps the router for a static shim (Link = plain <a>, fixed params)
+const withRouter = (n: ReactNode) => n;
+
+// ── Emails: an automatic journey row (status pill tones: success warning danger brand info neutral muted draft) ──
+for (const tone of ['success', 'draft', 'warning'] as const)
+  part(`email-row-${tone}`, () => withRouter(
+    <ul><EmailListRow icon={Zap} name="{{name}}" namePill={<StatusPill tone={tone}>{'{{pill}}'}</StatusPill>} to="/app/$projectId/emails/automatic/$journeyId"
+      params={{ projectId: 'p', journeyId: 'j' }} line="{{line}}" status={<span className="text-sm/normal font-semibold tabular-nums text-foreground">{'{{figure}}'}</span>} /></ul>));
+
+// ── Support: Starty's drafted reply waiting for approval (DraftCardFrame's own shell classes, header, editor, actions) ──
+const DRAFT_SHELL = (draftSrc.match(/<section[\s\S]*?className="([^"]+)"/) || [])[1] ?? '';
+part('support-draft', () => (
+  <section className={DRAFT_SHELL}>
+    <DraftCardHeader titleId="d" email="{{email}}" />
+    <div className="flex flex-col gap-2.5 px-4.5 pt-3 pb-3.5"><Textarea readOnly defaultValue="{{text}}" className="max-h-96 min-h-24 resize-none rounded-xl px-3.5 py-3 text-base/relaxed text-pretty md:text-sm/relaxed" /></div>
+    <DraftCardActions improveButtonRef={{ current: null }} sendLabel="Send" isSending={false} isSendDisabled={false} isDiscarding={false} areOtherActionsDisabled={false} isImproveOpen={false} isEdited={false} onSend={noop} onImprove={noop} onDiscard={noop} />
+  </section>
+));
+
+// ── Analytics: a live event row; fresh rows flash brand and fade (the product's own fresh-row-highlight) ──
+for (const fresh of [true, false])
+  part(`event-row${fresh ? '-fresh' : ''}`, () => withRouter(
+    <ul><EventRow isFresh={fresh} isPersonShown now={Date.parse('2026-01-01T12:00:30Z')} onOpen={noop}
+      event={{ uuid: 'e', event: '{{event}}', timestamp: '2026-01-01T12:00:00Z', distinct_id: 'd', person_id: 'p', pathname: '{{path}}', properties: {}, person_properties: { email: '{{who}}' } } as never} /></ul>));
 
 // ── Marks ────────────────────────────────────────────────────────────────────────────
 part('starty-mark', () => <StartyMarkIcon />);

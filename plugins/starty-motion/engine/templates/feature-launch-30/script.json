@@ -1,0 +1,124 @@
+{
+ "title": "Introducing Payments",
+ "format": "16x9",
+ "markDevice": true,
+ "captions": true,
+ "audio": {
+  "voice": "",
+  "music": "audio/music.mp3",
+  "music_db": -16
+ },
+ "template": {
+  "about": "30 s feature launch: the ask, the plan, the feature live, one number, bookend ending.",
+  "modelled_on": "xYcfKIcKoSg (ClickUp Artifacts), a0yJlSE9oIg (Remint), 6rN-mTeMEl0"
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "type": "line",
+   "text": "Getting paid shouldn't take a sprint.",
+   "key": "paid",
+   "pace": "calm",
+   "size": 7,
+   "vo": "Getting paid shouldn't take a sprint."
+  },
+  {
+   "id": "ask",
+   "type": "prompt",
+   "surface": "home",
+   "greeting": "What's next, Maya?",
+   "text": "Let people pay for the Pro plan",
+   "in": "blur",
+   "vo": "Now it takes one sentence."
+  },
+  {
+   "id": "press",
+   "type": "macro"
+  },
+  {
+   "id": "plan",
+   "type": "plan",
+   "ask": "Let people pay for the Pro plan",
+   "steps": [
+    "Create the Pro plan at $19/month",
+    "Connect Stripe",
+    "Add a checkout page",
+    "Send receipts by email"
+   ],
+   "on": [
+    "products",
+    "Stripe",
+    "checkout",
+    "receipts"
+   ],
+   "vo": "Starty sets up products, Stripe, checkout and receipts.",
+   "note": "Slowest beat (~23\u201345 % of the film): the full thinking sequence."
+  },
+  {
+   "id": "ch",
+   "type": "chapter",
+   "word": "Revenue"
+  },
+  {
+   "id": "rows",
+   "type": "table",
+   "kind": "payments",
+   "title": "Payments",
+   "rows": [
+    {
+     "name": "Leo Park",
+     "email": "leo@parklabs.io",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 9"
+    },
+    {
+     "name": "Ana Silva",
+     "email": "ana@studio.design",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 8"
+    },
+    {
+     "name": "Priya Nair",
+     "email": "priya@bloomhq.com",
+     "plan": "Team",
+     "amount": "$49.00",
+     "day": "Dec 7"
+    }
+   ],
+   "in": "slide",
+   "vo": "And the money starts coming in."
+  },
+  {
+   "id": "num",
+   "type": "count",
+   "value": 1240,
+   "prefix": "$",
+   "label": "in the first week [confirm]",
+   "in": "mask"
+  },
+  {
+   "id": "rec",
+   "type": "focus",
+   "part": "email-row-success",
+   "slots": {
+    "tone": "success",
+    "name": "Payment receipt",
+    "pill": "Live",
+    "line": "Sends after every payment",
+    "figure": "126"
+   },
+   "zoom": 3,
+   "caption": "Receipts go out on their own.",
+   "in": "blur"
+  },
+  {
+   "id": "end",
+   "type": "lockup",
+   "cta": "starty.ai",
+   "line": "Getting paid now takes a sentence.",
+   "vo": "Starty. Your whole startup."
+  }
+ ]
+}

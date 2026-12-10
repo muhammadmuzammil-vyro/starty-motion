@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// Tempo and beat grid of a music file, no dependencies.   beat <music.mp3>  →  {"bpm":120.0,"offset":0.231,"confidence":0.42}
+// Onset strength (rise in 10 ms log energy) autocorrelated over 70–180 BPM; offset = the phase where onsets line up best.
+import { spawnSync } from 'node:child_process';
+export function beat(file) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', '12000', '-f', 's16le', '-'], { maxBuffer: 1 << 28 });
+  if (r.status) throw new Error(String(r.stderr));
+  const x = new Int16Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 1), hop = 60, fps = 12000 / hop;
+  const win = 4 * hop, e = []; // 20 ms windows every 5 ms (shorter windows flicker with bass periods)
+  for (let i = 0; i + win <= x.length; i += hop) { let s = 0; for (let j = i; j < i + win; j++) s += x[j] * x[j]; e.push(Math.log(1e-9 + s / win)); }
+  const on = e.map((v, i) => Math.max(0, v - (e[i - 1] ?? v)));
+  const mean = on.reduce((a, b) => a + b, 0) / on.length, o = on.map(v => v - mean);
+  const ac = L => { let sc = 0; for (let i = 0; i + 2 * L < o.length; i++) sc += o[i] * (o[i + L] + 0.5 * o[i + 2 * L]); return sc / (o.length - 2 * L); };
+  const lo = Math.ceil(fps * 60 / 180), hi = Math.floor(fps * 60 / 70), sc = [];
+  for (let L = lo - 1; L <= hi + 1; L++) sc[L] = ac(L);
+  let L = lo; for (let i = lo; i <= hi; i++) if (sc[i] > sc[L]) L = i;
+  const d = (sc[L - 1] - sc[L + 1]) / (2 * (sc[L - 1] - 2 * sc[L] + sc[L + 1]) || 1); // parabolic peak between whole lags
+  const best = { bpm: +(fps * 60 / (L + (Math.abs(d) < 1 ? d : 0))).toFixed(1) };
+  const per = fps * 60 / best.bpm; let ph = { s: -Infinity };
+  for (let p = 0; p < per; p++) { let sc = 0; for (let i = p; i < on.length; i += per) sc += on[Math.round(i)] || 0; if (sc > ph.s) ph = { s: sc, p }; }
+  const hits = Math.floor((on.length - ph.p) / per), conf = ph.s / hits / (Math.max(...on) || 1);
+  return { bpm: best.bpm, offset: +(ph.p / fps).toFixed(3), confidence: +conf.toFixed(2) };
+}
+if (import.meta.url === `file://${process.argv[1]}` && process.argv[2]) console.log(JSON.stringify(beat(process.argv[2])));

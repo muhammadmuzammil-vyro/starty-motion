@@ -7,7 +7,7 @@
 <div class="g" id="g"></div>
 <script src="parts.js"></script><script src="kit.js"></script>
 <script>
-const S = { initials: 'MR', email: 'maya@northwind.co', plan: 'Pro', amount: '$49.00', day: 'Dec 9', stage: 'Paying', text: 'Add Stripe checkout to my app', title: 'Connect Stripe', progress: '2 of 4', prefix: 'starty', label: '1 of 3', name: 'Payments', line: 'Take payments with Stripe', children: '', seconds: '3', duration: '14s' };
+const S = { pill: 'Live', figure: '1,284', event: 'Signed up', path: '/pricing', who: 'maya@northwind.co', description: 'Emails Starty sends for you', initials: 'MR', email: 'maya@northwind.co', plan: 'Pro', amount: '$49.00', day: 'Dec 9', stage: 'Paying', text: 'Add Stripe checkout to my app', title: 'Connect Stripe', progress: '2 of 4', prefix: 'starty', label: '1 of 3', name: 'Payments', line: 'Take payments with Stripe', children: '', seconds: '3', duration: '14s' };
 S.children = Kit.html('plan-step-done', { title: 'Create products' }) ;
 for (const n of Kit.names()) document.getElementById('g').insertAdjacentHTML('beforeend', `<div class="c"><div class="n">${n}</div>${Kit.html(n, S)}</div>`);
 </script>

@@ -1,5 +1,7 @@
 # What 117 ADDX films teach (captured 2026-12-05)
 
+> **Superseded for pacing, sizes and sound by `addx-study.md` (2026-12-10, 27 films, 547 transitions checked by eye).** The cut counts below come from `breakdown.sh`, which the study found unreliable (median error 4 cuts per film). Keep this file for the qualitative patterns only.
+
 Source: `library/index.md` (96 16:9 films, 21 vertical Shorts; Shorts are phone recordings of a laptop and only count for pacing of vertical posts). Numbers from `tools/breakdown.sh` (scene cuts at scdet 8). Re-run `library` stats when films are added and update this file.
 
 ## Measured pacing (16:9, n=96)

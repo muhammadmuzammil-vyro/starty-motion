@@ -165,3 +165,24 @@
   }
 }
 
+/* src/modules/workspace/modules/analytics/components/event-row/index.module.css */
+._row_1086e_1[data-fresh='true']::before {
+  animation: _fresh-row-highlight_1086e_1 1.6s ease-out;
+}
+
+@keyframes _fresh-row-highlight_1086e_1 {
+  from {
+    background-color: color-mix(in oklch, var(--brand) 28%, transparent);
+  }
+
+  to {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ._row_1086e_1[data-fresh='true']::before {
+    animation: none;
+  }
+}
+

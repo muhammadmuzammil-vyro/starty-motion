@@ -1,0 +1,97 @@
+{
+ "title": "Payments, for solo founders",
+ "format": "9x16",
+ "markDevice": true,
+ "captions": true,
+ "audio": {
+  "voice": "",
+  "music": "audio/music.mp3",
+  "music_db": -16
+ },
+ "template": {
+  "about": "25 s Reels/Shorts/TikTok, hook-first; text in the middle third.",
+  "modelled_on": "kTtp7sdEESI (ADDX vertical), rSpGd5on_d0, vKgdxHYb7Nk"
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "type": "line",
+   "lead": "If you're a",
+   "text": "solo founder",
+   "key": "founder",
+   "box": true,
+   "pace": "punch"
+  },
+  {
+   "id": "ask",
+   "type": "prompt",
+   "surface": "home",
+   "text": "Let people pay for the Pro plan",
+   "in": "mask"
+  },
+  {
+   "id": "plan",
+   "type": "plan",
+   "ask": "Let people pay for the Pro plan",
+   "steps": [
+    "Create the Pro plan at $19/month",
+    "Connect Stripe",
+    "Add a checkout page"
+   ]
+  },
+  {
+   "id": "list",
+   "type": "marquee",
+   "words": [
+    "Payments",
+    "Users",
+    "Emails",
+    "Support"
+   ],
+   "key": "Emails",
+   "in": "slide"
+  },
+  {
+   "id": "rows",
+   "type": "table",
+   "kind": "payments",
+   "title": "Payments",
+   "rows": [
+    {
+     "name": "Leo Park",
+     "email": "leo@parklabs.io",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 9"
+    },
+    {
+     "name": "Ana Silva",
+     "email": "ana@studio.design",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 8"
+    },
+    {
+     "name": "Priya Nair",
+     "email": "priya@bloomhq.com",
+     "plan": "Team",
+     "amount": "$49.00",
+     "day": "Dec 7"
+    }
+   ]
+  },
+  {
+   "id": "num",
+   "type": "count",
+   "value": 1240,
+   "prefix": "$",
+   "label": "first week [confirm]",
+   "in": "blur"
+  },
+  {
+   "id": "end",
+   "type": "lockup",
+   "cta": "starty.ai"
+  }
+ ]
+}

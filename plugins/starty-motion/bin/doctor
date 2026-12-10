@@ -22,7 +22,14 @@ chk "Google Sans Flex font" '[ -f "$ROOT/engine/assets/fonts/GoogleSansFlex-Vari
 chk "Claude desktop fonts" '[ -d "/Applications/Claude.app/Contents/Resources/fonts" ]' "install the Claude desktop app; Claude UI scenes fall back to system fonts" opt
 chk "screen kit built (kits/starty/web)" '[ -s "$ROOT/engine/kits/starty/web/parts.js" ] && [ -s "$ROOT/engine/kits/starty/web/starty.css" ]' "bin/kit-refresh <path to starty-web>"
 chk "starty-web checkout (for kit-refresh)" '[ -d "${STARTY_WEB:-$HOME/Desktop/Work/Vyro/hephaestus repos/starty-web}/apps/web" ]' "set STARTY_WEB=/path/to/starty-web to refresh the kit" opt
-chk "ELEVENLABS_API_KEY set" '[ -n "${ELEVENLABS_API_KEY:-}" ]' "export ELEVENLABS_API_KEY=... (elevenlabs.io > Profile > API keys)"
+chk "ELEVENLABS_API_KEY set" '[ -n "${ELEVENLABS_API_KEY:-}" ]' "export ELEVENLABS_API_KEY=... (elevenlabs.io > Profile > API keys)" ${CI:+opt}
+# kit freshness: has starty-web changed any component the kit renders since the kit was built?
+SW="${STARTY_WEB:-$HOME/Desktop/Work/Vyro/hephaestus repos/starty-web}"; KC=$(head -1 "$ROOT/engine/kits/starty/web/parts.js" | grep -oE 'starty-web [0-9a-f]{7,}' | cut -d' ' -f2 || true)
+if [ -n "$KC" ] && git -C "$SW" cat-file -e "$KC" 2>/dev/null; then
+  files=$(grep -oE "'@/[^'?]+" "$ROOT/engine/kits/starty/web/build/kit.tsx" | cut -c4- | sed 's#^#apps/web/src/#' | sort -u)
+  changed=$(for p in $files; do git -C "$SW" log --oneline "$KC..HEAD" -- "$p" "$p.tsx" "$p.ts" "$p/" 2>/dev/null; done | sort -u | wc -l | tr -d ' ')
+  if [ "$changed" = "0" ]; then ok "screen kit matches starty-web (built from $KC)"; else no "screen kit is behind starty-web: $changed commit(s) touched its components since $KC" "bin/kit-refresh, then re-render and compare"; fi
+fi
 
 if [ "${1:-}" = "--smoke" ]; then
   tmp="$(mktemp -d)"

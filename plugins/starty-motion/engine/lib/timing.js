@@ -1,14 +1,20 @@
-// How long each shot type needs, from its content. Shared by bin/compile (node) and lib/film.js (browser).
-// Rules come from LEARNINGS: typing 26 chars/s, rows ~0.65 s apart, readable lines held >= 1.2 s, endings ~4 s.
+// How long each shot type needs, from its content; its params (schema) and its sound cues.
+// Shared by bin/compile (node) and lib/film.js (browser). Rules come from LEARNINGS: typing 26 chars/s,
+// rows ~0.65 s apart, readable lines held >= 1.2 s, endings ~4 s.
+// Word sync: a shot's `on: ["word", ...]` is resolved by bin/compile from the VO word timings to `at: [s, ...]`
+// (seconds from the shot start); shots that tick (plan steps, setup rows, table/page rows, agent tools) use `at[i]`.
 (function (root) {
   const TYPE = 26;           // chars per second, typed prompts
   const STEP = 0.65;         // seconds between rows ticking
   const HOLD = 1.2;          // minimum hold after something finishes, so it can be read
+  const SWAP = 0.24;         // a state change inside a product panel crossfades, never cuts (LEARNINGS)
   const len = s => String(s || '').length;
+  const readHold = s => Math.min(2.0, Math.max(1.2, 1.45 + 0.012 * len(s))); // a line stays ~1.5 s whatever its length (ADDX, n=213)
+  const tick = (p, i, first, gap) => (p.at && p.at[i] != null ? p.at[i] : first + i * gap);
   // Starty's thinking states, in product order and with product timing (starty-web turn-start + build-up mark):
   // header Sending → Message received (→ Project created on a first turn) → Getting to work, the mark lands one layer per
-  // stage (1, 1, 2, 3; 450 ms apart, 700 ms land), idles (middle dips, top hovers, 1.9 s cycle); then the header gives
-  // way to the reply, which for a plan turn is only the plan ("Plan", N of M, steps tick).  Seconds from the shot start.
+  // stage (1, 1, 2, 3; 450 ms apart, 700 ms land), idles (middle dips, top hovers, 1.9 s cycle); then the header hands
+  // over to the reply, which for a plan turn is only the plan ("Plan", N of M, steps tick).  Seconds from the shot start.
   const LAND = 0.7, LAYER = 0.45, STAGE = 0.7;
   const plan = p => {
     const a = { sending: 0.3 }; a.received = a.sending + STAGE;
@@ -16,28 +22,113 @@
     a.starting = (a['project-created'] ?? a.received) + STAGE;
     const lands = [a.sending, p.first ? a['project-created'] : a.starting]; lands.push(lands[1] + LAYER);
     const reply = lands[2] + LAND + 1.3;            // one idle hover reads before the header gives way
-    const steps = reply + 0.6, done = steps + (p.steps || []).length * STEP;
-    return { stages: a, lands, reply, steps, done, end: done + 0.4 + HOLD };
+    const steps = reply + 0.6, n = (p.steps || []).length;
+    const doneAt = (p.steps || []).map((_, i) => tick(p, i, steps + STEP, STEP)); // step i is done at doneAt[i]
+    const done = n ? doneAt[n - 1] : steps;
+    return { stages: a, lands, reply, steps, doneAt, done, end: done + 0.4 + HOLD };
   };
+  const rowsAt = (p, first, gap) => (p.rows || []).map((_, i) => tick(p, i, first, gap));
+  const support = p => { const arrive = 0.4, write = arrive + 0.5, press = write + len(p.text) / (TYPE * 2.2) + 0.6; return { arrive, write, press, end: press + 1.2 + HOLD }; };
   const NEED = {
-    title: p => Math.max(1.6, 0.5 + len(p.text) * 0.035 + HOLD),
-    prompt: p => 0.4 + len(p.text) / TYPE + 0.5 + 1.0 + 0.6,          // type, travel, press, beat
+    title: p => 0.6 + len(p.text) * 0.035 + readHold(p.text),          // letters in, then the ADDX line hold
+    prompt: p => 0.4 + len(p.text) / TYPE + 1.65,                       // type, travel, press; cut on the click release (ADDX)
+    line: p => 0.2 + (p.reveal === 'type' ? len(p.text) / TYPE : String(p.text || '').split(' ').length * (p.pace === 'punch' ? 0.15 : 0.45)) + ((p.chips || []).some(c => c.to != null) ? 0.8 : 0) + readHold(p.text),
+    punch: p => 0.05 + (p.words || []).length * (p.beat || 0.5) + (p.beat || 0.5),
+    chapter: () => 0.9,
+    focus: p => (p.press ? 2.6 : 1.4) + (p.caption ? readHold(p.caption) : 0.8),
+    marquee: () => 0.1 + 1.6 + 0.9,
     macro: () => 1.1,
     plan: p => plan(p).end,                                            // thinking states, then the plan ticks
-    setup: p => 0.6 + (p.rows || []).length * STEP + HOLD,
-    table: p => 0.6 + (p.rows || []).length * 0.35 + HOLD + 0.4,
+    setup: p => Math.max(...rowsAt(p, 0.6, STEP), 0.6) + HOLD + 0.4,
+    table: p => Math.max(...rowsAt(p, 0.6, 0.35), 0.6) + HOLD + 0.4,
+    page: p => Math.max(...rowsAt(p, 0.9, 0.45), 0.9) + HOLD + 0.6,
+    support: p => support(p).end,
     count: p => (p.ask ? 1.4 : 0.3) + 1.6 + HOLD,
     tabs: () => 0.6 + 0.4 + HOLD,
     app: () => 0.5 + 0.35 + 2.4,
     bento: p => 0.6 + (p.tiles || []).length * 0.12 + 1.4 + HOLD,
     agent: p => 0.6 + len(p.ask) / TYPE + 0.5 + (p.tools || []).length * STEP + HOLD,
+    kinetic: p => 0.3 + (p.words || []).length * (p.beat || 0.42) + HOLD * 0.6,
     lockup: p => 2.0 + (p.cta ? len(p.cta) / 22 : 0) + 1.6,
   };
+
+  // Params per shot type: kind, max length/count, required. Every shot also takes COMMON.
+  const S = (kind, max, req) => ({ kind, max, req: !!req });
+  const SECTIONS = 'enum:build|setup|users|revenue|emails|support|analytics';
+  const COMMON = { id: S('str'), dur: S('num'), vo: S('str', 140), vo_at: S('num'), in: S('enum:cut|blur|zoom|whip|match|flood|slide|mask|sweep|flash'), dark: S('bool'), tilt: S('num'), settle: S('bool'),
+    note: S('str'), mark: S('bool'), horizon: S('num'), on: S('list', 12), camera: S('enum:auto|wide|follow'), zoom: S('num') };
+  const SCHEMA = {
+    title: { text: S('str', 36, 1), key: S('str'), sub: S('str', 60), size: S('num') },
+    prompt: { text: S('str', 70, 1), surface: S('enum:home|workspace'), greeting: S('str', 40) },
+    macro: {},
+    plan: { ask: S('str', 60, 1), steps: S('list', 6, 1), first: S('bool') },
+    setup: { title: S('str', 40), rows: S('list', 6, 1) },
+    table: { kind: S('enum:payments|people'), title: S('str', 30), rows: S('list', 6, 1) },
+    page: { section: S('enum:emails|analytics|revenue|users', 0, 1), title: S('str', 30), description: S('str', 70), rows: S('list', 6, 1), live: S('bool') },
+    support: { email: S('str', 40), text: S('str', 220, 1) },
+    count: { value: S('num', 0, 1), label: S('str', 40), prefix: S('str', 3), suffix: S('str', 6), ask: S('str', 60) },
+    tabs: { from: S(SECTIONS), to: S(SECTIONS) },
+    app: { url: S('str', 40), image: S('str'), caption: S('str', 50) },
+    bento: { tiles: S('list', 6, 1) },
+    agent: { ask: S('str', 70, 1), reply: S('str', 80), tools: S('list', 4) },
+    kinetic: { words: S('list', 8, 1), beat: S('num'), key: S('str') },
+    lockup: { cta: S('str', 40), command: S('bool'), line: S('str', 60) },
+    line: { text: S('str', 80, 1), key: S('str'), reveal: S('enum:word|type'), pace: S('enum:punch|calm'), size: S('num'), lead: S('str', 30), box: S('bool'), behind: S('enum:mark|none'), chips: S('list', 3) },
+    punch: { words: S('list', 6, 1), beat: S('num'), flip: S('bool') },
+    chapter: { word: S('str', 14, 1) },
+    focus: { part: S('str', 0, 1), slots: S('obj'), zoom: S('num'), width: S('num'), dof: S('num'), lift: S('bool'), caption: S('str', 50), press: S('bool') },
+    marquee: { words: S('list', 10, 1), key: S('str') },
+  };
+  // → problems, e.g. 'shot s3: unknown param "step" (did you mean "steps"?)'
+  const check = (shot, id) => {
+    const out = [], sch = SCHEMA[shot.type]; if (!sch) return [`shot ${id}: unknown type "${shot.type}". Types: ${Object.keys(SCHEMA).join(', ')}`];
+    const all = { ...COMMON, ...sch, type: S('str') };
+    for (const [k, v] of Object.entries(shot)) {
+      const r = all[k];
+      if (!r) { const near = Object.keys(all).find(n => n.startsWith(k.slice(0, 3)) || k.startsWith(n.slice(0, 3))); out.push(`shot ${id}: unknown param "${k}"${near ? ` (did you mean "${near}"?)` : ''}`); continue; }
+      if (r.kind.startsWith('enum:') && !r.kind.slice(5).split('|').includes(v)) out.push(`shot ${id}: ${k} must be one of ${r.kind.slice(5).replace(/\|/g, ', ')}`);
+      if (r.kind === 'str' && typeof v !== 'string') out.push(`shot ${id}: ${k} must be text`);
+      if (r.kind === 'str' && r.max && len(v) > r.max) out.push(`shot ${id}: ${k} is ${len(v)} chars, keep it under ${r.max} (it has to read on a phone)`);
+      if (r.kind === 'list' && !Array.isArray(v)) out.push(`shot ${id}: ${k} must be a list`);
+      if (r.kind === 'list' && r.max && v.length > r.max) out.push(`shot ${id}: ${k} has ${v.length} items, at most ${r.max}`);
+      if (r.kind === 'num' && typeof v !== 'number') out.push(`shot ${id}: ${k} must be a number`);
+      if (r.kind === 'obj' && (typeof v !== 'object' || Array.isArray(v))) out.push(`shot ${id}: ${k} must be an object`);
+      if (r.kind === 'bool' && typeof v !== 'boolean') out.push(`shot ${id}: ${k} must be true or false`);
+    }
+    for (const [k, r] of Object.entries(sch)) if (r.req && shot[k] == null) out.push(`shot ${id}: ${shot.type} needs "${k}"`);
+    return out;
+  };
+
+  // Sound cues: [{t (s from shot start), sfx, dur?}]; sfx = a file in engine/assets/sfx (bin/sfx-make).
+  // ADDX: sound = clicks and typing (~3.3 per 10 s), soft ticks as things land, a riser only into a reveal, no whoosh on cuts.
+  const CUES = {
+    prompt: p => { const t0 = 0.4 + len(p.text) / TYPE + 0.3; return [{ t: 0.4, sfx: 'type', dur: len(p.text) / TYPE }, { t: t0 + 1.08, sfx: 'click' }]; },
+    macro: () => [{ t: 0.55, sfx: 'click' }, { t: 0.72, sfx: 'whoosh' }],   // the flood is a deliberate fast move (check exempts it)
+    plan: p => plan(p).doneAt.map(t => ({ t, sfx: 'tick' })),
+    setup: p => rowsAt(p, 0.6, STEP).map(t => ({ t, sfx: 'tick' })),
+    table: p => rowsAt(p, 0.6, 0.35).map(t => ({ t, sfx: 'tick' })),
+    page: p => rowsAt(p, 0.9, 0.45).map(t => ({ t, sfx: 'tick' })),
+    support: p => { const k = support(p); return [{ t: k.write, sfx: 'type', dur: k.press - k.write - 0.6 }, { t: k.press, sfx: 'click' }]; },
+    count: p => [{ t: p.ask ? 1.4 : 0.3, sfx: 'riser' }],
+    tabs: () => [{ t: 0.55, sfx: 'click' }],
+    app: () => [{ t: 0, sfx: 'riser' }],
+    agent: p => { const e = 0.4 + len(p.ask) / TYPE; return [{ t: 0.4, sfx: 'type', dur: len(p.ask) / TYPE }, { t: e + 1.17, sfx: 'click' }, ...(p.tools || []).map((_, i) => ({ t: e + 1.8 + i * STEP, sfx: 'tick' }))]; },
+    line: p => (p.reveal === 'type' ? [{ t: 0.2, sfx: 'type', dur: len(p.text) / TYPE }] : []),
+    focus: p => (p.press ? [{ t: Math.max(0.6, NEED.focus(p) - 1.6) + 1.08, sfx: 'click' }] : []),
+    lockup: () => [{ t: 0.1, sfx: 'stinger' }],
+  };
+  // when a shot's first tick naturally lands (seconds from its start): word-synced VO is placed so its first word lands here
+  const FIRST = { plan: p => plan({ ...p, at: null }).doneAt[0], setup: () => 0.6, table: () => 0.6, page: () => 0.9,
+    agent: p => 0.4 + len(p.ask) / TYPE + 1.8, kinetic: () => 0.3 };
+  const firstTick = shot => (FIRST[shot.type] ? FIRST[shot.type](shot) : null);
+  const IN_CUE = { flood: 'whoosh', mask: 'whoosh' }; // reveals only; plain cuts and moves stay silent (ADDX)
+  const cues = shot => [...(IN_CUE[shot.in] ? [{ t: 0, sfx: IN_CUE[shot.in] }] : []), ...((CUES[shot.type] || (() => []))(shot))];
+
   const need = shot => {
     const f = NEED[shot.type];
     if (!f) throw new Error(`unknown shot type "${shot.type}". Types: ${Object.keys(NEED).join(', ')}`);
     return Math.round(f(shot) * 100) / 100;
   };
-  const api = { need, plan, types: Object.keys(NEED), TYPE, STEP, HOLD };
+  const api = { need, plan, firstTick, support, rowsAt, check, cues, SCHEMA, COMMON, types: Object.keys(NEED), TYPE, STEP, HOLD, SWAP };
   if (typeof module !== 'undefined') module.exports = api; else root.Timing = api;
 })(typeof window !== 'undefined' ? window : globalThis);

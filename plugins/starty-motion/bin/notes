@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Log review notes against the timeline.  Run from the workspace root.
 //   notes <name> "0:14 pill is off" ["1:02.5 cut is late" ...]     times: m:ss, m:ss.s or seconds
-// Prints t | shot | type | time in shot | note, and appends each as a checklist item to films/<name>/NOTES.md.
+//   notes <name> --from films/<name>/notes.json                      the file the review page (bin/review) copies
+// Prints t | shot | type | time in shot | note, then the script change to try for each (from the note's words and the
+// shot's params), and appends each as a checklist item to films/<name>/NOTES.md.
 import fs from 'node:fs';
 
-const [name, ...notes] = process.argv.slice(2);
+const [name, ...rest] = process.argv.slice(2);
+const notes = rest[0] === '--from' ? JSON.parse(fs.readFileSync(rest[1], 'utf8')).map(n => `${n.t} ${n.text}`) : rest;
 if (!name || !notes.length) { console.error('usage: notes <name> "<m:ss note>" ["<m:ss.s note>" ...]'); process.exit(1); }
 const F = `films/${name}`, T = JSON.parse(fs.readFileSync(`${F}/out/timeline.json`, 'utf8'));
 const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
@@ -15,9 +18,24 @@ const rows = notes.map(n => {
   const s = T.shots.find(s => t >= s.start && t < s.end) || (t <= T.duration && T.shots.at(-1)) || { id: '-', type: 'past end', start: t };
   return { t, s, local: t - s.start, note: m[3].trim() };
 });
-for (const r of rows) console.log(`${fmt(r.t)} | ${r.s.id} | ${r.s.type} | +${r.local.toFixed(1)}s | ${r.note}`);
+// The script change a note usually means (a starting point: read the shot before changing it)
+const SUGGEST = [
+  [/slow|long|drag|boring|wait/i, s => `shorten ${s.id}: set "dur" below ${(s.end - s.start).toFixed(1)} s, or cut a row/step`],
+  [/fast|quick|rushed|can'?t read|blink/i, s => `give ${s.id} time: "dur": ${(s.end - s.start + 0.8).toFixed(1)}, or fewer words`],
+  [/small|tiny|read|legib/i, s => `push in on ${s.id}: "zoom": 1.4 (camera follows the focus)`],
+  [/jump|snap|cut|abrupt|jarring/i, s => `smooth into ${s.id}: "in": "match" (or "zoom"/"whip"); inside a panel, check the state crossfades`],
+  [/late|early|sync|off.?beat|timing/i, s => `sync ${s.id} to the VO: "on": ["word", ...] for its ticks, or set "vo_at"`],
+  [/loud|quiet|music|sound|sfx|click/i, () => `audio: "music_db" in script.audio, or "sfx": false; cue gains are in bin/mix`],
+  [/wrong|not (in|what)|doesn'?t|fake|real/i, s => `${s.id}: compare with the product (starty-web) and the kit part; fix the part or the copy, never redraw`],
+  [/colou?r|lime|dark|light/i, s => `${s.id}: "dark": ${!s.dark} or "horizon": <0-80>`],
+];
+for (const r of rows) {
+  console.log(`${fmt(r.t)} | ${r.s.id} | ${r.s.type} | +${r.local.toFixed(1)}s | ${r.note}`);
+  r.try = SUGGEST.filter(([re]) => re.test(r.note)).map(([, f]) => f(r.s));
+  for (const x of r.try) console.log(`    try: ${x}`);
+}
 const md = `${F}/NOTES.md`;
 if (!fs.existsSync(md)) fs.writeFileSync(md, `# Notes: ${name}\n`);
 fs.appendFileSync(md, `\n## ${new Date().toLocaleString('sv').slice(0, 16)}\n` +
-  rows.map(r => `- [ ] ${fmt(r.t)} (${r.s.id} ${r.s.type} +${r.local.toFixed(1)}s) ${r.note}`).join('\n') + '\n');
+  rows.map(r => `- [ ] ${fmt(r.t)} (${r.s.id} ${r.s.type} +${r.local.toFixed(1)}s) ${r.note}${r.try.map(x => `\n  - try: ${x}`).join('')}`).join('\n') + '\n');
 console.log(`appended ${rows.length} to ${md}`);

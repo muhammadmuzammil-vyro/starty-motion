@@ -1,0 +1,81 @@
+{
+ "title": "Teaser: Payments",
+ "format": "16x9",
+ "markDevice": true,
+ "captions": true,
+ "audio": {
+  "voice": "",
+  "music": "audio/music.mp3",
+  "music_db": -16
+ },
+ "template": {
+  "about": "15 s launch-day post: one ask turns into a live app. Music only; cuts snap to the beat.",
+  "modelled_on": "Jk-EI-Mo47U (Spaces), vKgdxHYb7Nk (Puntr), rSpGd5on_d0"
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "type": "line",
+   "text": "Your startup, live tonight.",
+   "key": "live",
+   "pace": "punch",
+   "size": 8,
+   "behind": "mark",
+   "note": "Words fly in 0.15 s apart on the downbeat; first word by 0.4 s."
+  },
+  {
+   "id": "ask",
+   "type": "prompt",
+   "surface": "home",
+   "text": "Launch a waitlist with Stripe",
+   "in": "zoom",
+   "note": "Cut on the click release."
+  },
+  {
+   "id": "live",
+   "type": "page",
+   "section": "analytics",
+   "title": "Analytics",
+   "description": "What people do in your app, live",
+   "live": true,
+   "tilt": 15,
+   "rows": [
+    {
+     "event": "signed_up",
+     "who": "leo@parklabs.io",
+     "path": "/waitlist"
+    },
+    {
+     "event": "signed_up",
+     "who": "ana@studio.design",
+     "path": "/waitlist"
+    },
+    {
+     "event": "paid",
+     "who": "priya@bloomhq.com",
+     "path": "/checkout"
+    }
+   ],
+   "note": "Tilt 15\u00b0 settles flat (ADDX median). Swap for an app shot when there is a real screenshot of the built app."
+  },
+  {
+   "id": "punch",
+   "type": "punch",
+   "words": [
+    "Payments.",
+    "Users.",
+    "Emails."
+   ],
+   "flip": true,
+   "in": "slide",
+   "note": "One card per beat, light/dark flips."
+  },
+  {
+   "id": "end",
+   "type": "lockup",
+   "cta": "starty.ai",
+   "in": "mask",
+   "note": "CTA up to a third of a teaser."
+  }
+ ]
+}

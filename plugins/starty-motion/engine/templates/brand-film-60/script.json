@@ -1,0 +1,188 @@
+{
+ "title": "Introducing Starty",
+ "format": "16x9",
+ "markDevice": true,
+ "captions": true,
+ "audio": {
+  "voice": "",
+  "music": "audio/music.mp3",
+  "music_db": -16
+ },
+ "template": {
+  "about": "60 s manifesto: the pivot, the product at work, bookend ending.",
+  "modelled_on": "h9SkN-0lOTI (Elyxir), CArb2l0VocQ (Loud), uVUHGPP05Go (Cole)"
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "type": "prompt",
+   "surface": "home",
+   "text": "Everyone has an idea for a startup.",
+   "dark": false,
+   "vo": "Everyone has an idea for a startup."
+  },
+  {
+   "id": "jobs",
+   "type": "punch",
+   "words": [
+    "Code.",
+    "Payments.",
+    "Emails.",
+    "Support.",
+    "Users.",
+    "Growth."
+   ],
+   "flip": true,
+   "in": "flash"
+  },
+  {
+   "id": "pivot",
+   "type": "line",
+   "text": "Most ideas die in setup. Until now.",
+   "key": "now.",
+   "pace": "calm",
+   "size": 7,
+   "in": "flash",
+   "vo": "Most ideas die in setup. Until now.",
+   "note": "Slowest beat: the pivot, held."
+  },
+  {
+   "id": "meet",
+   "type": "title",
+   "text": "Meet Starty",
+   "key": "Starty",
+   "in": "mask",
+   "vo": "Meet Starty."
+  },
+  {
+   "id": "ask",
+   "type": "prompt",
+   "surface": "home",
+   "text": "Let people pay for the Pro plan"
+  },
+  {
+   "id": "plan",
+   "type": "plan",
+   "ask": "Let people pay for the Pro plan",
+   "steps": [
+    "Create the Pro plan at $19/month",
+    "Connect Stripe",
+    "Add a checkout page",
+    "Send receipts by email"
+   ],
+   "first": true,
+   "on": [
+    "products",
+    "Stripe",
+    "checkout",
+    "receipts"
+   ],
+   "vo": "Tell it what you need. It sets up products, Stripe, checkout and receipts."
+  },
+  {
+   "id": "ch1",
+   "type": "chapter",
+   "word": "Revenue"
+  },
+  {
+   "id": "rows",
+   "type": "table",
+   "kind": "payments",
+   "title": "Payments",
+   "rows": [
+    {
+     "name": "Leo Park",
+     "email": "leo@parklabs.io",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 9"
+    },
+    {
+     "name": "Ana Silva",
+     "email": "ana@studio.design",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 8"
+    },
+    {
+     "name": "Priya Nair",
+     "email": "priya@bloomhq.com",
+     "plan": "Team",
+     "amount": "$49.00",
+     "day": "Dec 7"
+    }
+   ]
+  },
+  {
+   "id": "ch2",
+   "type": "chapter",
+   "word": "Emails"
+  },
+  {
+   "id": "emails",
+   "type": "page",
+   "section": "emails",
+   "title": "Emails",
+   "description": "Emails Starty sends for you",
+   "rows": [
+    {
+     "tone": "success",
+     "name": "Payment receipt",
+     "pill": "Live",
+     "line": "Sends after every payment",
+     "figure": "126"
+    },
+    {
+     "tone": "success",
+     "name": "Welcome to Pro",
+     "pill": "Live",
+     "line": "Sends when someone upgrades",
+     "figure": "41"
+    },
+    {
+     "tone": "draft",
+     "name": "Failed payment",
+     "pill": "Draft",
+     "line": "Sends when a card is declined",
+     "figure": "\u2014"
+    }
+   ]
+  },
+  {
+   "id": "ch3",
+   "type": "chapter",
+   "word": "Support"
+  },
+  {
+   "id": "support",
+   "type": "support",
+   "email": "ana@studio.design",
+   "text": "Hi Ana, I've refunded your second charge. You'll see it in 5 to 10 days."
+  },
+  {
+   "id": "app",
+   "type": "app",
+   "url": "northwind.starty.app",
+   "tilt": 15,
+   "in": "whip",
+   "vo": "Your startup is live.",
+   "note": "Needs image: a real screenshot of the built app (an empty browser otherwise)."
+  },
+  {
+   "id": "callback",
+   "type": "line",
+   "text": "Everyone has an idea. Now they have a startup.",
+   "key": "startup.",
+   "pace": "calm",
+   "size": 7,
+   "in": "blur",
+   "vo": "Everyone has an idea. Now they have a startup."
+  },
+  {
+   "id": "end",
+   "type": "lockup",
+   "cta": "starty.ai",
+   "in": "mask"
+  }
+ ]
+}

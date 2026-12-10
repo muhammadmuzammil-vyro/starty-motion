@@ -1,0 +1,90 @@
+{
+ "title": "Starty works where you work",
+ "format": "16x9",
+ "markDevice": true,
+ "captions": true,
+ "audio": {
+  "voice": "",
+  "music": "audio/music.mp3",
+  "music_db": -16
+ },
+ "template": {
+  "about": "34 s integration film: Starty inside other agents via MCP.",
+  "modelled_on": "6VYRDunZxyk, GvBfjaegnxc (MCP USE), 8GAEQc74j6w; our starty-mcp final"
+ },
+ "shots": [
+  {
+   "id": "hook",
+   "type": "line",
+   "text": "Starty works where you already work.",
+   "key": "already",
+   "pace": "calm",
+   "size": 7
+  },
+  {
+   "id": "claude",
+   "type": "agent",
+   "ask": "Build a waitlist with Stripe",
+   "reply": "On it, building it with Starty.",
+   "tools": [
+    "create_project",
+    "connect_stripe",
+    "publish"
+   ],
+   "in": "zoom",
+   "note": "Agent apps from kits/starty/ai-brands; a dock/graph shot is still to build."
+  },
+  {
+   "id": "tabs",
+   "type": "tabs",
+   "from": "build",
+   "to": "revenue",
+   "in": "match"
+  },
+  {
+   "id": "rows",
+   "type": "table",
+   "kind": "payments",
+   "title": "Payments",
+   "rows": [
+    {
+     "name": "Leo Park",
+     "email": "leo@parklabs.io",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 9"
+    },
+    {
+     "name": "Ana Silva",
+     "email": "ana@studio.design",
+     "plan": "Pro",
+     "amount": "$19.00",
+     "day": "Dec 8"
+    },
+    {
+     "name": "Priya Nair",
+     "email": "priya@bloomhq.com",
+     "plan": "Team",
+     "amount": "$49.00",
+     "day": "Dec 7"
+    }
+   ],
+   "in": "match"
+  },
+  {
+   "id": "app",
+   "type": "app",
+   "url": "waitlist.starty.app",
+   "tilt": 15,
+   "in": "blur",
+   "note": "Needs image: a real screenshot of the built app (an empty browser otherwise)."
+  },
+  {
+   "id": "end",
+   "type": "lockup",
+   "cta": "npx starty-mcp --key YOUR_KEY",
+   "command": true,
+   "note": "The command needs reading time."
+  }
+ ]
+}

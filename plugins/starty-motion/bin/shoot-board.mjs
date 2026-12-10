@@ -22,6 +22,7 @@ if (fromScene) {
   const pg = await b.newPage({ viewport: { width: film.w, height: film.h } }); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + sceneFile); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
   const keys = await pg.evaluate(() => { render(0); return window.KEYFRAMES; });
+  writeFileSync(join(here, 'frames', 'keys.json'), JSON.stringify(keys.map(k => ({ i: k.i, t: k.t, type: k.type })), null, 1)); // bin/review checks the final at these times
   for (const k of keys) {
     await pg.evaluate(t => render(t), k.t);
     await pg.screenshot({ path: join(here, 'frames', String(k.i).padStart(2, '0') + '.png') });

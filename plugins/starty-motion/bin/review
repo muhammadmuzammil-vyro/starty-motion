@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+// Review page for a rendered film:  review <name> [--format 9x16]   (run from the workspace root)
+// Writes films/<name>/out/review.html: the final with its shots as chapters, the approved storyboard frame next to the
+// same moment of the final for every shot (SSIM; below 0.85 = the film drifted from what was approved), and a notes
+// panel: pause, type, "Add note" stamps the time. "Copy" gives a `notes <name> --from` file; bin/notes maps each note
+// to its shot and suggests the script change.
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
+const { values: o, positionals: [name] } = parseArgs({ allowPositionals: true, options: { format: { type: 'string' } } });
+if (!name) { console.error('usage: review <name> [--format 9x16]'); process.exit(1); }
+const F = `films/${name}`, sx = o.format ? '.' + o.format : '';
+const T = JSON.parse(fs.readFileSync(`${F}/out/timeline${sx}.json`, 'utf8'));
+const vid = [`${F}/out/${name}${sx}-final.mp4`, `${F}/out/${name}${sx}.mp4`].find(fs.existsSync);
+if (!vid) { console.error(`no render yet: render-film ${name}${o.format ? ' --format ' + o.format : ''}`); process.exit(1); }
+const keys = fs.existsSync(`${F}/frames/keys.json`) ? JSON.parse(fs.readFileSync(`${F}/frames/keys.json`, 'utf8')) : [];
+fs.mkdirSync(`${F}/out/review`, { recursive: true });
+const rows = keys.map(k => {
+  const n = String(k.i).padStart(2, '0'), fin = `${F}/out/review/${n}.png`, board = `${F}/frames/${n}.png`;
+  spawnSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(k.t), '-i', vid, '-frames:v', '1', fin]);
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-i', board, '-i', fin, '-lavfi', '[0][1]scale2ref[a][b];[a][b]ssim', '-f', 'null', '-'], { encoding: 'utf8' });
+  const ssim = +((r.stderr.match(/All:([\d.]+)/) || [])[1] ?? NaN);
+  return { ...k, n, ssim, shot: T.shots[k.i - 1] };
+});
+const drift = rows.filter(r => r.ssim < 0.85);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const html = `<!doctype html><meta charset="utf-8"><title>Review: ${esc(name)}</title><style>
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f6f6f4;color:#111;display:grid;grid-template-columns:1fr 360px;height:100vh}
+main{overflow:auto;padding:20px}aside{border-left:1px solid #ddd;background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px}
+video{width:100%;max-height:60vh;background:#000;border-radius:10px}.ch{display:flex;gap:4px;margin:8px 0 18px;flex-wrap:wrap}
+.ch button{border:1px solid #ccc;background:#fff;border-radius:99px;padding:3px 10px;cursor:pointer}.r{display:grid;grid-template-columns:120px 1fr 1fr;gap:10px;align-items:center;margin:8px 0}
+.r img{width:100%;border-radius:6px;border:1px solid #ddd}.bad{color:#b42318;font-weight:600}textarea{width:100%;min-height:70px;box-sizing:border-box}
+li{margin:4px 0}.k{font-variant-numeric:tabular-nums;color:#555}</style>
+<main><video id="v" src="${esc(vid.replace(`${F}/out/`, ''))}" controls></video>
+<div class="ch">${T.shots.map(s => `<button onclick="v.currentTime=${s.start};v.pause()">${esc(s.id)} ${esc(s.type)} <span class="k">${s.start.toFixed(1)}s</span></button>`).join('')}</div>
+<h3>Storyboard (approved) vs final ${drift.length ? `<span class="bad">· ${drift.length} shot(s) drifted</span>` : '· all match'}</h3>
+${rows.map(r => `<div class="r"><div><b>${r.n} ${esc(r.type)}</b><br><span class="k">${r.t}s</span><br><span class="${r.ssim < 0.85 ? 'bad' : ''}">SSIM ${isNaN(r.ssim) ? '—' : r.ssim.toFixed(3)}</span></div><img src="../frames/${r.n}.png"><img src="review/${r.n}.png" onclick="v.currentTime=${r.t}"></div>`).join('')}
+</main><aside><b>Notes</b><span class="k">Pause where it's wrong, write what should change.</span>
+<textarea id="tx" placeholder="the pill lands late"></textarea><button onclick="add()">Add note at <span id="tc">0:00.0</span></button>
+<ol id="ls"></ol><button onclick="copy()">Copy notes file (for: notes ${esc(name)} --from notes.json)</button></aside>
+<script>
+const K='review:${esc(name)}', N=JSON.parse(localStorage[K]||'[]'), f=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+const draw=()=>{ls.innerHTML=N.map((n,i)=>'<li><span class="k">'+f(n.t)+'</span> '+n.text.replace(/</g,'&lt;')+' <a href="#" onclick="N.splice('+i+',1);save();return false">×</a></li>').join('')};
+const save=()=>{localStorage[K]=JSON.stringify(N);draw()};
+v.ontimeupdate=()=>tc.textContent=f(v.currentTime);
+function add(){if(!tx.value.trim())return;N.push({t:+v.currentTime.toFixed(2),text:tx.value.trim()});tx.value='';save()}
+function copy(){navigator.clipboard.writeText(JSON.stringify(N,null,1));alert('Copied. Save it as films/${esc(name)}/notes.json, then run: notes ${esc(name)} --from films/${esc(name)}/notes.json')}
+draw();</script>`;
+fs.writeFileSync(`${F}/out/review${sx}.html`, html);
+console.log(`review: ${F}/out/review${sx}.html  (${rows.length} storyboard frames checked${drift.length ? `; drifted: ${drift.map(r => r.n).join(', ')}` : ', all match the approved board'})`);

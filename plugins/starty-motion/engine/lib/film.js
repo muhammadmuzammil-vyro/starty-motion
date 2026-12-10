@@ -1,11 +1,12 @@
 // Starty film runtime: turns window.FILM (written by bin/compile from script.json) into a scene.
 // Load order: motion.js, timing.js, kits/starty/web/parts.js + kit.js, then this file.
-// Shot types: title prompt macro plan setup table count tabs app bento agent lockup (params in SKILL starty-build).
+// Shot types: title prompt macro plan setup table page support count tabs app bento agent kinetic lockup (params: Timing.SCHEMA,
+// documented in SKILL starty-build). Camera (focus keys per shot) and transitions between shots live at the bottom.
 // Every pixel is a function of t. Product UI comes from the screen kit (real starty-web components).
 (function () {
   const { clamp, lerp, spring, tween, ease } = M;
   const F = window.FILM, W = F.w, H = F.h, BASE = F.base || '../../';
-  const V = H > W, u = Math.min(W, H) / 1080;              // vertical? and the type unit (1 at 1080p)
+  const V = H > W, NW = W / H < 1.5, u = Math.min(W, H) / 1080; // vertical? narrow (square, 4:5, 9:16: phone-width panels)? type unit              // vertical? and the type unit (1 at 1080p)
   const S = (el, o) => { if (el) for (const k in o) el.style[k] = o[k]; };
   const sp = (t, s, k = 180, z = 0.78) => spring(t - s, { k, c: 2 * z * Math.sqrt(k) });
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -41,7 +42,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
 .mention{display:inline-block;padding:0 .4em 0 .3em;margin:0 .08em;border-radius:.42em;background:#eefacb;color:#3b4a0b;font-weight:500;line-height:1.36;white-space:nowrap;letter-spacing:0}
 .mention .mk{width:.92em;height:.92em;margin-right:.26em;vertical-align:-.13em;background:#141413}
 .gt{background:linear-gradient(90deg,#c9f04f,#7d9a1e);-webkit-background-clip:text;color:transparent}.kw{color:#4d5a1e}
-#cap{position:absolute;left:50%;transform:translateX(-50%);bottom:${V ? 300 * u : 70 * u}px;max-width:${V ? 0.84 * W : 0.7 * W}px;padding:${10 * u}px ${22 * u}px;border-radius:${14 * u}px;background:rgba(15,15,15,.82);color:#fff;font:500 ${(V ? 44 : 34) * u}px/1.25 G,sans-serif;letter-spacing:-.01em;text-align:center;z-index:30;display:none}
+#cap{position:absolute;left:50%;transform:translateX(-50%);bottom:${V ? 300 * u : 70 * u}px;max-width:${V ? 0.84 * W : 0.7 * W}px;padding:${10 * u}px ${22 * u}px;border-radius:${14 * u}px;background:rgba(15,15,15,.82);color:#fff;font:500 ${(V ? 64 : 52) * u}px/1.22 G,sans-serif;letter-spacing:-.01em;text-align:center;z-index:30;display:none}
 #dev{position:absolute;right:${36 * u}px;bottom:${36 * u}px;width:${46 * u}px;height:${46 * u}px;color:#0f0f0f;z-index:25;opacity:0}
 .tile{border-radius:${28 * u}px;background:#f7f7f7;padding:${28 * u}px;box-sizing:border-box;display:flex;flex-direction:column;gap:${10 * u}px;overflow:hidden}
 .tile.hero{background:#0f0f0f;color:#fff}.tile .lab{font-size:${24 * u}px;letter-spacing:-.02em;color:#5d5d5d;display:flex;gap:${10 * u}px;align-items:center}.tile.hero .lab{color:#a3a3a3}
@@ -70,8 +71,21 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     S(cur, { transform: `translate(${lerp(from.x, tx, a)}px,${lerp(from.y, ty, a)}px) scale(${press ? 0.92 : 1})`, opacity: lt >= t0 ? 1 : 0 });
     return { press, after: lt >= t0 + 1.2 };
   };
+  // A state change inside a product panel crossfades, never cuts (LEARNINGS). el's [data-m] children are its states,
+  // stacked in one grid cell so nothing jumps: `m` is the state now, `from` the one before, `since` when it changed.
+  const swap = (el, m, from, since, lt) => {
+    const q = from && from !== m ? tween(lt, since, Timing.SWAP, ease.inOut) : 1;
+    S(el, { display: 'grid' });
+    el.querySelectorAll(':scope > [data-m]').forEach(e => { const o = e.dataset.m === m ? q : e.dataset.m === from ? 1 - q : 0;
+      S(e, { gridArea: '1/1', opacity: o, visibility: o > 0 ? 'visible' : 'hidden' }); });
+  };
+  const mix = (q, a = 'var(--foreground)', b = 'var(--muted-foreground)') => `color-mix(in oklch, ${a} ${(q * 100).toFixed(1)}%, ${b})`;
+  const MO = (window.KIT_META && KIT_META.motion) || {}; // product motion timings, read from starty-web by bin/kit-refresh
+  // Rows that land: height opens on the product arrival curve, the row rises and fades in (the panel grows, never jumps)
+  const land = (w, lt, at) => { const q = tween(lt, at, 0.42, M.bezier(0.2, 0, 0, 1)); w.style.height = ''; const h = w.scrollHeight;
+    S(w, { height: q < 1 ? h * q + 'px' : '', overflow: q < 1 ? 'hidden' : '', opacity: clamp(q * 1.6), transform: `translateY(${(1 - q) * 10}px)` }); return q; };
   const pressRec = []; // [{t, shot}] read by bin/lint to check the cursor tip lands inside its target
-  const uiZoom = (panelW, frac) => Math.min((V ? 0.88 : frac) * W / panelW, (V ? 0.5 : 0.78) * H / 300 * 2);
+  const uiZoom = (panelW, frac) => Math.min((NW ? 0.88 : frac) * W / panelW, (V ? 0.5 : 0.78) * H / 300 * 2);
 
   // ── shot types: build(f, p, s) once; render(f, lt, d, p, s) every frame; key: when to shoot the storyboard still ──
   const T = {};
@@ -94,8 +108,8 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
       const home = p.surface !== 'workspace';
       const part = home ? Kit.html('home-prompt', { text: '' }) : Kit.html('workspace-composer', { text: '' });
       const greet = home && p.greeting ? `<div style="margin-bottom:24px">${Kit.html('home-greeting', { text: p.greeting })}</div>` : '';
-      const pw = V ? 420 : 640;
-      f.innerHTML = div('ctr', `<div class="ui" style="width:${pw}px;zoom:${V ? 0.9 * W / pw : uiZoom(640, 0.56)}">${greet}${part}</div>`) + `<div class="cur">${CURSOR}</div>`;
+      const pw = NW ? 420 : 640;
+      f.innerHTML = div('ctr', `<div class="ui" style="width:${pw}px;zoom:${NW ? 0.9 * W / pw : uiZoom(640, 0.56)}">${greet}${part}</div>`) + `<div class="cur">${CURSOR}</div>`;
       const box = home ? f.querySelector('[data-slot=text]') : f.querySelector('textarea');
       box.dataset.typing = '1';
       const btns = f.querySelectorAll('form button'); s.target = btns[btns.length - 1];
@@ -109,6 +123,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
       const c = click(f.querySelector('.cur'), s.tr, lt, t0, { x: W * 0.82, y: H * 0.9 });
       S(s.target, { transform: `scale(${c.press ? 0.94 : 1})` });
       s.pressAt = t0 + 1.12;
+      if (!s.focus) s.focus = [{ t: 0, el: box }, { t: t0 - 0.2, el: s.target, z: 1.12 }];
     },
     key: (d, p) => 0.4 + p.text.length / Timing.TYPE + 0.2,
   };
@@ -145,7 +160,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
         <div style="display:flex;justify-content:flex-end">${Kit.html('request-bubble', { text: p.ask || '' })}</div>
         <div class="sw" style="position:relative;overflow:hidden"><div class="hd" style="position:absolute;left:0;right:0;top:0">${Kit.html('turn-header', { children: marks + labels })}</div>
         <div class="rp">
-          <div class="pl"><div data-h="run">${Kit.html('plan-head-running', { title: 'Plan', progress: '' })}</div><div data-h="done">${Kit.html('plan-head-done', { title: 'Plan', progress: '' })}</div>
+          <div class="pl"><div class="hb"><div data-m="run" data-h="run">${Kit.html('plan-head-running', { title: 'Plan', progress: '' })}</div><div data-m="done" data-h="done">${Kit.html('plan-head-done', { title: 'Plan', progress: '' })}</div></div>
           <ul style="list-style:none;margin:10px 0 0;padding:0 0 0 2px;display:flex;flex-direction:column;gap:9px">${steps}</ul></div></div></div></div>`, `justify-content:flex-start;padding-top:${(V ? 0.3 : 0.2) * H}px`);
     }, // top-anchored: the column grows downward as the reply arrives, like the product's chat
     render(f, lt, d, p, s, t0) {
@@ -158,7 +173,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
       const xo = tween(lt, R - 0.1, 0.25), open = tween(lt, R - 0.05, 0.5, M.bezier(0.2, 0, 0, 1));
       S(hd, { opacity: lt < k.stages.sending ? 0 : 1 - xo, transform: `translateY(${-6 * xo}px)` });
       const rise = (e, at) => { const q = tween(lt, at, 0.3, ease.out); S(e, { opacity: q, transform: `translateY(${(1 - q) * 8}px)` }); };
-      rise(f.querySelector('.pl > [data-h="run"]').parentElement.firstElementChild, R + 0.05); rise(f.querySelector('[data-h="done"]'), R + 0.05);
+      rise(f.querySelector('.hb'), R + 0.05);
       f.querySelectorAll('li[data-i]').forEach((li, i) => rise(li, R + 0.12 + i * 0.05));
       const stage = Object.keys(k.stages).filter(st => lt >= k.stages[st]).pop() || 'sending';
       f.querySelectorAll('[data-lb]').forEach(e => show(e, e.dataset.lb === stage));
@@ -168,10 +183,14 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
           // product: the dashed placeholder stays under a landing layer until it lands (a delayed visibility transition)
           S(g.firstElementChild, { visibility: lt >= L && lt < L + 0.7 ? 'visible' : '' }); }); });
       // reply: the product's plan trace alone (title "Plan", N of M); steps tick one STEP apart
-      const done = clamp(Math.floor((lt - k.steps) / Timing.STEP), 0, n), fin = lt >= k.done;
-      f.querySelectorAll('[data-h]').forEach(e => { show(e, (e.dataset.h === 'done') === fin); e.querySelectorAll('[data-slot=trace-description]').forEach(x => x.textContent = `${done} of ${n}`); });
-      f.querySelectorAll('li[data-i]').forEach(li => { const i = +li.dataset.i, m = i < done ? 'done' : i === done && lt >= k.steps ? 'running' : 'pending';
-        li.querySelectorAll('[data-m]').forEach(e => show(e, e.dataset.m === m)); });
+      const done = k.doneAt.filter(x => lt >= x).length, fin = n > 0 && lt >= k.done;
+      const hb = f.querySelector('.hb'); swap(hb, fin ? 'done' : 'run', fin ? 'run' : null, k.done, lt);
+      hb.querySelectorAll('[data-slot=trace-description]').forEach(x => x.textContent = `${done} of ${n}`);
+      f.querySelectorAll('li[data-i]').forEach(li => { const i = +li.dataset.i, go = i ? k.doneAt[i - 1] : k.steps;
+        const m = lt >= k.doneAt[i] ? 'done' : lt >= go ? 'running' : 'pending';
+        swap(li, m, m === 'done' ? 'running' : m === 'running' ? 'pending' : null, m === 'done' ? k.doneAt[i] : go, lt); });
+      if (!s.focus) s.focus = [{ t: 0, el: f.querySelector('.hd') }, { t: k.reply, el: f.querySelector('.pl') },
+        ...(p.steps || []).map((_, i) => ({ t: i ? k.doneAt[i - 1] : k.steps, el: f.querySelector(`li[data-i="${i}"]`) }))];
       // measured after the states are set (transforms don't change layout heights), so the card opens to exactly the plan
       S(sw, { height: lerp(hd.offsetHeight, rp.offsetHeight, open) + 'px' });
     },
@@ -184,12 +203,16 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
         <div style="font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:14px">${esc(p.title || 'Get ready to launch')}</div>${Kit.html('launch-steps-bar', { label: '' })}
         <ul style="list-style:none;margin:16px 0 0;padding:0">${rows}</ul></div>`);
     },
-    render(f, lt, d, p) {
-      const n = (p.rows || []).length, done = clamp(Math.floor((lt - 0.6) / Timing.STEP) + 1, 0, n);
+    render(f, lt, d, p, s) {
+      const n = (p.rows || []).length, at = Timing.rowsAt(p, 0.6, Timing.STEP), done = at.filter(x => lt >= x).length;
       const a = sp(lt, 0); S(f.querySelector('.ui'), { transform: `translateY(${(1 - a) * 40}px)`, opacity: clamp(a * 2) });
-      f.querySelectorAll('[data-i]').forEach(r => r.querySelectorAll('[data-m]').forEach(e => S(e, { display: (e.dataset.m === 'done') === (+r.dataset.i < done) ? 'block' : 'none' })));
-      const segs = f.querySelectorAll('[role=progressbar] > span'); segs.forEach((g, i) => { g.classList.toggle('bg-foreground', i < Math.round(done / n * segs.length)); g.classList.toggle('bg-accent', !(i < Math.round(done / n * segs.length))); });
+      f.querySelectorAll('[data-i]').forEach(r => { const i = +r.dataset.i, on = lt >= at[i]; swap(r, on ? 'done' : 'todo', on ? 'todo' : null, at[i], lt); });
+      // a segment fills when enough rows are done, over the product's own segment transition (launch-step-segment)
+      const segs = f.querySelectorAll('[role=progressbar] > span'), sw = (MO.launchSegment?.ms || 300) / 1000;
+      segs.forEach((g, j) => { const r = at.findIndex((_, i) => j < Math.round((i + 1) / n * segs.length));
+        S(g, { backgroundColor: mix(r < 0 ? 0 : tween(lt, at[r], sw, ease.linear), 'var(--foreground)', 'var(--accent)') }); });
       f.querySelectorAll('.tabular-nums').forEach(e => e.textContent = `${done} of ${n}`);
+      if (!s.focus) s.focus = [{ t: 0, el: f.querySelector('[role=progressbar]') }, ...at.map((t, i) => ({ t: t - 0.3, el: f.querySelector(`[data-i="${i}"]`) }))];
     },
     key: (d, p) => d - 0.5,
   };
@@ -197,14 +220,16 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     build(f, p) {
       const part = p.kind === 'people' ? 'person-row' : 'payment-row';
       const rows = (p.rows || []).map(r => `<div class="rw">${Kit.html(part, { ...r, initials: r.initials || String(r.name || '?').split(' ').map(w => w[0]).join('').slice(0, 2) })}</div>`).join('');
-      const tw = V ? 470 : 760; // vertical: a narrower panel so the real rows read on a phone
-      f.innerHTML = div('ctr', `<div class="ui win" style="width:${tw}px;padding:24px 28px;zoom:${V ? 0.9 * W / tw : uiZoom(760, 0.66)}">
+      const tw = NW ? 470 : 760; // vertical: a narrower panel so the real rows read on a phone
+      f.innerHTML = div('ctr', `<div class="ui win" style="width:${tw}px;padding:24px 28px;zoom:${NW ? 0.9 * W / tw : uiZoom(760, 0.66)}">
         <div style="display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px">${icon(SECTION_ICON[p.kind === 'people' ? 'users' : 'revenue'])}${esc(p.title || (p.kind === 'people' ? 'Users' : 'Payments'))}</div>
         ${Kit.html('grid-table', { children: rows })}</div>`);
     },
-    render(f, lt) {
+    render(f, lt, d, p, s) {
       const a = sp(lt, 0); S(f.querySelector('.ui'), { transform: `translateY(${(1 - a) * 40}px)`, opacity: clamp(a * 2) });
-      f.querySelectorAll('.rw').forEach((r, i) => { const q = sp(lt, 0.6 + i * 0.35, 220); S(r, { opacity: clamp(q * 1.5), transform: `translateY(${(1 - q) * 18}px)` }); });
+      const at = Timing.rowsAt(p, 0.6, 0.35);
+      f.querySelectorAll('.rw').forEach((r, i) => { const q = sp(lt, at[i], 220); S(r, { opacity: clamp(q * 1.5), transform: `translateY(${(1 - q) * 18}px)` }); });
+      if (!s.focus) s.focus = [{ t: 0, el: f.querySelector('.ui') }, ...at.map((t, i) => ({ t, el: f.querySelectorAll('.rw')[i] }))];
     },
     key: d => d - 0.6,
   };
@@ -230,10 +255,10 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
       if (!s.z) { z.style.zoom = 1; s.z = V ? 2.6 * u : Math.min(0.92 * W / nav.offsetWidth, 3.1 * u); z.style.zoom = s.z; if (V) z.dataset.crop = '1'; } // vertical: close crop
       const tab = k => nav.querySelector(`[data-tab=${k}]`), A = tab(p.from || 'build'), B = tab(p.to || 'revenue');
       if (!A || !B) return;
-      const q = tween(lt, 0.6, 0.34, ease.pill), x = lerp(A.offsetLeft, B.offsetLeft, q), w = lerp(A.offsetWidth, B.offsetWidth, q);
+      const q = tween(lt, 0.6, (MO.tabPill?.ms || 340) / 1000, ease.pill), x = lerp(A.offsetLeft, B.offsetLeft, q), w = lerp(A.offsetWidth, B.offsetWidth, q);
       S(pill, { left: x + 'px', width: w + 'px' });
       if (V) S(z, { transform: `translateX(${(nav.offsetWidth / 2 - (x + w / 2))}px)` }); // keep the pill centred
-      nav.querySelectorAll('[data-tab]').forEach(e => S(e, { color: e === (q > 0.5 ? B : A) ? 'var(--foreground)' : '' }));
+      nav.querySelectorAll('[data-tab]').forEach(e => S(e, { color: e === B ? mix(q) : e === A ? mix(1 - q) : '' }));
     },
     key: d => d - 0.4,
   };
@@ -249,10 +274,10 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
   };
   T.bento = { // recap: mixed tile sizes, one dark hero tile, each tile = section icon + label + figure (LEARNINGS #6)
     build(f, p) {
-      const tiles = p.tiles || [], cols = V ? 2 : 4, gap = 22 * u, cw = (V ? 0.86 * W : 0.8 * W);
-      const html = tiles.map((t, i) => `<div class="tile ${t.hero ? 'hero' : ''}" style="grid-column:span ${t.hero ? 2 : 1};grid-row:span ${t.hero && !V ? 2 : 1}">
+      const tiles = p.tiles || [], cols = NW ? 2 : 4, gap = 22 * u, cw = (NW ? 0.86 * W : 0.8 * W);
+      const html = tiles.map((t, i) => `<div class="tile ${t.hero ? 'hero' : ''}" style="grid-column:span ${t.hero ? 2 : 1};grid-row:span ${t.hero && !NW ? 2 : 1}">
         <div class="lab">${t.section ? icon(SECTION_ICON[t.section] || 'sparkles') : ''}${esc(t.label || '')}</div><div class="num" data-v="${t.value ?? ''}" data-p="${esc(t.prefix || '')}" data-s="${esc(t.suffix || '')}">${esc(t.text || '')}</div></div>`).join('');
-      f.innerHTML = div('ctr', `<div class="bg" style="display:grid;grid-template-columns:repeat(${cols},1fr);grid-auto-rows:${(V ? 300 : 250) * u}px;gap:${gap}px;width:${cw}px">${html}</div>`);
+      f.innerHTML = div('ctr', `<div class="bg" style="display:grid;grid-template-columns:repeat(${cols},1fr);grid-auto-rows:${(V ? 300 : NW ? 210 : 250) * u}px;gap:${gap}px;width:${cw}px">${html}</div>`);
     },
     render(f, lt) {
       f.querySelectorAll('.tile').forEach((t, i) => { const q = sp(lt, 0.2 + i * 0.12, 200); S(t, { opacity: clamp(q * 1.6), transform: `scale(${0.92 + 0.08 * q})` });
@@ -262,7 +287,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
   };
   T.agent = { // another agent's desktop app (Claude) using Starty through the @Starty mention pill
     build(f, p) {
-      const tools = (p.tools || []).map(x => `<div class="tool"><span class="sm"><i class="mk" style="width:14px;height:14px"></i></span><span>starty · ${esc(x)}</span><span class="st"></span></div>`).join('');
+      const tools = (p.tools || []).map(x => `<div class="tool"><span class="sm"><i class="mk" style="width:14px;height:14px"></i></span><span>starty · ${esc(x)}</span><span class="st"><span data-m="run">running…</span><span data-m="done">✓ done</span></span></div>`).join('');
       f.innerHTML = div('ctr', `<div class="claude" style="width:720px;height:560px;zoom:${uiZoom(720, 0.56)};display:flex;flex-direction:column">
         <div class="tb"><span class="tl"><i></i><i></i><i></i></span>Claude</div>
         <div style="flex:1;padding:24px 34px;display:flex;flex-direction:column;gap:12px"><div class="ub">${esc(p.ask)} <span class="mention"><i class="mk"></i>Starty</span></div>
@@ -279,27 +304,165 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
       S(f.querySelector('.cur'), { opacity: sent ? 0 : lt >= tEnd ? 1 : 0 });
       S(f.querySelector('.ub'), { opacity: sent ? 1 : 0 }); S(f.querySelector('.as'), { opacity: tween(lt, tEnd + 1.5, 0.3) });
       f.querySelectorAll('.tool').forEach((t, i) => { const at = tEnd + 1.8 + i * Timing.STEP; S(t, { opacity: lt >= at ? 1 : 0 });
-        t.querySelector('.st').textContent = lt >= at + Timing.STEP * 0.9 ? '✓ done' : 'running…'; });
+        const ok = lt >= at + Timing.STEP * 0.9; swap(t.querySelector('.st'), ok ? 'done' : 'run', ok ? 'run' : null, at + Timing.STEP * 0.9, lt); });
+      if (!s.focus) s.focus = [{ t: 0, el: f.querySelector('.comp') }, ...[...f.querySelectorAll('.tool')].map((el, i) => ({ t: tEnd + 1.8 + i * Timing.STEP, el }))];
     },
     key: (d, p) => d - 0.5,
+  };
+  const ROW_PART = { emails: r => 'email-row-' + (r.tone || 'success'), analytics: r => r.fresh === false ? 'event-row' : 'event-row-fresh', revenue: () => 'payment-row', users: () => 'person-row' };
+  T.page = { // a whole workspace page: section tabs, the real page header, rows landing (live: newest on top, fresh flash)
+    build(f, p) {
+      const sec = p.section, grid = sec === 'revenue' || sec === 'users', pw = NW ? 480 : 860; // square/4:5/9:16: the phone-width page
+      const rows = (p.rows || []).map((r, i) => `<div class="rw" data-i="${i}">${Kit.html(ROW_PART[sec](r), { ...r, initials: r.initials || String(r.name || '?').split(' ').map(w => w[0]).join('').slice(0, 2) })}</div>`);
+      const list = (p.live ? rows.reverse() : rows).join('');
+      f.innerHTML = div('ctr', `<div class="ui win" style="width:${pw}px;zoom:${NW ? 0.92 * W / pw : uiZoom(860, 0.72)}">
+        <div class="bar" style="display:flex;justify-content:center;padding:10px 14px;border-bottom:1px solid var(--border)">${Kit.html('section-tabs')}</div>
+        <div style="padding:26px 30px 22px">${Kit.html('page-header', { title: p.title || sec[0].toUpperCase() + sec.slice(1), description: p.description || '' })}
+        <div class="ls" style="margin-top:18px">${grid ? Kit.html('grid-table', { children: list }) : list}</div></div></div>`, `justify-content:flex-start;padding-top:${(V ? 0.22 : 0.1) * H}px`);
+      if (W / H < 1.5) f.querySelector('.bar').style.display = 'none'; // only wide frames show the tab strip; the page header says where we are
+    },
+    render(f, lt, d, p, s, t0) {
+      const a = sp(lt, 0); S(f.querySelector('.ui'), { transform: `translateY(${(1 - a) * 40}px)`, opacity: clamp(a * 2) });
+      const nav = f.querySelector('nav'), tab = nav && nav.querySelector(`[data-tab=${p.section}]`);
+      if (tab) { S(nav.querySelector('[data-slot=pill]'), { left: tab.offsetLeft + 'px', width: tab.offsetWidth + 'px' }); S(tab, { color: 'var(--foreground)' }); }
+      const at = Timing.rowsAt(p, 0.9, 0.45);
+      f.querySelectorAll('.rw').forEach(w => { const i = +w.dataset.i; land(w, lt, at[i]); w.dataset.t0 = t0 + at[i]; }); // fresh flash runs from its landing
+      if (!s.focus) s.focus = [{ t: 0, el: f.querySelector('.ui') }, ...at.map((t, i) => ({ t, el: f.querySelector(`.rw[data-i="${i}"]`), z: 1.18 }))];
+    },
+    key: d => d - 0.6,
+  };
+  T.support = { // Starty drafts a support reply; the founder approves it (Send)
+    build(f, p, s) {
+      const pw = NW ? 440 : 560;
+      f.innerHTML = div('ctr', `<div class="ui" style="width:${pw}px;zoom:${NW ? 0.9 * W / pw : uiZoom(560, 0.5)}">${Kit.html('support-draft', { email: p.email || '', text: '' })}</div>`) + `<div class="cur">${CURSOR}</div>`;
+      s.target = [...f.querySelectorAll('button')].find(b => /Send/.test(b.textContent)); s.target.dataset.pressTarget = '1';
+    },
+    render(f, lt, d, p, s) {
+      const k = Timing.support(p), a = sp(lt, k.arrive); S(f.querySelector('.ui'), { transform: `translateY(${(1 - a) * 40}px)`, opacity: clamp(a * 2) });
+      f.querySelector('textarea').value = String(p.text).slice(0, Math.floor(clamp((lt - k.write) * Timing.TYPE * 2.2, 0, p.text.length)));
+      if (!s.tr) s.tr = rel(s.target, f);
+      const c = click(f.querySelector('.cur'), s.tr, lt, k.press - 1.05, { x: W * 0.85, y: H * 0.95 });
+      S(s.target, { transform: `scale(${c.press ? 0.94 : 1})` }); s.pressAt = k.press + 0.07;
+      if (!s.focus) s.focus = [{ t: 0, el: f.querySelector('textarea') }, { t: k.press - 1.2, el: s.target, z: 1.2 }];
+    },
+    key: d => d - 1.2,
+  };
+  T.kinetic = { // kinetic type: one word per beat rolls in, the last one lands (dark treatment: lime gradient key word)
+    build(f, p) {
+      const fs = (V ? 150 : 200) * u, lh = fs * 1.2;
+      const ws = (p.words || []).map((w, i) => `<span class="kw1" data-i="${i}" style="position:absolute;left:0;right:0;text-align:center"><b class="${p.key && w.includes(p.key) ? (p.dark ? 'gt' : 'kw') : ''}" style="display:inline-block;font-weight:inherit;white-space:nowrap">${esc(w)}</b></span>`).join('');
+      f.innerHTML = div('ctr', `<div class="disp" data-lh="${lh}" style="position:relative;width:100%;overflow:hidden;height:${lh}px;font-size:${fs}px;line-height:${lh}px">${ws}</div>`);
+      f.querySelectorAll('.kw1').forEach(e => { let z = fs; while (e.firstElementChild.offsetWidth > W * 0.88 && z > 20) e.style.fontSize = (z *= 0.95) + 'px'; });
+    },
+    render(f, lt, d, p) {
+      const b = p.beat || 0.42, n = (p.words || []).length;
+      const lh = +f.querySelector('.disp').dataset.lh; // slot roll: the old word and the new one move one line together
+      f.querySelectorAll('.kw1').forEach(e => { const i = +e.dataset.i, t = 0.3 + i * b, qi = tween(lt, t, 0.3, ease.expo), qo = i < n - 1 ? tween(lt, t + b, 0.3, ease.expo) : 0;
+        S(e, { opacity: lt >= t ? 1 : 0, transform: `translateY(${(1 - qi) * lh - qo * lh}px)`, filter: `blur(${Math.min(1, (1 - qi) + qo) * 6 * u}px)` }); });
+    },
+    key: d => d - 0.3,
+  };
+  // ── shots from the ADDX study (STUDY.md / TEMPLATES.md §8) ───────────────────────────
+  const hold = n => clamp(1.45 + 0.012 * n, 1.2, 2.0); // how long a line stays readable (n=213 ADDX lines)
+  T.line = { // a narration/hook line ~5 % H: per word (0.15 s punch / 0.45 s calm) or typed; key word, value chips, two tiers, selection box
+    build(f, p) {
+      const fs = (p.size || (p.lead ? (V ? 9 : 8) : V ? 6 : 5)) / 100 * H, words = String(p.text).split(' '); // two-tier: lead ~2 % H over a key ~8 % H
+      const chip = w => (p.chips || []).find(c => c.word === w.replace(/[.,!?]/g, ''));
+      const html = words.map((w, i) => { const c = chip(w), k = p.key && w.includes(p.key);
+        return `<span class="w" data-i="${i}" style="display:inline-block;white-space:nowrap;position:relative"><span class="${k ? (p.dark ? 'gt' : 'kw') : ''}">${esc(w)}</span>${c ? ` <span class="mention ch" data-v="${c.value ?? ''}" data-to="${c.to ?? ''}" data-p="${esc(c.prefix || '')}" data-s="${esc(c.suffix || '')}">${esc(c.text ?? c.value ?? '')}</span>` : ''}${k && p.box ? '<i class="bx"></i>' : ''}</span>`; }).join(' ');
+      const lead = p.lead ? div('sub ld', esc(p.lead), `font-size:${0.28 * fs}px;margin-bottom:${0.12 * fs}px;color:inherit;opacity:.7`) : '';
+      f.innerHTML = div('ctr', lead + div('disp ln', html + (p.reveal === 'type' ? '<i class="crt" style="display:inline-block;width:.06em;height:.9em;background:currentColor;vertical-align:-.1em;margin-left:.04em"></i>' : ''),
+        `font-size:${fs}px;line-height:1.15;letter-spacing:-.03em;white-space:normal;max-width:${(NW ? 0.86 : 0.74) * W}px`));
+      f.querySelectorAll('.bx').forEach(b => Object.assign(b.style, { position: 'absolute', inset: '-.08em -.14em', border: `${1.5 * u}px dashed #2f7cf6`, borderRadius: '2px' }));
+      if (p.behind === 'mark') f.firstElementChild.insertAdjacentHTML('afterbegin', `<i class="mk bh" style="position:absolute;width:${0.62 * H}px;height:${0.62 * H}px;opacity:.07"></i>`);
+    },
+    render(f, lt, d, p) {
+      const gap = p.pace === 'punch' ? 0.15 : 0.45, ws = f.querySelectorAll('.w'), txt = String(p.text);
+      S(f.querySelector('.ld'), { opacity: tween(lt, 0.1, 0.3) });
+      if (p.reveal === 'type') { let n = Math.floor(clamp((lt - 0.2) * Timing.TYPE, 0, txt.length));
+        ws.forEach(w => { const len = w.firstElementChild.textContent.length + 1; S(w, { opacity: n > 0 ? 1 : 0, clipPath: n >= len ? 'none' : `inset(0 ${100 - clamp(n / len) * 100}% 0 0)` }); n -= len; });
+        S(f.querySelector('.crt'), { opacity: Math.floor(lt * 2.2) % 2 ? 0 : 1 }); }
+      else ws.forEach((w, i) => { const q = tween(lt, 0.2 + i * gap, 0.3); S(w, { opacity: q, transform: `translateY(${(1 - q) * 16 * u}px)`, filter: `blur(${(1 - q) * 12 * u}px)` }); });
+      const end = 0.2 + (p.reveal === 'type' ? txt.length / Timing.TYPE : ws.length * gap);
+      f.querySelectorAll('.ch').forEach(c => { if (c.dataset.to !== '') { const q = tween(lt, end, 0.8, ease.expo); c.textContent = c.dataset.p + Math.round(lerp(+c.dataset.v, +c.dataset.to, q)).toLocaleString('en-US') + c.dataset.s; } });
+      f.querySelectorAll('.bx').forEach(b => S(b, { clipPath: `inset(0 ${100 - tween(lt, end, 0.3) * 100}% 0 0)` }));
+      S(f.querySelector('.bh'), { transform: `scale(${0.9 + 0.1 * sp(lt, end - 0.3)})` });
+    },
+    key: d => d - 0.3,
+  };
+  T.punch = { // 1–2 word cards cut on the beat; flip alternates light/dark; key word lime gradient only on dark
+    build(f, p) {
+      f.innerHTML = (p.words || []).map((w, i) => div('ctr pc', div('disp', esc(w), `font-size:${(V ? 150 : 180) * u}px;letter-spacing:-.05em`), `display:none`)).join('');
+      f.querySelectorAll('.pc .disp').forEach(e => fit(e, W * 0.88));
+    },
+    render(f, lt, d, p, s) {
+      const b = p.beat || 0.5, n = (p.words || []).length, i = clamp(Math.floor((lt - 0.05) / b), 0, n - 1);
+      s.dark = p.flip ? (i % 2 === (p.dark ? 0 : 1)) : !!p.dark;
+      f.querySelectorAll('.pc').forEach((c, j) => { S(c, { display: j === i ? 'flex' : 'none', transform: `scale(${1 + 0.04 * clamp((lt - i * b) / b)})` });
+        const e = c.firstElementChild; e.className = 'disp' + (j === n - 1 && s.dark ? ' gt' : ''); });
+    },
+    key: d => d - 0.2,
+  };
+  T.chapter = { // 0.9 s section card: the Starty mark cropped by the frame edge, one word at ~17 % H
+    build(f, p) {
+      const m = 1.8 * H;
+      f.innerHTML = `<i class="mk cm" style="position:absolute;width:${m}px;height:${m}px;left:${-0.62 * m}px;top:${(H - m) / 2}px"></i>` +
+        div('ctr', div('disp cw', esc(p.word), `font-size:${(V ? 120 : 180) * u}px;margin-left:${V ? 0.2 * W : 0.18 * W}px`));
+    },
+    render(f, lt) { S(f.querySelector('.cm'), { transform: `translateX(${(1 - tween(lt, 0, 0.5, ease.expo)) * -80 * u}px)` });
+      const q = tween(lt, 0.05, 0.35); S(f.querySelector('.cw'), { opacity: q, filter: `blur(${(1 - q) * 14 * u}px)` }); },
+    key: d => d - 0.2,
+  };
+  T.focus = { // one kit part at 2.5–5×: the rest of the panel blurred behind it, optional lift, caption and press
+    build(f, p, s) {
+      const part = Kit.html(p.part, p.slots || {}), cap = p.caption ? div('sub fc', esc(p.caption), `position:absolute;${NW ? `left:0;right:0;top:${0.2 * H}px` : `left:${0.07 * W}px;top:50%;transform:translateY(-50%);width:${0.3 * W}px;text-align:left`};font-size:${(V ? 6 : 5) / 100 * H}px;color:inherit;letter-spacing:-.03em;line-height:1.15`) : '';
+      f.innerHTML = `<div class="ctr"><div class="ui bk" style="width:620px;zoom:${1.7 * u};filter:blur(${(p.dof ?? 14) * u}px);opacity:.45">${part}${part}${part}</div></div>
+        <div class="ctr" style="${p.caption && !NW ? `align-items:flex-end;padding-right:${0.08 * W}px` : ''}"><div class="ui fp" style="width:${p.width || 380}px;background:var(--background,#fff);border-radius:14px;padding:6px 12px">${part}</div></div>${cap}` + (p.press ? `<div class="cur">${CURSOR}</div>` : '');
+      const fp = f.querySelector('.fp'), z = p.zoom || 3, avail = (p.caption && !NW ? 0.55 : 0.9) * W;
+      s.z = Math.min(z * u, avail / (p.width || 380)); fp.style.zoom = s.z;
+      if (p.press) { s.target = [...fp.querySelectorAll('button')].pop() || fp; s.target.dataset.pressTarget = '1'; }
+    },
+    render(f, lt, d, p, s) {
+      const fp = f.querySelector('.fp'), a = sp(lt, 0, 160);
+      S(fp, { transform: `scale(${0.82 + 0.18 * a})`, opacity: clamp(a * 2), boxShadow: p.lift !== false ? `0 ${24 * u}px ${48 * u}px rgba(0,0,0,${0.18 * a}), 0 0 0 ${2 * a}px rgba(201,240,79,.9)` : '' });
+      S(f.querySelector('.bk'), { transform: `scale(${1.05 - 0.05 * tween(lt, 0, d)})` });
+      S(f.querySelector('.fc'), { opacity: tween(lt, 0.4, 0.4) });
+      if (p.press) { if (!s.tr) s.tr = rel(s.target, f); const t0 = Math.max(0.6, d - 1.6); const c = click(f.querySelector('.cur'), s.tr, lt, t0, { x: W * 0.8, y: H * 0.95 });
+        S(s.target, { transform: `scale(${c.press ? 0.94 : 1})` }); s.pressAt = t0 + 1.12; }
+    },
+    key: d => d - 0.4,
+  };
+  T.marquee = { // a sentence travels in from the right and decelerates until its key word sits centred (olive)
+    build(f, p) {
+      f.innerHTML = div('ctr', `<div class="mq disp" data-crop="1" style="position:absolute;left:0;top:50%;white-space:nowrap;font-size:${(V ? 110 : 140) * u}px;transform:translateY(-50%)">${(p.words || []).map(w => `<span class="${w === p.key ? 'kw' : ''}" style="margin-right:.35em${w === p.key ? '' : ';opacity:.35'}">${esc(w)}</span>`).join('')}</div>`);
+    },
+    render(f, lt, d, p) {
+      const mq = f.querySelector('.mq'), k = [...mq.children].find(e => e.classList.contains('kw')) || mq.lastElementChild;
+      const end = W / 2 - (k.offsetLeft + k.offsetWidth / 2);
+      S(mq, { transform: `translate(${lerp(W * 1.05, end, tween(lt, 0.1, 1.6, ease.expo))}px,-50%)` });
+    },
+    key: d => d - 0.3,
   };
   T.lockup = { // ending: mark springs, wordmark wipes, CTA (url or a typed command)
     build(f, p) {
       const h = (V ? 130 : 150) * u;
       f.innerHTML = div('ctr', `<div style="display:flex;align-items:center;gap:${34 * u}px;color:${p.dark ? '#fff' : '#0f0f0f'}"><i class="mk em" style="width:${h}px;height:${h}px"></i><i class="wm ew" style="width:${h * 2.8}px;height:${h * 0.8}px"></i></div>` +
         (p.cta ? `<div class="${p.command ? 'term' : 'sub'} cta" style="margin-top:${50 * u}px;${p.command ? '' : `font-size:${40 * u}px`}"></div>` : ''));
+      if (p.line) f.firstElementChild.insertAdjacentHTML('afterbegin', div('sub cb', esc(p.line), `font-size:${(V ? 6 : 5) / 100 * H}px;color:inherit;letter-spacing:-.03em;margin-bottom:${60 * u}px`)); // callback to the opening line
     },
     render(f, lt, d, p) {
-      S(f.querySelector('.em'), { transform: `scale(${sp(lt, 0.1, 160)})` });
+      S(f.querySelector('.em'), { transform: `scale(${sp(lt, 0.1, 160)})` }); S(f.querySelector('.cb'), { opacity: tween(lt, 0.2, 0.4) });
       S(f.querySelector('.ew'), { clipPath: `inset(0 ${100 - tween(lt, 0.45, 0.6, ease.expo) * 100}% 0 0)` });
       const c = f.querySelector('.cta'); if (c) { c.textContent = (p.command ? '$ ' : '') + String(p.cta).slice(0, Math.floor(clamp((lt - 1.4) * 22, 0, p.cta.length))); S(c, { opacity: lt >= 1.35 ? 1 : 0 }); }
     },
     key: d => d - 0.3,
   };
-  const HZ = { title: 34, prompt: 30, macro: 0, plan: 22, setup: 22, table: 22, count: 34, tabs: 30, app: 26, bento: 20, agent: 30, lockup: 62 };
+  const HZ = { title: 34, prompt: 30, macro: 0, plan: 22, setup: 22, table: 22, page: 18, support: 24, count: 34, tabs: 30, app: 26, bento: 20, agent: 30, kinetic: 30, lockup: 62, line: 30, punch: 0, chapter: 34, focus: 20, marquee: 30 };
 
   // ── assemble ─────────────────────────────────────────────────────────────────────────
   document.body.innerHTML = `<div id="stage"><div id="hz"></div>${F.shots.map(() => '<div class="shot"><div class="f"></div></div>').join('')}<i class="mk" id="dev"></i><div id="cap"></div></div>`;
+  document.getElementById('stage').insertAdjacentHTML('beforeend', `<div id="sw" style="position:absolute;top:0;bottom:0;width:${0.06 * W}px;z-index:5;display:none;filter:blur(${10 * u}px)"></div>`);
+  const sweepBar = document.getElementById('sw');
   const stage = document.getElementById('stage'), shotEls = [...document.querySelectorAll('.shot')], states = F.shots.map(() => ({}));
   let built = false;
   const build = () => {
@@ -311,17 +474,80 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#fff}
     title: sh.p.title || sh.p.text || sh.p.label || sh.type, type: sh.type, range: `${sh.start.toFixed(1)}–${sh.end.toFixed(1)}`, notes: sh.p.note || '' }));
   window.SHOTS = F.shots;
 
+  // Camera: a shot lists focus keys [{t, el, z}] (the element that matters from time t). The frame eases between them
+  // (0.7 s, product inOut curve), pushes in to z (default 1.25 in 16:9, 1.1 vertical) and pulls the focus 60 % of the way
+  // to the centre. camera:"wide" turns it off; zoom overrides z. Pure function of t, so any frame renders on its own.
+  const focusAt = (f, lt, sh, s) => {
+    const ks = s.focus; if (!ks || !ks.length || sh.p.camera === 'wide') return null;
+    const c = el => { if (!el) return null; const r = rel(el, f); return r.w || r.h ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : null; };
+    let i = ks.length - 1; while (i > 0 && ks[i].t > lt) i--;
+    const A = ks[i], P = ks[Math.max(0, i - 1)], ca = c(A.el) || c(P.el); if (!ca) return null;
+    const cp = c(P.el) || ca, q = i ? tween(lt, A.t, 0.7, ease.inOut) : 1, zo = sh.p.zoom || (V ? 1.1 : 1.25);
+    const z = lerp(1, lerp(P.z || zo, A.z || zo, q), tween(lt, 0.2, 1.2, ease.inOut));
+    return { x: lerp(cp.x, ca.x, q), y: lerp(cp.y, ca.y, q), z };
+  };
+  const camera = (f, lt, d, sh, s) => {
+    const drift = 1 + 0.035 * lt / Math.min(d, 4), fc = focusAt(f, lt, sh, s); // drift at least 3.5 % per 4 s: never still
+    // tilt: the panel starts tipped back (ADDX median 15°) and settles flat over 0.8 s unless settle:false
+    const tl = sh.p.tilt ? `perspective(${1600 * u}px) rotateX(${sh.p.tilt * (sh.p.settle === false ? 1 : 1 - tween(lt, 0.1, 0.8, ease.inOut))}deg) ` : '';
+    if (!fc) { s.screen = { x: W / 2, y: H / 2 }; return `${tl}scale(${drift})`; }
+    // fill rule: push in only until the panel fills 92 % of the frame (a panel that already fills it is never cropped)
+    const pnl = f.querySelector('.ui, .claude, .win'), r = pnl && rel(pnl, f);
+    const zmax = r && r.w ? Math.max(1, Math.min(0.92 * W / r.w, 0.92 * H / r.h)) : fc.z;
+    const Z = Math.min(fc.z, zmax) * drift; let tx = -(fc.x - W / 2) * Z * 0.6, ty = -(fc.y - H / 2) * Z * 0.6;
+    // keep the panel whole in frame when it fits
+    if (pnl) { const m = 0.04 * Math.min(W, H);
+      const fit = (t, a, len, full) => { const lo = m - (full / 2 + (a - full / 2) * Z), hi = full - m - (full / 2 + (a + len - full / 2) * Z);
+        return len * Z <= full - 2 * m ? clamp(t, lo, hi) : (lo + hi) / 2; }; // too big to fit: centred, both edges crop evenly
+      tx = fit(tx, r.x, r.w, W); ty = fit(ty, r.y, r.h, H); }
+    s.screen = { x: W / 2 + (fc.x - W / 2) * Z + tx, y: H / 2 + (fc.y - H / 2) * Z + ty }; // where the focus sits on screen
+    return `${tl}translate(${tx}px,${ty}px) scale(${Z})`;
+  };
+  // Transitions (shot.in): cut (default) | blur | zoom (zoom through: out pushes past the lens, in settles) | whip (both
+  // slide with motion blur) | match (the new shot starts with its focus where the old one's was, then eases home) |
+  // flood (the new shot opens as a circle from the old shot's focus) | slide (both move up a frame, motion blur) |
+  // mask (the new shot grows out of the Starty mark) | sweep (a bright bar crosses, revealing the next) | flash (2–6 frame
+  // white/invert on a downbeat). Durations are the ADDX medians per type (STUDY §2), not one constant.
+  const TRD = { blur: 0.4, zoom: 0.4, whip: 0.3, match: 0.5, flood: 0.45, slide: 0.5, mask: 0.4, sweep: 0.4, flash: 0.2 };
+  const frame = (k, t) => { // render shot k at film time t; returns its element, transform and state
+    const sh = F.shots[k], lt = t - sh.start, d = sh.end - sh.start, el = shotEls[k], f = el.firstElementChild;
+    S(el, { display: 'block' }); S(f, { transform: 'none' });
+    T[sh.type].render(f, lt, d, sh.p, states[k], sh.start);
+    return { sh, lt, f, el, cam: camera(f, lt, d, sh, states[k]) };
+  };
+
   window.render = t => {
     if (!built) build();
     let k = F.shots.findIndex(sh => t >= sh.start && t < sh.end); if (k < 0) k = F.shots.length - 1;
-    const sh = F.shots[k], lt = t - sh.start, d = sh.end - sh.start, el = shotEls[k], f = el.firstElementChild;
-    shotEls.forEach((s, i) => S(s, { display: i === k ? 'block' : 'none' }));
-    S(f, { transform: 'none' }); // measure untransformed, then drift: nothing ever holds still
-    T[sh.type].render(f, lt, d, sh.p, states[k], sh.start);
-    const blurIn = sh.p.in === 'blur' ? 1 - tween(lt, 0, 0.28) : 0;
-    S(f, { transform: `scale(${1 + 0.035 * lt / Math.min(d, 4)})`, // drift at least 3.5 % per 4 s, so long shots never sit still
-      filter: blurIn ? `blur(${blurIn * 16 * u}px)` : 'none' });
-    const dark = !!sh.p.dark, hz = sh.p.horizon ?? HZ[sh.type];
+    shotEls.forEach(e => S(e, { display: 'none', opacity: '', clipPath: '', zIndex: '' }));
+    const sh = F.shots[k], lt = t - sh.start, kind = sh.p.in || 'cut', TR = TRD[kind] || 0, tr = k > 0 && lt < TR && !['cut', 'blur', 'flash'].includes(kind);
+    const prev = tr ? frame(k - 1, F.shots[k - 1].end - 1 / 30) : null;
+    const cur = frame(k, t), q = tween(lt, 0, TR, ease.inOut);
+    let tf = cur.cam, flt = 'none';
+    if (kind === 'blur') { const b = 1 - tween(lt, 0, TR); if (b) flt = `blur(${b * 16 * u}px)`; }
+    if (kind === 'flash' && lt < TR) flt = `invert(${lt < TR / 2 ? 1 : 0}) brightness(${1 + (1 - lt / TR) * 0.6})`;
+    if (prev) {
+      S(cur.el, { zIndex: 2 });
+      if (kind === 'zoom') { S(prev.f, { transform: `${prev.cam} scale(${1 + q * 0.9})`, filter: `blur(${q * 8 * u}px)` }); S(prev.el, { opacity: 1 - q });
+        tf = `scale(${0.82 + 0.18 * q}) ${tf}`; S(cur.el, { opacity: q }); }
+      if (kind === 'whip') { S(prev.f, { transform: `translateX(${-q * W * 0.7}px) ${prev.cam}`, filter: `blur(${Math.sin(q * Math.PI) * 24 * u}px)` });
+        tf = `translateX(${(1 - q) * W * 0.7}px) ${tf}`; flt = `blur(${Math.sin(q * Math.PI) * 24 * u}px)`; }
+      if (kind === 'match') { const a = states[k - 1].screen, b = states[k].screen || a; S(prev.f, { transform: prev.cam }); S(prev.el, { opacity: 1 - tween(lt, 0, 0.2) });
+        tf = `translate(${(a.x - b.x) * (1 - q)}px,${(a.y - b.y) * (1 - q)}px) ${tf}`; S(cur.el, { opacity: tween(lt, 0, 0.2) }); }
+      if (kind === 'slide') { const bl = Math.sin(q * Math.PI) * 36 * u; S(prev.f, { transform: `translateY(${-q * H}px) ${prev.cam}`, filter: `blur(${bl}px)` });
+        tf = `translateY(${(1 - q) * H}px) ${tf}`; flt = `blur(${bl}px)`; }
+      if (kind === 'mask') { const m = q * 7 * Math.max(W, H); S(prev.f, { transform: prev.cam });
+        S(cur.el, { webkitMask: q < 1 ? `url(${MARK}) center/${m}px ${m}px no-repeat` : '', mask: q < 1 ? `url(${MARK}) center/${m}px ${m}px no-repeat` : '' }); }
+      if (kind === 'sweep') { S(prev.f, { transform: prev.cam }); const x = q * 1.12 * W;
+        S(cur.el, { clipPath: `inset(0 ${Math.max(0, W - x)}px 0 0)` }); S(sweepBar, { display: 'block', left: x - 0.06 * W + 'px', background: sh.p.dark ? '#c9f04f' : '#fff' }); }
+      if (kind === 'flood') { const pr = states[k - 1].screen || { x: W / 2, y: H / 2 }; // the old shot's focus: usually what was just pressed S(prev.f, { transform: prev.cam });
+        S(cur.el, { clipPath: `circle(${q * Math.hypot(W, H)}px at ${pr.x}px ${pr.y}px)` }); }
+    }
+    if (!(prev && kind === 'sweep')) S(sweepBar, { display: 'none' });
+    if (!(prev && kind === 'mask')) S(cur.el, { webkitMask: '', mask: '' });
+    S(cur.f, { transform: tf, filter: flt });
+    const dark = states[k].dark ?? !!sh.p.dark, hz = sh.p.horizon ?? HZ[sh.type];
+    if (states[k].dark != null) S(cur.el, { color: dark ? '#fff' : '#0f0f0f' }); // punch flips light/dark per card
     stage.classList.toggle('dark', dark);
     S(document.getElementById('hz'), { background: dark ? HZ_DARK : HZ_LIGHT, height: hz * (1 + 0.03 * Math.sin(t * 1.3)) + '%', transform: `translateX(${Math.sin(t * 0.4) * 30 * u}px)`, display: hz ? 'block' : 'none' });
     // recurring Starty mark device: pops in the corner at the start of a shot that asks for it, then settles
